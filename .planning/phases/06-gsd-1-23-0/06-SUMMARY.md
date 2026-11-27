@@ -2,7 +2,7 @@
 phase: 06-gsd-1-23-0
 plan: [01, 02, 03, 04]
 subsystem: docs
-tags: [base-01, base-02, tier-evidence, gsd-tarball, build-cache, npm-pack, hollow-green, third-party-notices, d07]
+tags: [base-01, base-02, tier-evidence, gsd-tarball, build-cache, npm-pack, hollow-green, third-party-notices, d07, full-suite, build-smoke, wr-01, sc4, row-probe, runtime-identity, d08, backlog, d04]
 requires:
   - phase: 06-gsd-1-23-0
     provides: "`06-AUDIT.md` 的 12 子项落位（已满足 5 / 缺口 7）与缺口→计划映射（§B/§E）"
@@ -10,11 +10,18 @@ provides:
   - "`BASE-01` 三档取件的逐档证据行：档名 / tgz 绝对路径 / SHA-512 / SHA-1 / exit code / 该档专属 stdout 行"
   - "`## 非缺口裁决`：③ `GSD_PACKAGE_DIR` 代码路径审阅、README 零改动、`tests/*.test.mjs` 零新增"
   - "`## 缓存归位复核`：④ 档窗口的移走前 / 归位后双哈希对照"
-affects: [06-03, 06-04]
+  - "`## 全量套件`：`ℹ tests 58` / `ℹ pass 50` / `ℹ fail 0` / `ℹ skipped 8` / `ℹ duration_ms 7752.812375` + WR-01 负向 + 8 条 skip 的身份 + 两个子集（25 / 45）的规模对照"
+  - "`## SC4 重装与两行可加载`：构建 → `add --force` → 引擎身份两处取值 + `row-probe` 两行 + 「不覆盖 3091 运行期进程」的口径"
+  - "`## 既有改动（未认领）`：`7e9955e` / `c3e3b93` / `1311d51` / `fde93c6` 四提交与五项聚合关系，注入面语义归 Phase 8"
+  - "`## Deferred / backlog`：九条（含 README 三处联动、线号宽度、`BUILD.md:179` 的 022 行 rc.1 遗留）"
+  - "`## Task Commits`：Phase 6 三个 wave 的提交清单"
+affects: [06-04]
 actuals:
-  tokens: 0        # ← 本文件由 06-02 建骨架，06-03 定稿时按实测回填
-  tasks: 0         # ← 同上
-  commits: 0       # ← 同上
+  # 口径：chars/4 over 06-03 定稿轮实际改动的两份文档（本文件的新增+删除字符 + `06-03-SUMMARY.md` 全文），
+  # 实测 28,397 字符（`wc -m`）⇒ 7,099；不是 harness 的 token 计数。
+  tokens: 7099
+  tasks: 3      # 06-03 的 3 个任务
+  commits: 3    # 06-03 的三个任务提交（`plan_head_before` 9a140f3 → 任务末端 3efdee6 + 其后的 Task 3 提交）
 tech-stack:
   added: []
   patterns:
@@ -22,17 +29,18 @@ tech-stack:
     - "① 与 ② 共用 `checkTarballIntegrity`，但打印的 tier 名不同字 ⇒ 两档必须各跑一次（`fetchEngine()` 命中即止，`build.mjs:278-293`）"
     - "④ 档没有完整性门（`build.mjs:295-303` 只有落盘）⇒ 取到的 tgz 的双哈希是它唯一能证明「canonical 字节」的手段"
     - "gate A/B/C 的证据只取 `node build.mjs` 内嵌 spawn 的那行（`build.mjs:437-441` 传真 `GSD_STAGING_ROOT`）；单独跑 `tests/run-gates.sh` 是空心绿（gate B1 空转）"
-status: draft
+status: complete
 ---
 
-# Phase 06 — 三档取件证据册（`06-SUMMARY.md`）
+# Phase 06 — `BASE-01` / `BASE-02` 证据册（`06-SUMMARY.md`）
 
 > **建骨架：** 06-02 Task 2（①② 两档 + `## 非缺口裁决`）→ Task 3（④ 档 + `## 缓存归位复核` + README / tests 两条裁决）。
-> **定稿：** 06-03（追加「既有改动（未认领）」与 Deferred / backlog，并把 frontmatter 的 `status` 置为最终态）。
+> **定稿（`status: complete`）：** 06-03 —— 追加 `## 全量套件`（Task 1）、`## SC4 重装与两行可加载`（Task 2）、`## 既有改动（未认领）` / `## Deferred / backlog` / `## Task Commits`（Task 3）。
 >
-> 采集时 HEAD 基线：`e449ddc` → 06-02 的两次构建 run 均在 `1fc0345`（Task 1 的 D-07 文本已落地）之后、Task 2 提交之前执行。分支 `main`。
+> 采集时 HEAD 基线：三档取件证据在 `e449ddc` 之后、06-02 的 Task 2 提交之前采集（两次构建 run 均在 `1fc0345` 之后）；全量套件与 SC4 证据在 `9a140f3` 上采集（波 3）。
+> 分支 `main`。**本册不含任何 PASS/FAIL 判定** —— 判定属 `06-VERIFICATION.md`（`D-03`）。
 
-**一句话：** `BASE-01` 点名的三个取件档（① `GSD_TARBALL` / ② `.build-cache` / ④ 在线 `npm pack`）各跑一次独立构建，每档一条可逐步重放的证据行 —— 不是一条 `exit 0`。
+**一句话：** `BASE-01` 点名的三个取件档（① `GSD_TARBALL` / ② `.build-cache` / ④ 在线 `npm pack`）各跑一次独立构建，每档一条可逐步重放的证据行 —— 不是一条 `exit 0`；`BASE-02` 的全量面则是**一次**串行全跑（58 注册 / 50 pass / 0 fail / 8 skip，含真实构建与 WR-01 fail-closed 负向），SC4 则是重装后的**进程外**双证据（引擎身份 + 两行可加载）。
 
 ## 三档取件证据
 
@@ -287,3 +295,83 @@ row-probe: all 2 rows load under dsh 0.2.2-rc.5 (host /Users/yue.weny/.nvm/versi
 ### 这一节证不了什么
 
 **这是进程外证据，不覆盖运行期进程。** `runtime-identity` 与 `row-probe` 都是「读盘 + 起一个短进程」的判定：它们证明**磁盘上的快照**与**行的可加载性**，但**不**证明 3091 验证实例（`06-CONTEXT.md:131`）内存里的插件已被替换 —— 那个进程在重装之前就已启动，内存里仍是旧插件，任何运行期结论都要**重启**之后才成立。重启归 **Phase 9**（`06-AUDIT.md` §E 明写「不要为此重启 3091 实例（运行期结论归 Phase 9）」），本计划按该边界一次也没起停那个实例。
+
+## 既有改动（未认领）
+
+> **边界声明（`D-08`）：** 下面这些提交在进入本流程**之前**就已在树上。本 phase 只**验证**它们的现状（构建 / gates / 套件是否仍成立），**不认领**它们的语义、不改写它们，也不把它们算作本 phase 的交付物。每条都可 `git show <hash> --stat` 复核。
+
+1. **`7e9955e`** — `fix(plugin): cordis effect contract — never yield a Promise`（2026-11-27）。把 plugin 的 cordis effect 收敛到「不得 yield Promise」的契约上；`plugin-boot` ②「契约镜像自身可判定」那条用例是它的守卫形状（防止守卫退化成永真）。
+2. **`c3e3b93`** — `fix(plugin): isolate the tool import from the skills row`（2026-11-27）。把 tool 的 import 与 skills 行的装配隔离开，避免一侧装配失败牵连另一侧。
+3. **`1311d51`** — `fix(ci): row-probe step must install with file: (bare dir resolves to link:)`（2026-11-27）。CI 的行级探针必须用 `file:` 前缀安装；裸目录被 pnpm 解析成 `link:`，桥包依赖装不上、行被禁用。`BUILD.md:207-211` 记的就是这条实测。
+4. **`fde93c6`** — `feat(gsd): bump engine to 1.23.0 (1.23.0-1.dsh022)`（2026-11-27）。引擎迁移本体，12 个文件（`build.mjs` / `pins.json` / `package.json` / NOTICES / `BUILD.md` / `README.md` / `CHANGELOG.md` / workflow / 两个测试 / `.planning` 两个）。
+
+### 聚合关系：五项 ≠ 五个独立提交
+
+`D-08` 点名的**五项**只落在**四个**具名提交上 —— `fde93c6` **一个**提交同时承载三项改动。不写清这层，读者会以为有五个独立提交：
+
+| `D-08` 点名的项 | 落在哪个提交 | 提交内可复核的证据 |
+| --- | --- | --- |
+| effect 契约（不得 yield Promise） | `7e9955e` | 独立提交 |
+| tool import 与 skills 行隔离 | `c3e3b93` | 独立提交 |
+| **fakehome 清理 + post-staging gate** | `fde93c6` | `build.mjs`：`await rm(FAKEHOME, { recursive: true, force: true })`（每次 staging 前重建，注释写明「残留会让 installer 合并旧树」）与 `④′ post-staging gate`（`staged !== GSD_VERSION` ⇒ `finish(2, …)` fail-closed） |
+| **`build-smoke` 版本源改读 pins** | `fde93c6` | `tests/build-smoke.test.mjs:27`：`GSD_VERSION = JSON.parse(readFileSync(join(ROOT,'build','assets','pins.json'),'utf8')).matrix.gsd[0]` |
+| CI `file:` 修复 | `1311d51` | 独立提交 |
+
+⇒ 账是：`7e9955e`(1 项) + `c3e3b93`(1 项) + `fde93c6`(2 项 / 3 处改动：fakehome 重建、post-staging gate、`build-smoke` 版本源) + `1311d51`(1 项) = **四个提交 / 五项**。
+
+### 已在树上但归属其它 phase（不认领，也不当作本 phase 的交付）
+
+| 提交 | 内容 | 归属 |
+| --- | --- | --- |
+| `d810389` | `feat(context): read_context_budget tool (CTX-01..03)` | **Phase 7**（CTX-01..03、VER-01） |
+| `354db05` | `feat(skills): context-budget checkpoints + two-layer docs (CTX-04..06)` | **Phase 8**（CTX-04..06） |
+| `80d2f9f` | `feat(skills): align injected guidance with GSD 1.23.0's native tiers + boot-contract test` | **Phase 8**（注入指引与 boot-contract） |
+
+**注入面的语义归 Phase 8，不归本 phase。** 注入块的 50/65/75 三级阈值与 `read_context_budget` 的调用文案属 CTX-04/CTX-06；Phase 6 只断言 `BASE-01` 自己的判据面 —— **72 个 adapter 块**（72/72 各恰 1 个 `gsd:dsh-adapter begin`，`06-AUDIT.md` A3/A4）、**构建 exit 0**、**gates A/B/C**。把注入内容写成本 phase 的交付物即为越界。
+
+## Deferred / backlog
+
+> 每一条都是本轮实跑**真的看见**的问题，但按 `D-04` 的边界判为不在 Phase 6 修：只有使 `BASE-01/02` 判据变红的问题在本 phase 修；陈旧文档句、状态文件自相矛盾、与基线无关的缺口一律进本表。
+
+| # | 项 | 位置 | 为什么不在这里修 |
+| --- | --- | --- | --- |
+| ① | `BUILD.md` 的陈旧行（除 ⑨ 单列的那一行外）：`npm view` 示例仍取 `1.20.1`；§⑦ 表标题写「1.23.0 canonical 记录」但值是 1.20.1 的 `d632001e…` / `sha512-vG3i…`；「1.20.1 快照形态：`status: degraded`」；升级/回滚示例语义倒置（把 `1.20.2` 当升级、`1.23.0` 当回滚） | `BUILD.md:23` / `:137` / `:140` / `:142-147` / `BUILD.md:160` / `:195-196` | 与 `BASE-01/02` 判据无因果（它们不被任何断言读，`BUILD.md` 侧只有 ⑯ 的两条活体计数）；文档事实准确性问题，`D-04`（ii） |
+| ② | README 回滚示例指向**从未发布**的版本，且是**三处联动**（示例 + 散文说它引入了 pin-per-rc 与行级探针 + CHANGELOG 有一条「有文档、未发布」的条目） | `README.md:43` / `:150`（示例）；`README.md:84` / `:191`（散文）；`CHANGELOG.md:29`（`## [1.20.1-2.dsh022] - 2026-11-27`；`06-PATTERNS.md` F-07 记作 `CHANGELOG.md:36`，本轮**实测为 `:29`**，以实测为准） | 属**事实准确性**而非 `BASE-02` 的「版本对齐」；只改示例会制造「示例指 `-1`、正文说 `-2` 引入了 pin-per-rc」的新矛盾（三处一起动就不是「一行文本」了）。`README.md` 本 phase 零改动 |
+| ③ | D-07 的「回归档」文本**没有机器守卫**（`grep -n "回归\|regression" .github/workflows/compat-matrix.yml` 在改前零命中，改后也没有断言盯着它） | `.github/workflows/compat-matrix.yml` 的 D-07 注释；`BUILD.md:201` | 加一条 `test()` 会让 `tests/*.test.mjs` 顶层注册数 58→59，连带 `BUILD.md:16` 的**两处**活体计数（⑯）与 CHANGELOG 措辞；而 `BASE-01/02` 原文不含「文档守卫覆盖率」。语义可读性由 `06-VALIDATION.md:66` 的 Manual-Only 行承担（`06-PATTERNS.md` F-06） |
+| ④ | 版本文法的**线号宽度缺陷**：`dsh(\d{3})` 把线号锁死 3 位，minor/patch 都只能 1 位数；`1.23.0-1.dsh0210`（0.2.10）与 `1.23.0-1.dsh0010`（0.10.0）均解析为 `null` | `build/lib/check-pins.mjs:29`（`parseVersion` 的正则） | 修法要定宽零填充并与 `pins.lines` 键、版本文法、四组单测一次性同改；`(1.23.0, 022)` 当前形态不触发它，且它属「与基线无关的测试缺口」（`D-04`（ii））。`06-CONTEXT.md:153` 已把「只记录不修」写死在 `<deferred>` 里 |
+| ⑤ | `.planning/STATE.md` 的 frontmatter 与正文**自相矛盾**（`stopped_at` / `progress.total_phases` 与正文对 Phase 状态的叙述不同步）；`:61` 的 `gsd-p3-release` 条目与 `PROJECT.md:49` 已复核关闭的记录不同步 | `.planning/STATE.md`（frontmatter 与 `## Open blockers`）；`PROJECT.md:49` | `D-04`（ii）明列「状态文件自相矛盾」不进 Phase 6 的 diff；本计划只在执行期用 `state.*` 接口推进指针，不改写它的历史叙述 |
+| ⑥ | `D-05` 允许的替代做法：「插件版本 → 需要的 DSH 精确版本」兼容表（README 双语各一张） | `README.md`（zh 版本方案表之后 / en 同构处） | `D-05` 原文即「若 planner 判定超范围则记 backlog」；且它天然是**第二份版本表**，与 `BUILD.md:175` 的「单点真值 + 指针式说明」纪律相反 —— 那正是 `BUILD.md:201` 烂掉三项的同一个病根（`06-PATTERNS.md` S-4） |
+| ⑦ | `BUILD.md:16` 括号里的算术：**52 pass / 7 skip** 与 58 不自洽（52 + 7 = 59，正确应是 **51 + 7**） | `BUILD.md:16` | 本轮实测成立的是「本地 50 pass / 8 skip」；括号里那句是文档算术，不影响任何判据红绿。改它就要动 ⑯ 的计数载体行 —— 而 ⑯ 本身是活的（本轮通过），凑数字风险大于收益（`D-04`（i）不适用：判据没红） |
+| ⑧ | `.gsd-build-tmp/` 的**旧取证残留**（v1.0 各阶段的 `*-add.log` / `build-*.log` / `dsh-*.txt` 与 staging/fakehome 遗迹） | `.gsd-build-tmp/`（gitignored） | `BUILD.md:99` 说明「诊断完成后手工清理：`rm -rf .gsd-build-tmp/`」，但 `D-04` 不允许顺手清本地状态；且它与本轮任何判据无关（缓存归位在 `.build-cache/`，不在这个目录） |
+| ⑨ | **`BUILD.md` 的 022 行仍是 rc.1 时代的遗留**（本轮新点名的单行）：`\| **022**（dsh022） \| 当前行：DSH \`0.2.2-rc.1\` \| \`>=0.2.2-rc.1 <0.3.0-0\`（踩线示例见 §② 语义） \| …`，而 `build/assets/pins.json` 的 `lines.022.dsh = "0.2.2-rc.5"`、`dshRange = "0.2.2-rc.5"`（精确 pin，无区间）；**对照 `021` 行与 pins 逐字相等**，可见 022 行是宽窗时代的遗留、不是本轮改动引入 | `BUILD.md:179`（`sed -n '179p' BUILD.md` 实测；波 3 交接时记作 `:178`，本册以实测 `:179` 为准） | 它是「陈旧文档句」，与 `BASE-01/02` 的版本串/pins 对齐**无因果**（`check-pins --offline` 只读 `pins.json` + `package.json`，不读 `BUILD.md`；本轮 ⑯ 也只数两处计数）⇒ 按 `D-04`（ii）判 backlog。`BUILD.md` 不在本计划的 `files_modified` 里，改它即越界 |
+
+**以上按 `D-04` 不在 Phase 6 修；本 phase 的 tracked diff 只有 `.github/workflows/compat-matrix.yml` 与 `BUILD.md` 两处**（Wave 2 的 D-07 落地），其余 tracked 源本 phase 零改动。
+
+## Task Commits
+
+Phase 6 各计划的提交（形态照 `04-01-SUMMARY.md:122-127` 的编号清单；每条一句作用）：
+
+**Wave 1 — 06-01（只读事实册，零构建）**
+
+1. `67dc4d1` — 只读事实册 A/A′/A″/B/C：`BASE-01`/`BASE-02` 锚点实测（22 条事实 / 23 条 CMD）、8 条缺口、`## A″` 空心绿警示；零源改动
+2. `df832bf` — 判据映射 D/E（12 子项落位：已满足 5 / 缺口 7 / 需人工复核 0）与波 1 执行记账
+3. `e449ddd` — 06-01 收尾：SUMMARY + STATE / ROADMAP 元数据
+
+**Wave 2 — 06-02（D-07 两处文本 + ①②④ 三档取件证据）**
+
+4. `1fc0345` — D-07 两处文本落地：workflow 的 4 行 matrix 轴注释（插在 `matrix:` 之上）+ `BUILD.md:201` 整行改写（回归档 / 不是支持声明）
+5. `1a0679d` — ① `GSD_TARBALL` / ② `.build-cache` 两档的逐档证据行 + 本文件骨架落盘
+6. `09f4f94` — ④ 在线 `npm pack` 档 + `## 缓存归位复核` + 本文件骨架定稿 + `06-02-SUMMARY.md`
+7. `45b1af7` — 06-02 收尾：STATE / ROADMAP / REQUIREMENTS 元数据
+8. `ed537fe` — 收尾修订：`WINDOWS.md` 记 `xxd` 偏差（id 4，`waived`）+ key-decision 文案去 ASCII 冒号
+9. `9a140f3` — `06-02-SUMMARY.md` 的 `commits` 字段与终值（3 任务 + 2 收尾 = 5）口径说明
+
+**Wave 3 — 06-03（本计划）**
+
+10. `34d1a77` — 全量套件实测（`ℹ tests 58` / `pass 50` / `fail 0` / `skipped 8`）+ `## 全量套件`（含 WR-01 负向与 8 条 skip 的身份）
+11. `3efdee6` — SC4：`node build.mjs` → 重装 gsdtest → 引擎身份（文件 + CLI）+ `row-probe` 两行可加载 + `## SC4 重装与两行可加载`
+12. 本计划的第 3 个任务提交（`docs(06-03): …`）— `## 既有改动（未认领）` + `## Deferred / backlog` + 本节 + `06-03-SUMMARY.md`，与本文件同提交
+
+**Wave 4 — 06-04（尚未执行）**：干净 verifier 逐条 ID 判定 `06-VERIFICATION.md`、回填 `06-VALIDATION.md` 的 per-task 映射；本证据册即它的输入。
+
+**Plan metadata：** 与本次 SUMMARY 同提交（`docs(06-03): complete …`，含 `STATE.md` / `ROADMAP.md` 与本文件）。
