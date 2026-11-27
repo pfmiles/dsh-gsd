@@ -19,7 +19,7 @@
 | 归属边界 | 注入块（CTX-04/06 语义）与过程性修复算不算 Phase 6 交付物 | |
 
 **User's choice:** 只选了「验收口径」。
-**Notes:** 其余三块在 CONTEXT.md 里被记为 U-01/U-02/U-03，并明确「planner 不得代拍」。
+**Notes:** 其余三块当时记为未决；用户随后要求「先答完三块再开跑」，同日补问后定案为 D-06 / D-07 / D-08（见文末「补问」）。
 
 ---
 
@@ -106,12 +106,47 @@
 - 缺口回填命令的执行顺序、是否并入 `tests/run-gates.sh`
 - `BASE-01` 三档如何拆成可判子项（建议每档一行：档名 / tgz / 校验和 / exit / 关键输出行）
 
+## 补问：首轮排除的三块（同日定案）
+
+首轮 discuss 时这三块未被选入。用户随后选择「先答完三块再开跑」，遂逐条补问。
+
+### U-01 — rev 数值
+
+**定案依据（本仓自证）**：`BUILD.md:200` §⑤ 规则为「`(gsd-ver, 行)` 对 rev 递增」；npm 实际只有 `0.0.0-stage` 与 `1.20.1-1.dsh022`（`latest`）；`1.20.1-2.dsh022` 仅是 CHANGELOG 草稿，从未发布 ⇒ `(1.23.0, 022)` 首发 = rev 1，`ROADMAP.md` 的「rev 3」是 1.20.1 线 churn 的残留。
+
+| Option | Description | Selected |
+|--------|-------------|----------|
+| rev=1，改 ROADMAP | 版本保持 `1.23.0-1.dsh022`，ROADMAP Phase 9 Goal 同步改成 rev 1 并注明计数规则 | ✓ |
+| rev=1，ROADMAP 不动 | 保留已知矛盾，交 Phase 9；verifier 会记进 VERIFICATION | |
+| rev=3（全局计数） | 改成「插件总发布次数」，要同改 BUILD.md 规则、两条 CHANGELOG 草稿、本 phase 版本号 | |
+
+**User's choice:** rev=1，改 ROADMAP → **D-06**
+
+### U-02 — GSD 轴语义
+
+| Option | Description | Selected |
+|--------|-------------|----------|
+| 构建回归档 | 只证明上一版引擎仍能走通构建管线（回滚能力），README 不承诺支持 1.20.1 引擎 | ✓ |
+| 仍支持的引擎 | 须真测 1.20.1 引擎产物可运行并写进 README | |
+| 换成更近的 1.22.x | 需新取源 + notices 行 + 改四格矩阵 | |
+
+**User's choice:** 构建回归档 → **D-07**
+**Notes:** 旁证——该格产物版本串 `1.23.0-1.dsh022` 而引擎 1.20.1，本就不可能是发布物；`.build-cache` 只有 1.23.0，该格必走在线档。
+
+### U-03 — 归属边界
+
+| Option | Description | Selected |
+|--------|-------------|----------|
+| 只验证不认领 + 清单 | SUMMARY 单列「既有改动（未认领）」附 commit hash；注入块语义归 Phase 8 | ✓ |
+| 过程性修复认领、注入块不认领 | 两类分开记账 | |
+| 全部认领 | 与 Phase 8 的 CTX-04/06 重叠，造双重承保 | |
+
+**User's choice:** 只验证不认领 + 清单 → **D-08**
+
 ## Deferred Ideas
 
-- **U-01 版本号 rev 归属** — 未讨论。`package.json` 为 `1.23.0-1.dsh022`，`ROADMAP.md:53` 写「rev 3」，需在定版前解决
-- **U-02 GSD 轴语义** — 未讨论。`matrix.gsd` 第二格 `1.20.1` 是构建回归档还是支持声明，影响 README 措辞
-- **U-03 归属边界** — 未讨论。注入块（CTX-04/06）与 `7e9955e` / `c3e3b93` / `1311d51` 等过程性修复是否认领进 SUMMARY
 - 非判据类文档陈旧项（`BUILD.md:160`、`STATE.md` 内部矛盾、`STATE.md:61` 与 `PROJECT.md:49` 不同步）→ 按 D-04 进 backlog
+- `parseVersion` 线号宽度缺陷（`0.2.10` / `0.10.0` 解析为 `null`）→ 记 backlog，不在 Phase 6 修
 
 ---
 

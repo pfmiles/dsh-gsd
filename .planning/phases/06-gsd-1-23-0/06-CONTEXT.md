@@ -53,13 +53,13 @@
 
 - **D-05：版本串不带宿主 rc。** 保持 `<gsd-ver>-<rev>.dsh<line>`，`rc` **不写进版本串**。候选编码 `1.23.0-1.dsh022rc5` / `1.23.0-1.dsh022.5` / `1.23.0-1.dsh022-rc5` 实测在 `parseVersion`（`build/lib/check-pins.mjs:29`）下**全部为 `null`**；即使放宽文法也不可行——semver 规定 prerelease 字段更少者更小，于是「服务 0.2.2 正式版」的版本会排在自己「服务 rc.5」的版本之下，`latest` 与最大版本比较都会挑错（`tests/version.test.mjs:32-50` 已把这类形态记为「Pitfall 1 排序病理」并列为非法）。rc 由三处承载，均不需版本串参与：`package.json` 的 `engines.dsh`（精确、随包发出、安装期 fail-closed）、`pins.lines.022.dshRc`（发布期真值）、`rev` 单调递增（宿主每次 rc 变化必发新 rev）。宿主拒绝时返回结构化 `ManagementError{ code:'incompatible-version', incompatible[].requirements['engines.dsh'] }`，rc 在失败路径上显式可见。**替代做法（可纳入 BASE-02 的 README 同步，若 planner 判定超范围则记 backlog）**：README 兼容表补「插件版本 → 需要的 DSH 精确版本」对照，不动文法、不动测试。**唯一会推翻本决策的条件**：需要并行支持同一条线的多个 rc —— 那时 `pins.lines` 的键（`022`）与版本文法必须一次性同时放宽。 — **Reversibility:** costly — 版本串已对 npm 公开（`1.20.1-1.dsh022` 是 `dist-tags.latest`，且 tag 名与版本串逐字相同），日后改文法要连带 `parseVersion`、4 组单测、CHANGELOG 标题、tag 命名、README 双语示例与历史已发布版本的解释
 
-### 本次未讨论的灰区（planner 不得代拍）
+### 补充定案的灰区（2026-11-27 讨论后逐条拍板）
 
-以下三块在 discuss 阶段被明确排除，**planner 必须把它们留成显式问询或 `checkpoint:decision`，不得自行选定**：
+discuss 阶段被排除的三块，已于同日逐条定案；**不再是开放项**：
 
-- **U-01 版本号 rev 数值（格式部分已由 D-05 定案，只剩这一个数）。** 现状 `package.json:3` = `1.23.0-1.dsh022`；但 `ROADMAP.md:53`（Phase 9）写「出 **rev 3** 发布候选」。二者矛盾。若 rev 规则是「该 GSD 版本已发布次数 + 1」，则 1.23.0 从未发布 ⇒ 恒为 1，ROADMAP 那句要改；若 6–8 期间发过预发版，则 rev 会走上去。**本 phase 不得擅自改版本号**，planner 须把这一条做成问询或 `checkpoint:decision`。
-- **U-02 GSD 轴语义。** `pins.matrix.gsd = [1.23.0, 1.20.1]`，CI 用 `GSD_VERSION=1.20.1` 构建出「包版本 1.23.0、引擎 1.20.1」的产物（`.github/workflows/compat-matrix.yml:21`）。这第二格究竟是**构建管线回归档**（README 不承诺支持 1.20.1 引擎），还是**仍支持的引擎**（则须真测 1.20.1 下可运行）？v1.0 的约定是「当前版本 × 上一版本」（`v1.0-phases/02-CONTEXT.md:40`）——倾向于回归档，但**未获用户确认**，故 planner 不得据此扩张或收缩 README 的支持声明。
-- **U-03 归属边界。** 两件事是否算本 phase 交付物：① `build.mjs` 已把 context-budget 引导注入 `gsd-execute-phase` / `gsd-progress` / `gsd-health` 三个 skill（语义属 CTX-04/CTX-06，Phase 8 的范围）；② 过程性修复 `7e9955e`（effect 契约）、`c3e3b93`（import 隔离）、fakehome 清理与 staged 版本 gate、`build-smoke` 版本源改读 pins、`1311d51`（CI `file:` 修复）。选项是「认领进 SUMMARY」「只验证不认领」「注入块整体划给 Phase 8」。**默认按「只验证不认领」处理并在 SUMMARY 标注**，但若 planner 需要写成交付物，必须先问。
+- **D-06：`rev = 1`，并同步修正 ROADMAP 的「rev 3」。** `BUILD.md:200` §⑤ 的规则是「`(gsd-ver, 行)` 对 rev 递增」——rev 按 (GSD 版本, 行) 计数，换 GSD 版本从 1 起。npm 实际只有 `0.0.0-stage` 与 `1.20.1-1.dsh022`（`dist-tags.latest`）；`1.20.1-2.dsh022` 仅是 CHANGELOG 草稿，从未发布。故 `(1.23.0, 022)` 首发 = `1.23.0-1.dsh022`，`package.json` 现状正确，**本 phase 不改版本号**。`ROADMAP.md` Phase 9 的 Goal 已由「出 rev 3 发布候选」改为「出 `1.23.0-1.dsh022` 发布候选」并注明计数规则（同一次收尾提交）。 — **Reversibility:** costly — 版本串已对 npm 公开且 tag 名与版本串逐字相同，改 rev 语义要连带历史版本的 CHANGELOG 条目与已发布 `latest` 的解释
+- **D-07：`matrix.gsd` 第二格 `1.20.1` = 构建管线回归档，不是支持声明。** 该格证明「上一版引擎仍能走通构建管线」（回滚能力）；**README 不得据此声称支持 1.20.1 引擎**。旁证两条：① 该格产物版本串为 `1.23.0-1.dsh022` 而引擎是 1.20.1，本就不可能是发布物；② `.build-cache` 只有 1.23.0，该格在 CI 里必然走在线 `npm pack`。要求：在该 workflow 的注释与 `BUILD.md` 的矩阵轴说明处写明「回归档」用途。
+- **D-08：既有改动只验证不认领，且必须留显式清单。** `06-SUMMARY.md` 单列「既有改动（未认领）」一节，逐条列 commit hash——至少 `7e9955e`（effect 契约）、`c3e3b93`（import 隔离）、fakehome 清理 + staged 版本 gate、`build-smoke` 版本源改读 pins、`1311d51`（CI `file:` 修复）。注入块的**语义**（50/65/75 三级、`read_context_budget` 调用文案）归 Phase 8 的 CTX-04/CTX-06；Phase 6 只断言 `BASE-01` 自己的判据（72 个 adapter 块、构建 exit 0、gates A/B/C），**不得把注入内容写成本 phase 交付物**。
 
 ### Claude's Discretion
 
@@ -141,9 +141,9 @@
 - **已知观察（本次 init 时发现，供审计交叉核对，不预设处置）**：
   - `BUILD.md:160` 仍写「1.20.1 快照形态：`status: degraded`」——引擎已 1.23.0，该句可能过时
   - `.planning/STATE.md` frontmatter（`stopped_at: Phase 8 完成…`、`progress.total_phases 4`）与正文（`Phase 06 — 重开，待 discuss/plan`、`0/4`）自相矛盾
-  - `ROADMAP.md:53`「rev 3」与 `package.json:3`「`-1`」不一致（→ U-01）
+  - `ROADMAP.md` Phase 9 的「rev 3」与 `package.json:3`「`-1`」曾互斥（→ D-06 定案 `rev = 1`，ROADMAP 已同步修正）
   - `.planning/STATE.md:61` 的 `gsd-p3-release` 条目在 `PROJECT.md:49` 已复核关闭，两条记录不同步
-- **不做的事（本次讨论明确排除）**：不重跑 ③ `GSD_PACKAGE_DIR`；不在本 phase 改版本号（U-01）；不据 1.20.1 轴格扩张支持声明（U-02）；不认领注入块与过程性修复（U-03，默认只验证不认领）。
+- **不做的事（已锁）**：不重跑 ③ `GSD_PACKAGE_DIR`（D-02）；不在本 phase 改版本号，`1.23.0-1.dsh022` 即正确形态（D-06）；不据 1.20.1 轴格扩张 README 支持声明（D-07）；不认领注入块语义与过程性修复，只列清单（D-08）。
 
 </specifics>
 
@@ -152,7 +152,7 @@
 
 - **线号宽度缺陷（backlog，不在 Phase 6）** — `build/lib/check-pins.mjs:29` 的 `dsh(\d{3})` 把线号锁死 3 位，即 minor 与 patch 都只能是 1 位数；实测 `1.23.0-1.dsh0210`（0.2.10）与 `1.23.0-1.dsh0010`（0.10.0）均解析为 `null`，届时发布会以 `invalid version` 挡住且不提示真因。修法为定宽零填充（如 `dsh002002`），且必须与 `pins.lines` 键、版本文法、测试一次性同改。**本 phase 只记录不修。**
 
-三块未讨论的灰区不是「界外想法」，而是**本 phase 内的未决项**，已记入 `<decisions>` 的 U-01/U-02/U-03（其中 U-01 的「格式」部分已由 D-05 定案，只剩 rev 数值），planner 不得代拍。
+首轮 discuss 时排除的三块灰区（版本串格式、rev 数值、GSD 轴语义、归属边界）已于同日全部定案，见 D-05 / D-06 / D-07 / D-08。本 phase 没有其他界外想法。
 
 </deferred>
 

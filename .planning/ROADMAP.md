@@ -50,7 +50,7 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
     3. `/gsd-health` 输出 context 自检段（工具注册 / tokenMeter 可用 / 当前读数或 unavailable）
 
 - [ ] **Phase 9: 真实验证与发布** — `VER-02, VER-03`
-  - Goal: 在 3091 验证实例上做真实会话 UAT 并出 rev 3 发布候选。
+  - Goal: 在 3091 验证实例上做真实会话 UAT 并出 `1.23.0-1.dsh022` 发布候选（rev 按 `(gsd-ver, 行)` 计数——`BUILD.md` § 版本方案 ⑤；1.23.0 首发即 rev 1，见 `phases/06-gsd-1-23-0/06-CONTEXT.md` D-06）。
   - Success criteria:
     1. 真实会话调用读数与宿主同源（同 session / 同 `contextWindow`），灌入大内容跨过 50% 后 skill 在下一检查点给出腾挪 advisory
     2. 回归门全绿：测试、4 格矩阵、72 skills、hooks 两行、`row-probe`、`check-pins`
