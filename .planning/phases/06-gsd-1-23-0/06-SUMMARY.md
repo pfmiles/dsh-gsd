@@ -17,11 +17,11 @@ provides:
   - "`## Task Commits`：Phase 6 三个 wave 的提交清单"
 affects: [06-04]
 actuals:
-  # 口径：chars/4 over 06-03 定稿轮实际改动的两份文档（本文件的新增+删除字符 + `06-03-SUMMARY.md` 全文），
-  # 实测 28,397 字符（`wc -m`）⇒ 7,099；不是 harness 的 token 计数。
-  tokens: 7099
+  # 口径：chars/4 over 06-03 定稿轮实际改动的两份文档（本文件的新增+删除字符 + `06-03-SUMMARY.md` 的新增字符），
+  # 实测 30,819 字符（`wc -m`）⇒ 7,704；不是 harness 的 token 计数。测量点 = `9a140f3..e0bcccb`。
+  tokens: 7704
   tasks: 3      # 06-03 的 3 个任务
-  commits: 3    # 06-03 的三个任务提交（`plan_head_before` 9a140f3 → 任务末端 3efdee6 + 其后的 Task 3 提交）
+  commits: 3    # 06-03 的三个任务提交（`plan_head_before` 9a140f3 → `plan_head_after` e0bcccb）
 tech-stack:
   added: []
   patterns:

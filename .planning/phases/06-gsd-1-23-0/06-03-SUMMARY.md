@@ -38,11 +38,11 @@ key-decisions:
   - "本计划不认领既有改动（D-08）：四个具名提交只做清单与聚合说明，注入面语义归 Phase 8"
 requirements-completed: [BASE-01, BASE-02]
 actuals:
-  tokens: 15201       # chars/4 over 本计划实际改动的两份文档（见正文「## Performance」的实测口径）
+  tokens: 7704        # chars/4 over 本计划实际改动的两份文档：实测 30,819 字符（`wc -m`），测量点 9a140f3..e0bcccb
   tasks: 3
-  commits: 3          # 三个任务提交（plan_head_before..plan_head_after 实测）；其后的元数据提交不计入本字段
+  commits: 3          # 三个任务提交（plan_head_before..plan_head_after 实测 = 3）；其后的元数据提交不计入本字段
 plan_head_before: 9a140f3bf700afa64e0619a270abc8dc9e41c0f6
-plan_head_after: 3efdee6a65ace02b01b020d457c9626d8fb1544b
+plan_head_after: e0bcccbbbe12531eeab3509743650a797d89775c
 coverage:
   - id: D1
     description: "全量套件一次实跑：58 注册 / 50 pass / 0 fail / 8 skip，含 build-smoke 的真实构建与 WR-01 负向"
@@ -107,7 +107,7 @@ Each task was committed atomically:
 
 **Plan metadata:** `docs(06-03): complete …`（含 `STATE.md` / `ROADMAP.md`；本文件的 Self-Check 附录与其同批）
 
-> `commits` 的 #3968 口径：`plan_head_before` = `9a140f3`，三个任务提交的末端 `plan_head_after` = `3efdee6`，故 `git rev-list --count 9a140f3..3efdee6` = **2 直到 Task 3 提交落盘后为 3**；本字段记 **3**（三个任务提交），其后的元数据提交落在 `plan_head_after` 之后，故收尾时 `git rev-list --count 9a140f3..HEAD` = **4** —— 差额 1 是元数据提交本身，不是遗漏的任务提交。
+> `commits` 的 #3968 口径（**实测，不是叙述**）：`git rev-list --count 9a140f3bf7..e0bcccbbbe` = **3**，即三个任务提交 `34d1a77` → `3efdee6` → `e0bcccb`；`plan_head_before` = `9a140f3`、`plan_head_after` = `e0bcccb`。其后的元数据提交（`docs(06-03): complete …`，含 `STATE.md` / `ROADMAP.md` 与本文件的 Self-Check 附录）落在 `plan_head_after` 之后，故收尾时 `git rev-list --count 9a140f3..HEAD` = **4** —— 差额 1 是元数据提交本身，不是遗漏的任务提交。
 
 ## Files Created/Modified
 
@@ -165,3 +165,12 @@ None - no external service configuration required.
 
 *Phase: 06-gsd-1-23-0*
 *Completed: 2026-11-27*
+
+## Self-Check: PASSED
+
+- **两份交付物都在盘上：** `[ -f ]` 对 `.planning/phases/06-gsd-1-23-0/06-SUMMARY.md` 与 `06-03-SUMMARY.md` 各返回 `FOUND`；本计划对 tracked 源零改动（`git status --porcelain -- …` 为空）。
+- **三个任务提交都在 HEAD 的祖先链上：** `git merge-base --is-ancestor` 对 `34d1a77` / `3efdee6` / `e0bcccb` 各返回 `FOUND`；`git rev-list --count 9a140f3..e0bcccb` = `3`。
+- **套件形态可复算：** `/tmp/p6-full.log` 的 `ℹ tests 58` / `ℹ pass 50` / `ℹ fail 0` / `ℹ skipped 8` 逐行 `grep` 命中；`build-smoke` 两条在日志头两行为 `✔`，8 条 `﹣` 的构成与本节表格一致。
+- **SC4 三处取值可复跑：** 快照 `gsd-core/VERSION` = `1.23.0`；快照内 `runtime-identity --raw` = `{"packageName":"@opengsd/gsd-core","version":"1.23.0"}`；`row-probe` exit `0` 且收尾行含 `all 2 rows load under dsh 0.2.2-rc.5`。
+- **缓存与森林门：** `.build-cache/opengsd-gsd-core-1.23.0.tgz` 的 SHA-1 仍为 `f86a165df902c5c5972d74cf1dabaf32d6e492dd`（WR-01 的篡改件已复原、无 `.smoke-backup` 残留）；`git status --short` 在任务提交后为空。
+- **证据册五节齐全：** `grep -E '^## '` 对 `06-SUMMARY.md` 命中 `## 全量套件` / `## SC4 重装与两行可加载` / `## 既有改动（未认领）` / `## Deferred / backlog` / `## Task Commits`，另加 `06-02` 的 `## 三档取件证据` / `## 缓存归位复核` / `## 非缺口裁决`（后者与三档证据行逐字保留，仅文末补了一个换行）。
