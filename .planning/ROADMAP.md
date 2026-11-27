@@ -26,7 +26,7 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
 
 ### 🚧 v2.0 上下文预算（Phases 6–9）
 
-- [x] **Phase 6: GSD 1.23.0 基线迁移** — `BASE-01, BASE-02`
+- [ ] **Phase 6: GSD 1.23.0 基线迁移** — `BASE-01, BASE-02`
   - Goal: 把包内引擎从 1.20.1 换到 1.23.0，版本/pins/文档/单测全链同步，构建三档与 gates 全绿。
   - Success criteria:
     1. `node build.mjs`（默认 1.23.0）exit 0，`gates: all passed (A/B/C)`，注入 72 份 adapter（技能数不变）
@@ -34,7 +34,7 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
     3. `pins.json` / `package.json` / README / CHANGELOG 版本对齐，`check-pins --offline` 与全量测试（52+）全绿
     4. 重装到 gsdtest 后 `row-probe` 两行可加载、引擎 `runtime-identity` 报 1.23.0
 
-- [x] **Phase 7: 上下文读数工具** — `CTX-01, CTX-02, CTX-03, VER-01`
+- [ ] **Phase 7: 上下文读数工具** — `CTX-01, CTX-02, CTX-03, VER-01`
   - Goal: 交付 `read_context_budget` 工具：会话作用域取 session，读 `ctx.tokenMeter`，输出 `usedPct` / `level` / 窗口与预测值，服务缺失时优雅降级。
   - Success criteria:
     1. 工具出现在会话工具表（`--dump-config` 有对应 row，运行时工具列表可见），入参 schema 可被模型正确调用
@@ -42,7 +42,7 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
     3. 同一会话连续调用读数单调不减（除压缩点外）；不同会话互不串值
     4. `tokenMeter` 不可用时返回 `{ available:false, reason }` 而非抛错；纯函数单测覆盖四档边界与降级
 
-- [x] **Phase 8: skill 接线与分层文档** — `CTX-04, CTX-05, CTX-06`
+- [ ] **Phase 8: skill 接线与分层文档** — `CTX-04, CTX-05, CTX-06`
   - Goal: 让 GSD skill 在波界/阶段门主动调用该工具并按 50/65/75 三级 advisory；把「skill 主动 50% / harness 兜底 80%」写进文档与 `/gsd-health`。
   - Success criteria:
     1. `gsd-execute-phase` / `gsd-progress` 的检查点文案包含工具调用与三级处置（只告知、不硬拦）

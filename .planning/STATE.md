@@ -7,11 +7,11 @@ last_activity: 2026-11-27
 last_activity_desc: Milestone v2.0 initialized (requirements + roadmap approved)
 progress:
   total_phases: 4
-  completed_phases: 3
+  completed_phases: 0
   total_plans: 0
   completed_plans: 0
-  percent: 75
-current_phase: 09
+  percent: 0
+current_phase: 06
 ---
 
 # STATE: dsh-gsd
@@ -19,12 +19,12 @@ current_phase: 09
 ## Current Position
 
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
-Phase: 08 — skill 接线与分层文档 ✅ 完成（3 份 skill 注入 + README 双语）
+Phase: 06 — GSD 1.23.0 基线迁移（**重开，待 discuss/plan**）
 Plan: —
-Status: Phase 9 就绪但**待重启 3091**（真实会话 UAT 需要带凭据的实例；3199 临时实例已验干净 boot）
-Last activity: 2026-11-27 — Phase 8 收尾：与 GSD 原生档位对齐、boot 契约测试、CI 步骤本机模拟（发现裸目录安装走 link: 的坑并修掉）；58 tests / 50 pass / 8 skip；仅剩 Phase 9 真实会话 UAT，等 3091 重启
+Status: v2.0 已按严格流程重开（手工推进，auto_advance=false）；等用户触发 Phase 6 的 discuss/plan
+Last activity: 2026-11-27 — 按用户要求把 v2.0 重开为严格流程：Phase 6–8 状态回退为 pending，先前的直改提交保留为代码现状（是否回退待用户决定）
 
-Progress: [███████░░░] 3/4 phases (75%) — Phase 9 next
+Progress: [░░░░░░░░░░] 0/4 phases (0%) — Phase 6 待 discuss/plan
 
 ## Project Reference
 
