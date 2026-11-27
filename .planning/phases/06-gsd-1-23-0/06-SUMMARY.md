@@ -215,3 +215,75 @@ node --test --test-concurrency=1 tests/*.test.mjs > /tmp/p6-full.log 2>&1; echo 
 `BUILD.md:16` 逐字写「预期 58（tests 总数；本地无宿主包时 50 pass / 8 skip，CI 含宿主包 52 pass / 7 skip，live 环境 58/58）」。本轮实测成立的是前半段：**本地 50 pass / 8 skip**（本节五个实数）。而后半段 **52 pass / 7 skip** 与 58 不自洽 —— 52 + 7 = 59，正确应是 **51 + 7**（58 − 7 skip = 51 pass）。
 
 **本轮 `BUILD.md` 零 diff**（`git status --porcelain -- BUILD.md` 为空），即：不改断言、不改活体计数去凑实测值。理由属 `D-04`：括号里那句是**文档算术**，不影响任何判据变绿/变红，故进 backlog（见 `## Deferred / backlog` 第 ⑦ 条），不在本 phase 的 diff 里。
+
+## SC4 重装与两行可加载
+
+> `ROADMAP.md` Phase 6 第 4 条 success criterion：「重装到 gsdtest 后 `row-probe` 两行可加载、引擎 `runtime-identity` 报 1.23.0」。
+> **顺序不可颠倒**（`06-RESEARCH.md` §Pattern 3 / A1）：`file:` 是随 `files` 白名单过滤后的**打包冻结快照**，它不会替你构建 —— 跳过构建直接装，装进去的就是旧产物树字节，SC4 于是变成假绿。
+
+### ① 重装前先构建（`node build.mjs`，取 ② `.build-cache` 档）
+
+```bash
+cd /Users/yue.weny/frontWorkspace/gsd-on-dsh/dsh-gsd
+node build.mjs > /tmp/p6-final.log 2>&1; echo "exit=$?"
+```
+
+- **exit code:** `0`；起点 `2026-11-27T16:22:36Z` → 终点 `2026-11-27T16:22:40Z`（UTC）；日志 `/tmp/p6-final.log`（64 行 / 3,779 B）
+- 关键四行（逐字）：
+
+| 行号 | 原文 |
+| --- | --- |
+| `:2` | `build: .build-cache integrity verified against THIRD-PARTY-NOTICES.md (sha512 + sha1)` |
+| `:3` | `build: fetched via .build-cache; unpacking with system tar` |
+| `:63` | `gates: all passed (A/B/C)` |
+| `:64` | `build: fetched @opengsd/gsd-core@1.23.0, copied 76 trees, rewrote paths in 295 files, injected notes into 72 skills (72 total)` |
+
+> 这一次是**真 `GSD_STAGING_ROOT` 下的内嵌 gates**（`build.mjs:437-441` 把 `STAGING` 传进 spawn），所以 `gates: all passed (A/B/C)` 不是 `## A″` 那个空心绿；同时 ② 档的完整性标记行与双哈希、76 树、72 total 四件事在这一条命令里一起复证。
+
+### ② 重装 gsdtest
+
+```bash
+dsh plugin --profile gsdtest add --force "file:$PWD"
+```
+
+- **exit code:** `0`；起点 `2026-11-27T16:22:47Z` → 终点 `2026-11-27T16:22:49Z`（UTC）；日志 `/tmp/p6-add.log`（11 行 / 490 B）
+- 末行：`Done in 567ms using pnpm v12.11.2`；pnpm 另打了一条 `Agent skills awaiting approval: dsh-gsd@file:…` 的提示 —— 那是 pnpm 的审批提示，不影响行加载（证据二已证两行 load）。按 `PROJECT.md:66` 的纪律，**exit code 不作判据**，判据是下面的取值。
+- 装的是**本仓产物**，不经 registry：`pnpm-lock.yaml:48-49` 的 `resolution: {directory: ../../../frontWorkspace/gsd-on-dsh/dsh-gsd, type: directory}`。
+
+### 证据一 —— 引擎身份（两处独立取值，缺一不可）
+
+| 取值处 | 命令（逐字） | 实测 |
+| --- | --- | --- |
+| 快照版本文件 | `cat $HOME/.dsh/profiles/gsdtest/node_modules/dsh-gsd/gsd-core/VERSION` | `1.23.0`（6 B，无尾换行） |
+| 快照内 CLI 自报 | `node $HOME/.dsh/profiles/gsdtest/node_modules/dsh-gsd/gsd-core/bin/gsd-tools.cjs runtime-identity --raw` | `{"packageName":"@opengsd/gsd-core","version":"1.23.0"}` |
+
+- **为什么要两处：** 只读文件证明**字节在**，只跑 CLI 证明**它可被执行**；两者同时成立才排除「文件在但加载的是别处」。
+- **时序证据（证明「先构建后重装」真的成立）：** 快照内 `gsd-core/VERSION` 的 mtime = `2026-11-27T16:22:38Z`，落在本次构建窗口（`16:22:36Z`–`16:22:40Z`）内 ⇒ 装进去的字节来自**本次**构建，而不是 06-02 的旧产物树。
+- 快照 `package.json`：`version 1.23.0-1.dsh022`、`engines.dsh 0.2.2-rc.5` —— 与 `pins.version` / `pins.lines.022.dshRange` 同值，`D-06` 的 rev 1 形态未被改动。
+
+### 证据二 —— 两行可加载（`row-probe`）
+
+**命令（逐字，含 `DSH_INSTALL_DIR` 的解析结果）**
+
+```bash
+H=$(npm root -g)/@deepseek-ai/dsh
+# 解析结果 → /Users/yue.weny/.nvm/versions/node/v24.21.0/lib/node_modules/@deepseek-ai/dsh
+DSH_INSTALL_DIR="$H" node build/lib/row-probe.mjs --profile "$HOME/.dsh/profiles/gsdtest" --dsh 0.2.2-rc.5
+```
+
+**stdout 全文（3 行）+ exit code**
+
+```text
+row gsd: dsh-gsd@1.23.0-1.dsh022
+row gsd-hooks-bridge: @deepseek-ai/dsh-hooks-claude-code@0.2.2-rc.5
+row-probe: all 2 rows load under dsh 0.2.2-rc.5 (host /Users/yue.weny/.nvm/versions/node/v24.21.0/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-app-boot)
+```
+
+- **exit code:** `0`
+- **`DSH_INSTALL_DIR` 的解析结果：** `/Users/yue.weny/.nvm/versions/node/v24.21.0/lib/node_modules/@deepseek-ai/dsh`。`row-probe.mjs:104-113` 的第三条候选把它拼成 `<dir>/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js`，实测该文件存在；而主仓 `node_modules/@deepseek-ai/` 为空（前两条候选必然落空）⇒ 证据链上真正被加载的宿主求值器是**全局 dsh 自带的 `dsh-app-boot`**。
+- **「两行可加载」是判据原话，不是「命令没报错」：** `row-probe` 的 finding 面（`pin-drift` / `incompatible` / `unresolved`）任一非空都会 exit `2`（`row-probe.mjs:115-197`）；本次 exit `0` 且收尾行是 `all 2 rows load`，插件行版本逐字为 `1.23.0-1.dsh022`（`D-06` 的 rev 1），桥包行为 `0.2.2-rc.5`。
+- **没有跑 `build/lib/compat-probe.mjs`：** 按 `06-RESEARCH.md` Pitfall 8，它没有 `--host`、也不读 `DSH_INSTALL_DIR`，在本机结构性不可跑（repo 里没有宿主包），跑它只会得到一条与判据无关的红。
+
+### 这一节证不了什么
+
+**这是进程外证据，不覆盖运行期进程。** `runtime-identity` 与 `row-probe` 都是「读盘 + 起一个短进程」的判定：它们证明**磁盘上的快照**与**行的可加载性**，但**不**证明 3091 验证实例（`06-CONTEXT.md:131`）内存里的插件已被替换 —— 那个进程在重装之前就已启动，内存里仍是旧插件，任何运行期结论都要**重启**之后才成立。重启归 **Phase 9**（`06-AUDIT.md` §E 明写「不要为此重启 3091 实例（运行期结论归 Phase 9）」），本计划按该边界一次也没起停那个实例。
