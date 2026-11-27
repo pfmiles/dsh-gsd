@@ -94,7 +94,7 @@ Each task was committed atomically:
 
 **Plan metadata:** `docs(06-02): complete …`（含 STATE / ROADMAP，或 SDK 返回 intentional skip）
 
-> `commits` 的 #3968 口径：`git rev-list --count e449dddb..09f4f941` = **3**（Task 1 / Task 2 / Task 3），`plan_head_after` = `09f4f94`；随后那次 `docs(06-02): complete …` 的元数据提交不计入本数（它统计不到自己）。
+> `commits` 的 #3968 口径：写本文件那一刻的 `git rev-list --count e449dddb..HEAD` = **3**（Task 1 / Task 2 / Task 3），`plan_head_after` = `09f4f94`。其后还有两次收尾提交（`45b1af7` 元数据含 STATE/ROADMAP、`ed537fe` WINDOWS 台账与 key-decision 冒号清理），故终值是 `git rev-list --count e449dddb..HEAD` = **5** = 3 任务 + 2 收尾；本字段记的是写 SUMMARY 时的实测值，不是终值。
 
 ## Files Created/Modified
 
