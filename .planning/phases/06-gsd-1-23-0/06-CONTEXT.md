@@ -49,11 +49,13 @@
 - **D-03：审计与判定由两个互不知情的子代理完成。** 第二轮派**干净的 verifier 子代理**，只看「树 + 我留下的命令证据」，写逐条 ID 的 `06-VERIFICATION.md`。理由：v1.0 的记账缺口正是「能力有证据、需求 ID 没被任何人判过」（`PROJECT.md:32` 记 10 个无承保 ID）；执行者自己下结论等于同一视角自证。
 - **D-04：修复边界 = 只有使 BASE-01/02 判据变红的问题在本 phase 修。** 其余发现（陈旧文档句、状态文件自相矛盾、与基线无关的测试缺口）写进 `06-SUMMARY.md` 的 deferred/backlog，**不在 Phase 6 动手**——避免把 Phase 7/8 的话抢了，也避免 SUMMARY 混入大量「顺手改」。
 
+- **D-05：版本串不带宿主 rc（2026-11-27 讨论后补充）。** 保持 `<gsd-ver>-<rev>.dsh<line>`，`rc` **不写进版本串**。候选编码 `1.23.0-1.dsh022rc5` / `1.23.0-1.dsh022.5` / `1.23.0-1.dsh022-rc5` 实测在 `parseVersion`（`build/lib/check-pins.mjs:29`）下**全部为 `null`**；即使放宽文法也不可行——semver 规定 prerelease 字段更少者更小，于是「服务 0.2.2 正式版」的版本会排在自己「服务 rc.5」的版本之下，`latest` 与最大版本比较都会挑错（`tests/version.test.mjs:32-50` 已把这类形态记为「Pitfall 1 排序病理」并列为非法）。rc 由三处承载，均不需版本串参与：`package.json` 的 `engines.dsh`（精确、随包发出、安装期 fail-closed）、`pins.lines.022.dshRc`（发布期真值）、`rev` 单调递增（宿主每次 rc 变化必发新 rev）。宿主拒绝时返回结构化 `ManagementError{ code:'incompatible-version', incompatible[].requirements['engines.dsh'] }`，rc 在失败路径上显式可见。**替代做法（可纳入 BASE-02 的 README 同步，若 planner 判定超范围则记 backlog）**：README 兼容表补「插件版本 → 需要的 DSH 精确版本」对照，不动文法、不动测试。**唯一会推翻本决策的条件**：需要并行支持同一条线的多个 rc —— 那时 `pins.lines` 的键（`022`）与版本文法必须一次性同时放宽。 — **Reversibility:** costly — 版本串已对 npm 公开（`1.20.1-1.dsh022` 是 `dist-tags.latest`，且 tag 名与版本串逐字相同），日后改文法要连带 `parseVersion`、4 组单测、CHANGELOG 标题、tag 命名、README 双语示例与历史已发布版本的解释
+
 ### 本次未讨论的灰区（planner 不得代拍）
 
 以下三块在 discuss 阶段被明确排除，**planner 必须把它们留成显式问询或 `checkpoint:decision`，不得自行选定**：
 
-- **U-01 版本号 rev 归属。** 现状 `package.json:3` = `1.23.0-1.dsh022`；但 `ROADMAP.md:53`（Phase 9）写「出 **rev 3** 发布候选」。二者矛盾。若 rev 规则是「该 GSD 版本已发布次数 + 1」，则 1.23.0 从未发布 ⇒ 恒为 1，ROADMAP 那句要改；若 6–8 期间发过预发版，则 rev 会走上去。**本 phase 不得擅自改版本号**。
+- **U-01 版本号 rev 数值（格式部分已由 D-05 定案，只剩这一个数）。** 现状 `package.json:3` = `1.23.0-1.dsh022`；但 `ROADMAP.md:53`（Phase 9）写「出 **rev 3** 发布候选」。二者矛盾。若 rev 规则是「该 GSD 版本已发布次数 + 1」，则 1.23.0 从未发布 ⇒ 恒为 1，ROADMAP 那句要改；若 6–8 期间发过预发版，则 rev 会走上去。**本 phase 不得擅自改版本号**，planner 须把这一条做成问询或 `checkpoint:decision`。
 - **U-02 GSD 轴语义。** `pins.matrix.gsd = [1.23.0, 1.20.1]`，CI 用 `GSD_VERSION=1.20.1` 构建出「包版本 1.23.0、引擎 1.20.1」的产物（`.github/workflows/compat-matrix.yml:21`）。这第二格究竟是**构建管线回归档**（README 不承诺支持 1.20.1 引擎），还是**仍支持的引擎**（则须真测 1.20.1 下可运行）？v1.0 的约定是「当前版本 × 上一版本」（`v1.0-phases/02-CONTEXT.md:40`）——倾向于回归档，但**未获用户确认**，故 planner 不得据此扩张或收缩 README 的支持声明。
 - **U-03 归属边界。** 两件事是否算本 phase 交付物：① `build.mjs` 已把 context-budget 引导注入 `gsd-execute-phase` / `gsd-progress` / `gsd-health` 三个 skill（语义属 CTX-04/CTX-06，Phase 8 的范围）；② 过程性修复 `7e9955e`（effect 契约）、`c3e3b93`（import 隔离）、fakehome 清理与 staged 版本 gate、`build-smoke` 版本源改读 pins、`1311d51`（CI `file:` 修复）。选项是「认领进 SUMMARY」「只验证不认领」「注入块整体划给 Phase 8」。**默认按「只验证不认领」处理并在 SUMMARY 标注**，但若 planner 需要写成交付物，必须先问。
 
@@ -81,7 +83,8 @@
 - `build.mjs` — 取源四档（`:263 fetchEngine`）、`GSD_VERSION` 默认 `1.23.0`（`:318`）、pre-gate `:328`、post-staging gate `:358`、gates A/B/C `:432`
 - `BUILD.md` — 构建档位/exit codes/`预期 58` 套件计数自校验（`:16`）、验收回路（`:155-161`）
 - `tests/build-smoke.test.mjs` — 真实构建 smoke（`:65`）、产物断言（`:53`）、WR-01 ② 档篡改负向（`:227`）、`GSD_VERSION` 取自 `pins.matrix.gsd[0]`（`:27`）
-- `build/lib/check-pins.mjs` — pins fail-closed 断言（含 `dshRc` / 精确 gate / 桥接 pin 对齐；`:43` 矩阵轴回查）
+- `build/lib/check-pins.mjs` — pins fail-closed 断言（含 `dshRc` / 精确 gate / 桥接 pin 对齐；`:43` 矩阵轴回查）、版本文法 `parseVersion`（`:27-32`，D-05 的判据出处）
+- `tests/version.test.mjs` — 版本文法的合法/非法形态单测（含「线号带点 = 排序病理」的非法样本集，`:32-50`）
 - `build/lib/row-probe.mjs` — 装成 profile 的行级探针（`--profile` / `--dsh`）
 - `build/assets/pins.json` — 版本与矩阵单一真值
 - `THIRD-PARTY-NOTICES.md` — SBOM canonical 表（1.23.0 / 1.20.1 / 1.19.0 三行，附离线档对照协议）
@@ -91,6 +94,10 @@
 - `package.json` — `version` / `engines.dsh` / 依赖与 peer pin / `files` 白名单 / `test` 与 `prepack` 脚本
 - `CHANGELOG.md` — `1.23.0-1.dsh022` 条目（`docs-consistency.test.mjs` ⑧ 与之逐字校验）
 - `README.md` — 双语版本/兼容声明（`docs-consistency.test.mjs` ①②③⑤⑦⑨⑫⑭ 校验其措辞）
+
+### 宿主契约（只读参考，不在本仓）
+- `@deepseek-ai/dsh-plugin-manager` `src/types.ts:27-34` — `ManagementError{ code:'incompatible-version', incompatible[] }` 与 `requirements: { 'engines.dsh': <spec> }` 的形状；D-05「rc 在失败路径上显式可见」的依据
+- `@deepseek-ai/dsh-plugin-manager` `src/versions.ts` — `VERSION_FIELDS`（`engines` 随 `pnpm view` 读出）与兼容性评估入口；`engines.dsh` 精确 pin 的拒绝点
 
 ### 前序决策（v1.0 归档）
 - `.planning/milestones/v1.0-phases/01-build-mjs/01-CONTEXT.md` — 取源管线、改写基准、双 gate 口径的原始决策
@@ -141,7 +148,9 @@
 <deferred>
 ## Deferred Ideas
 
-None — discussion stayed within phase scope. 三块未讨论的灰区不是「界外想法」，而是**本 phase 内的未决项**，已记入 `<decisions>` 的 U-01/U-02/U-03，planner 不得代拍。
+- **线号宽度缺陷（backlog，不在 Phase 6）** — `build/lib/check-pins.mjs:29` 的 `dsh(\d{3})` 把线号锁死 3 位，即 minor 与 patch 都只能是 1 位数；实测 `1.23.0-1.dsh0210`（0.2.10）与 `1.23.0-1.dsh0010`（0.10.0）均解析为 `null`，届时发布会以 `invalid version` 挡住且不提示真因。修法为定宽零填充（如 `dsh002002`），且必须与 `pins.lines` 键、版本文法、测试一次性同改。**本 phase 只记录不修。**
+
+三块未讨论的灰区不是「界外想法」，而是**本 phase 内的未决项**，已记入 `<decisions>` 的 U-01/U-02/U-03（其中 U-01 的「格式」部分已由 D-05 定案，只剩 rev 数值），planner 不得代拍。
 
 </deferred>
 

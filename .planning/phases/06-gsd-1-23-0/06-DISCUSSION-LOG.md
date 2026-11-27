@@ -81,6 +81,24 @@
 
 ---
 
+## 讨论后补充决策（2026-11-27，非 discuss 问答）
+
+用户提问：「`1.23.0-1.dsh022` 这种形式里，是否应该把 DSH 的 revision 也加进去？比如 `-rc.5`？」
+
+| 候选编码 | `parseVersion` 实测 | 若放宽文法后的后果 |
+|--------|---------------------|--------------------|
+| `1.23.0-1.dsh022rc5` | `null` | 单 id 比较：`dsh022` < `dsh022rc5`，正式版反而更小 |
+| `1.23.0-1.dsh022.5` | `null` | 多 prerelease id，同样 `dsh022` < `dsh022.5` |
+| `1.23.0-1.dsh022-rc5` | `null` | 同上，且语义易误读为「dsh022 减 rc5」 |
+
+**结论：不加 rc。** rc 已由 `engines.dsh`（精确、随包发出、安装期 fail-closed、拒绝时结构化可见）、`pins.lines.022.dshRc`、`rev` 单调递增三处承载；加进版本串等于为同一事实造第二个不受 `check-pins` 保护的编码，且会触发 semver「prerelease 字段更少者更小」的排序病理。→ 记为 CONTEXT 的 **D-05**。
+
+**替代做法**：README 兼容表补「插件版本 → 需要的 DSH 精确版本」对照。
+
+**顺带发现（记 backlog，不在 Phase 6 修）**：`parseVersion` 的 `dsh(\d{3})` 锁死 3 位，`0.2.10` / `0.10.0` 会解析为 `null`；将来重开文法该修定宽零填充，而不是把 rc 塞进来。
+
+---
+
 ## Claude's Discretion
 
 - 两轮子代理的 prompt 与证据格式、`06-VERIFICATION.md` 的表格形态
