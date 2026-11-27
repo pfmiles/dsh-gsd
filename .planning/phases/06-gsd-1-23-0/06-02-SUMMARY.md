@@ -28,10 +28,10 @@ key-files:
     - .github/workflows/compat-matrix.yml
     - BUILD.md
 key-decisions:
-  - "D-07 的注释只能插在 `matrix:` 之上：⑦ 要求每条 `run:` 的上一行就是四词 `if:`，四对缝隙（:34/35、:37/38、:61/62、:64/65）插一行即红"
+  - "D-07 的注释只能插在 matrix 键之上 —— ⑦ 要求每条 run 行的上一行就是四词 if，四对缝隙（34/35、37/38、61/62、64/65）插一行即红"
   - "①②④ 三档各跑一次、不合并：`fetchEngine()` 命中即止，一次运行只能证明一档；①② 的完整性标记行不同字，不可互替"
-  - "④ 档以 `npm_config_registry=https://registry.npmjs.org/` 锚定 canonical，但判据只认双哈希（本机默认 registry 是镜像）"
-  - "`xxd -r -p` 在本机间歇性被 SIGKILL（`Killed: 9`），SHA-512(base64) 改由 `openssl dgst -sha512 -binary | base64` 与 `node:crypto` 双路复算，三法同值 ⇒ 判据不变、只换工具"
+  - "④ 档以 `npm_config_registry` 指向 registry.npmjs.org 锚定 canonical，但判据只认双哈希（本机默认 registry 是镜像）"
+  - "`xxd -r -p` 在本机间歇性被 SIGKILL（`Killed 9`），SHA-512(base64) 改由 `openssl dgst -sha512 -binary` 与 node 的 `crypto` 双路复算，三法同值 ⇒ 判据不变、只换工具"
   - "本计划不认领既有改动语义（D-08）：注入块的 50/65/75 三级与 `read_context_budget` 文案归 Phase 8 的 CTX-04/CTX-06，清单归 06-03"
 requirements-completed: []
 actuals:
@@ -125,7 +125,7 @@ Each task was committed atomically:
 
 ---
 
-**Total deviations:** 1 auto-fixed（1 blocking / 环境性）
+**Total deviations:** 1 auto-fixed（1 blocking / 环境性）；已记入 `.planning/WINDOWS.md`（id 4，status `waived`：host-level，非仓内缺陷）
 **Impact on plan:** 判据面零变化（双哈希仍逐字节对照 NOTICES），只把「hex→binary」这一步换成了不依赖 `xxd` 的等价实现。风险提示：本仓若将来把 `xxd` 管道写进自动化守卫，在本机会偶发红。
 
 ## Issues Encountered
