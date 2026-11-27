@@ -238,7 +238,7 @@ async function fetchEngine(GSD_VERSION, WORK) {
 // ---------------------------------------------------------------------------
 async function main() {
   // ① GSD_VERSION（默认 1.20.1；格式强校验）
-  const GSD_VERSION = env('GSD_VERSION') || '1.20.1'
+  const GSD_VERSION = env('GSD_VERSION') || '1.23.0'
   if (!/^\d+\.\d+\.\d+$/.test(GSD_VERSION)) {
     finish(2, `build: invalid GSD_VERSION '${GSD_VERSION}' (must match \\d+\\.\\d+\\.\\d+)`)
   }
@@ -263,6 +263,9 @@ async function main() {
   const FAKEHOME = join(WORK, 'fakehome')
   {
     STAGING = await mkdtemp(join(WORK, 'staging.'))
+    // fakehome 是上一次构建的持久状态：installer 会从 HOME 里读既有安装记录，
+    // 残留会让它"合并"旧树（2026-11-27 实测：取到 1.23.0 却 stage 出 1.20.1）。
+    await rm(FAKEHOME, { recursive: true, force: true })
     await mkdir(FAKEHOME, { recursive: true })
     const r = spawnSync('node', [join(PKG_DIR, 'bin', 'install.js'), '--claude', '--global'], {
       // CLAUDE_CONFIG_DIR pins the installer to the throwaway staging dir; fake
@@ -272,6 +275,18 @@ async function main() {
     })
     if (r.status !== 0) {
       finish(1, `build: official installer failed (exit ${r.status}) — staging kept at ${STAGING} for forensics`)
+    }
+  }
+
+  // ④′ post-staging gate: the tree the installer actually staged must BE GSD_VERSION.
+  // ③ 的 pre-gate 只校验"取到的 tarball"；installer 可能因残留状态产出旧树，而它才是被
+  // capture 进产物、被 gate A 之外的所有下游消费的那一份。2026-11-27 实测到 fetched
+  // 1.23.0 / staged 1.20.1 的分裂（VERSION 与 runtime-identity 双双报旧值），故 fail-closed。
+  {
+    const stagedVersionPath = join(STAGING, 'gsd-core', 'VERSION')
+    const staged = existsSync(stagedVersionPath) ? (await readFile(stagedVersionPath, 'utf8')).trim() : ''
+    if (staged !== GSD_VERSION) {
+      finish(2, `build: staged engine version '${staged || '(missing)'}' != requested ${GSD_VERSION} — staging tree is stale or the installer merged an older install (staging kept at ${STAGING})`)
     }
   }
 

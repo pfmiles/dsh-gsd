@@ -1,6 +1,6 @@
 {
   "name": "dsh-gsd",
-  "version": "1.20.1-2.dsh022",
+  "version": "1.23.0-1.dsh022",
   "description": "GSD — spec-driven coding workflow (72 skills, engine, hooks guards) as a DeepSeek Harness plugin bundle. Install: dsh plugin --profile <name> add dsh-gsd",
   "type": "module",
   "main": "index.js",

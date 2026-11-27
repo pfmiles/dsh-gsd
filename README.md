@@ -20,7 +20,7 @@ dsh-gsd 把 GSD——规格驱动的 AI 编码工作流（72 个 skills + 引擎
 
 ```bash
 # 1. 安装
-dsh plugin --profile web add dsh-gsd@1.20.1-2.dsh022
+dsh plugin --profile web add dsh-gsd@1.23.0-1.dsh022
 
 # 2. 重启 dsh web（或对应 profile 的服务）即生效
 
@@ -39,17 +39,17 @@ dsh plugin --profile web add dsh-gsd
 dsh plugin --profile web remove dsh-gsd
 
 # 升级 / 回滚：同一条命令换一个精确版本号
-dsh plugin --profile web add dsh-gsd@1.20.2-1.dsh022   # 升级：GSD 引擎 1.20.2
-dsh plugin --profile web add dsh-gsd@1.20.1-1.dsh022   # 回滚：上一 rev（同一宿主 rc）
+dsh plugin --profile web add dsh-gsd@1.24.0-1.dsh022   # 升级：GSD 引擎 1.24.0
+dsh plugin --profile web add dsh-gsd@1.20.1-2.dsh022   # 回滚：上一引擎 1.20.1（同一宿主 rc）
 ```
 
 ## 版本号方案
 
 版本号 = `<gsd-ver>-<rev>.dsh<line>`；升级与回滚永远是**同一条命令换一个精确版本号**。安装只认精确版本（prerelease 版本不参与 range 匹配，`@^`/`@~`/`@*`/`@latest` 形态匹配数为 0）。
 
-| 字段 | 含义 | 示例（`1.20.1-2.dsh022`） | EN |
+| 字段 | 含义 | 示例（`1.23.0-1.dsh022`） | EN |
 | ---- | ---- | -------------------------- | -- |
-| `gsd-ver` | 打包的 GSD Core 引擎版本 | `1.20.1` | bundled GSD Core engine version |
+| `gsd-ver` | 打包的 GSD Core 引擎版本 | `1.23.0` | bundled GSD Core engine version |
 | `rev` | 修订号：同一 (gsd-ver, DSH 行) 对内从 1 起、逐次递增 | `1` | revision id — starts at 1, +1 per release of the same pair |
 | `dsh<line>` | 适配的 DSH 发布行（去点标签）：dsh022 = DSH 0.2.2 行、dsh021 = DSH 0.2.1 行 | `dsh022` | dotless DSH line label |
 
@@ -64,7 +64,7 @@ dsh plugin --profile web add dsh-gsd@1.20.1-1.dsh022   # 回滚：上一 rev（�
 
 ## 当前状态
 
-当前版本 **`1.20.1-2.dsh022`**，面向 DSH `0.2.2-rc.5`：hooks 桥与 protocol 同步钉到 `0.2.2-rc.5`，新增行级探针（安装后校验每个注册行是否会宿主禁用）。首个正式版本 `1.20.1-1.dsh022` 的 8 项 UAT 已在干净机器（一次性 `/tmp` 新 `DSH_HOME`，零 GSD 残留）全部通过。变更见 [`CHANGELOG.md`](./CHANGELOG.md) 的对应条目。
+当前版本 **`1.23.0-1.dsh022`**：包内引擎 `@opengsd/gsd-core@1.23.0`，面向 DSH `0.2.2-rc.5`（hooks 桥与 protocol 同钉 `0.2.2-rc.5`，安装后由行级探针校验每个注册行）。`1.20.1-2.dsh022` 引入了 pin-per-rc 与行级探针；首个正式版本 `1.20.1-1.dsh022` 的 8 项 UAT 已在干净机器（一次性 `/tmp` 新 `DSH_HOME`，零 GSD 残留）全部通过。变更见 [`CHANGELOG.md`](./CHANGELOG.md) 的对应条目。
 
 ## 启动开销
 
@@ -110,7 +110,7 @@ dsh-gsd packages GSD — a spec-driven AI coding workflow (72 skills + engine + 
 
 ```bash
 # 1. Install
-dsh plugin --profile web add dsh-gsd@1.20.1-2.dsh022
+dsh plugin --profile web add dsh-gsd@1.23.0-1.dsh022
 
 # 2. Restart dsh web (or the target profile's service) — done.
 
@@ -129,17 +129,17 @@ After restart, 72 `gsd-*` skills appear in the session skill catalog, and `/gsd-
 dsh plugin --profile web remove dsh-gsd
 
 # Upgrade / rollback — re-run the same command with a different exact version
-dsh plugin --profile web add dsh-gsd@1.20.2-1.dsh022   # upgrade: GSD engine 1.20.2
-dsh plugin --profile web add dsh-gsd@1.20.1-1.dsh022   # rollback: previous rev (same host rc)
+dsh plugin --profile web add dsh-gsd@1.24.0-1.dsh022   # upgrade: GSD engine 1.24.0
+dsh plugin --profile web add dsh-gsd@1.20.1-2.dsh022   # rollback: previous engine 1.20.1 (same host rc)
 ```
 
 ## Version scheme
 
 Version = `<gsd-ver>-<rev>.dsh<line>`; upgrade and rollback are always the **same command with a different exact version**. Install specs are exact only — prerelease versions do not participate in range matching, and `@^`/`@~`/`@*`/`@latest` forms match zero candidates.
 
-| Field | Meaning | Example (`1.20.1-2.dsh022`) | EN |
+| Field | Meaning | Example (`1.23.0-1.dsh022`) | EN |
 | ----- | ------- | --------------------------- | -- |
-| `gsd-ver` | the bundled GSD Core engine version | `1.20.1` | bundled engine |
+| `gsd-ver` | the bundled GSD Core engine version | `1.23.0` | bundled engine |
 | `rev` | revision id — starts at 1, increments within the same (gsd-ver, DSH line) pair | `1` | revision |
 | `dsh<line>` | dotless DSH line label — dsh022 = DSH 0.2.2 line, dsh021 = DSH 0.2.1 line | `dsh022` | line label |
 
@@ -154,7 +154,7 @@ Version = `<gsd-ver>-<rev>.dsh<line>`; upgrade and rollback are always the **sam
 
 ## Status
 
-The current release is **`1.20.1-2.dsh022`**, targeting DSH `0.2.2-rc.5`: the hooks bridge and protocol are pinned to `0.2.2-rc.5`, and installation now runs a row-level probe that checks every registered row survives host preflight. The first public release `1.20.1-1.dsh022` passed all 8 UAT items on a clean machine (a throwaway `/tmp` `DSH_HOME` with zero GSD residue). What changed is in the matching [`CHANGELOG.md`](./CHANGELOG.md) entry.
+The current release is **`1.23.0-1.dsh022`**: the bundled engine is `@opengsd/gsd-core@1.23.0`, targeting DSH `0.2.2-rc.5` (hooks bridge and protocol pinned to `0.2.2-rc.5`, installation verified row-by-row by the row-level probe). `1.20.1-2.dsh022` introduced the pin-per-rc policy and the row-level probe; the first public release `1.20.1-1.dsh022` passed all 8 UAT items on a clean machine (a throwaway `/tmp` `DSH_HOME` with zero GSD residue). What changed is in the matching [`CHANGELOG.md`](./CHANGELOG.md) entry.
 
 ## Startup overhead
 

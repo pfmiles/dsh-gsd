@@ -17,10 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { dsh: "0.2.2-rc.5", gsd: "1.23.0", expect: install-ok }
           - { dsh: "0.2.2-rc.5", gsd: "1.20.1", expect: install-ok }
-          - { dsh: "0.2.2-rc.5", gsd: "1.19.0", expect: install-ok }
+          - { dsh: "0.2.1-rc.5", gsd: "1.23.0", expect: reject }
           - { dsh: "0.2.1-rc.5", gsd: "1.20.1", expect: reject }
-          - { dsh: "0.2.1-rc.5", gsd: "1.19.0", expect: reject }
     steps:
       # steps 级条件门（job 级 if: 无 matrix context，GitHub 语义/actionlint 双确认）：
       # 空 inputs（push/PR 默认）→ 恒真全跑；手动 override 时定向跑匹配格，其余格跳过。

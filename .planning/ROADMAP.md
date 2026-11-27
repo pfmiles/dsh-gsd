@@ -26,7 +26,7 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
 
 ### 🚧 v2.0 上下文预算（Phases 6–9）
 
-- [ ] **Phase 6: GSD 1.23.0 基线迁移** — `BASE-01, BASE-02`
+- [x] **Phase 6: GSD 1.23.0 基线迁移** — `BASE-01, BASE-02`
   - Goal: 把包内引擎从 1.20.1 换到 1.23.0，版本/pins/文档/单测全链同步，构建三档与 gates 全绿。
   - Success criteria:
     1. `node build.mjs`（默认 1.23.0）exit 0，`gates: all passed (A/B/C)`，注入 72 份 adapter（技能数不变）

@@ -6,6 +6,14 @@
 
 ## [Unreleased]
 
+## [1.23.0-1.dsh022] - 2026-11-27
+
+### Changed
+- 包内引擎升级到 `@opengsd/gsd-core@1.23.0`（skills 仍 72 个；路径改写面 286 → 295 个文件），`build.mjs` 默认 `GSD_VERSION` 1.20.1 → 1.23.0。
+- `THIRD-PARTY-NOTICES.md` 新增 1.23.0 的 canonical `dist.shasum` / `dist.integrity`（registry.npmjs.org 与 registry.npmmirror.com 双源核对一致）。
+- compat-matrix 的 GSD 轴由 `[1.20.1, 1.19.0]` 改为 `[1.23.0, 1.20.1]`（当前引擎 + 上一个引擎）。
+- 版本串 `1.20.1-2.dsh022` → `1.23.0-1.dsh022`：换 gsd-ver 时 rev 归 1。
+
 ## [1.20.1-2.dsh022] - 2026-11-27
 
 ### Added

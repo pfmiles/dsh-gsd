@@ -21,7 +21,10 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const GSD_VERSION = '1.20.1'
+// 引擎版本从 pins.json 的矩阵头取（单一真值）：写死会把工作树的产物重建回旧版本，
+// 而 build-smoke 是**原地**构建——2026-11-27 实测到"测试跑完，repo 的 gsd-core 被
+// 重建回 1.20.1，随后装进 profile 的也是 1.20.1"的假绿/假旧链条。
+const GSD_VERSION = JSON.parse(readFileSync(join(ROOT, 'build', 'assets', 'pins.json'), 'utf8')).matrix.gsd[0]
 
 // 子进程环境白名单构造：继承 PATH/HOME 等必需项，显式 delete 三档离线 env
 // 防止执行器环境残留干扰，然后注入请求版本（与 plan verify 的构造语义一致）。
