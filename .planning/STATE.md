@@ -4,17 +4,17 @@ milestone: v2.0
 milestone_name: 上下文预算
 current_phase: 06
 current_phase_name: GSD 1.23.0 基线迁移
-status: In progress
-stopped_at: Phase 6 planned — 4 plans in 4 waves, ready to execute
-last_updated: "2026-11-27T12:58:17.966Z"
+status: executing
+stopped_at: Completed 06-01-PLAN.md（Wave 1 只读审计）— 06-AUDIT.md 五节就位，下一步 06-02
+last_updated: "2026-11-27T15:46:57.287Z"
 last_activity: 2026-11-27
-last_activity_desc: Milestone v2.0 initialized (requirements + roadmap approved)
-state_head: 866b417cab2d4fad45772d358d450711bfd931ab
+last_activity_desc: Phase 06 execution started
+state_head: df832bf7287000f16e5d05d49b3a07acd6725c53
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 4
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -23,19 +23,19 @@ progress:
 ## Current Position
 
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
-Phase: 06 (GSD 1.23.0 基线迁移) — READY TO EXECUTE
-Plan: —
-Status: v2.0 已按严格流程重开（手工推进，auto_advance=false）；等用户触发 Phase 6 的 discuss/plan
-Last activity: 2026-11-27 — 按用户要求把 v2.0 重开为严格流程：Phase 6–8 状态回退为 pending，先前的直改提交保留为代码现状（是否回退待用户决定）
+Phase: 06 (GSD 1.23.0 基线迁移) — EXECUTING
+Plan: 2 of 4
+Status: Ready to execute
+Last activity: 2026-11-27 — Phase 06 execution started
 
-Progress: [░░░░░░░░░░] 0% — Phase 6 context gathered（v2.0 共 4 个 phase）
+Progress: [░░░░░░░░░░] 0% — Phase 6 波 1 完成（06-01：plans 1/4；v2.0 共 4 个 phase）
 
 ## Project Reference
 
 See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演进复核）
 
 **Core value:** 一条命令装好、声明式可回滚的 GSD —— 如果其他都失败，`dsh plugin add dsh-gsd` → 重启 → `/gsd-health` 可用这条链路必须成立。
-**Current focus:** v2.0 —— 基线抬到 DSH `0.2.2-rc.5` + GSD `1.23.0`，并交付 `read_context_budget`（`ctx.tokenMeter` 真数字 → agent），GSD skill 在 50% 主动腾挪、宿主 80% 压缩兜底。v1.0 已发布：npm `dsh-gsd@1.20.1-1.dsh022` + GitHub Release + dshmarket 收录。
+**Current focus:** Phase 06 — GSD 1.23.0 基线迁移
 
 ## Artifacts
 
@@ -71,6 +71,19 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演�
 
 ## Session
 
-**Last session:** 2026-11-27T12:58:17.941Z
-**Stopped at:** Phase 6 planned — 4 plans in 4 waves, ready to execute
-**Resume file:** .planning/phases/06-gsd-1-23-0/06-01-PLAN.md
+**Last session:** 2026-11-27T15:46:57.263Z
+**Stopped at:** Completed 06-01-PLAN.md（Wave 1 只读审计）— 06-AUDIT.md 五节就位，下一步 06-02
+**Resume file:** .planning/phases/06-gsd-1-23-0/06-02-PLAN.md
+
+## Performance Metrics
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 06 P01 | 15 min | 2 tasks | 2 files |
+
+## Decisions
+
+- [Phase 06]: 波 1 只读审计在 46c7d9c 上完成：22 条事实锚点 / 23 条 CMD / 8 条缺口，12 子项落位（已满足 5 / 缺口 7）；审计零构建、零源改动
+- [Phase 06]: 单独跑 tests/run-gates.sh 的 all passed 判为空心绿（gate B1 空转），只作预检；BASE-01 的 gate 证据只能来自 build.mjs 内嵌 gates 的 stdout
+- [Phase 06]: D-07 的文本缺失记为 BASE-02-d 缺口（BUILD.md:201 轴值三项全旧 + workflow 零回归档字样），其语义可读性归 06-VALIDATION.md:66 的人工复核
+- [Phase 06]: CHANGELOG 的 1.20.1-2.dsh022 条目实测在 :29（06-PATTERNS.md F-07 记 :36），后续波引用行号以 06-AUDIT.md 实测为准

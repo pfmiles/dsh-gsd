@@ -18,12 +18,12 @@ key-decisions:
   - "CHANGELOG 的 1.20.1-2.dsh022 条目实测在 :29（PATTERNS 记 :36），后续波以 06-AUDIT.md 为准"
 requirements-completed: []
 actuals:
-  tokens: 6350
+  tokens: 6210
   tasks: 2
   commits: 1
 plan_head_before: 46c7d9cc99bff25ba074faf00e13452dc7c66d06
 plan_head_after: 67dc4d19ad1a37435da708f67c7c0233dbc41f4e
-duration: 26 min
+duration: 15 min
 completed: 2026-11-27
 status: complete
 ---

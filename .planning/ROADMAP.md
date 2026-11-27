@@ -69,11 +69,11 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
   3. `pins.json` / `package.json` / README / CHANGELOG 版本对齐，`check-pins --offline` 与全量测试（52+）全绿
   4. 重装到 gsdtest 后 `row-probe` 两行可加载、引擎 `runtime-identity` 报 1.23.0
 
-**Plans**: 0/4 plans complete
+**Plans**: 1/4 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 06-01: 只读事实册 `06-AUDIT.md`（12 子项落位 + 缺口清单 + 承保边界，零构建）
+- [x] 06-01: 只读事实册 `06-AUDIT.md`（12 子项落位 + 缺口清单 + 承保边界，零构建）
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 06-02: D-07 两处文本（workflow 注释 + `BUILD.md:201` 整行改写）→ ① ② ④ 三档取件证据
