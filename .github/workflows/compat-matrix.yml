@@ -17,8 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { dsh: "0.2.2-rc.1", gsd: "1.20.1", expect: install-ok }
-          - { dsh: "0.2.2-rc.1", gsd: "1.19.0", expect: install-ok }
+          - { dsh: "0.2.2-rc.5", gsd: "1.20.1", expect: install-ok }
+          - { dsh: "0.2.2-rc.5", gsd: "1.19.0", expect: install-ok }
           - { dsh: "0.2.1-rc.5", gsd: "1.20.1", expect: reject }
           - { dsh: "0.2.1-rc.5", gsd: "1.19.0", expect: reject }
     steps:
@@ -46,6 +46,12 @@ jobs:
               exit 2
             fi
             echo "compat-matrix: resolved peer ${RESOLVED} == matrix.dsh ${{ matrix.dsh }}"
+            # 行级探针：真装一次（一次性 DSH_HOME），再按宿主规则验 patch 两行会不会被禁用。
+            # compat-probe 只看插件自己的 manifest；hooks 桥是另一个包，宿主比对的是它的
+            # exact peer —— 2026-11-27 在 0.2.2-rc.5 上实测到"装得上但桥行被 disable"。
+            CI_HOME="$(mktemp -d)"
+            DSH_HOME="$CI_HOME" ./node_modules/.bin/dsh plugin --profile rowprobe add "$PWD" >/dev/null
+            node build/lib/row-probe.mjs --profile "$CI_HOME/profiles/rowprobe" --dsh ${{ matrix.dsh }}
           fi
           node build/lib/compat-probe.mjs --dsh ${{ matrix.dsh }} --expect ${{ matrix.expect }}
       - name: build + gates（GSD 轴，gate A/B/C 内嵌）

@@ -135,6 +135,24 @@ async function main() {
     finish(2, `check-pins: engines.node mismatch — package.json '${engines.node ?? '<missing>'}' vs pins.json node '${pins.node}'`)
   }
 
+  // (h2) dshRc：该行声明的精确宿主版本，必须与 line.dsh 同值。发布策略是
+  // pin-per-rc —— 一个插件版本只服务一个宿主版本，桥的 exact 钉法就是它的承诺；
+  // 两者漂移时"这版到底配哪个 dsh"就没有单一真值了 → exit 2
+  const dshRc = line.dshRc
+  if (typeof dshRc !== 'string' || dshRc.trim() === '') {
+    finish(2, `check-pins: pins.json dsh${pv.line}.dshRc missing or not a non-empty string (精确宿主版本，pin-per-rc 的单一真值)`)
+  }
+  if (dshRc !== line.dsh) {
+    finish(2, `check-pins: dshRc mismatch — pins.json dsh${pv.line}.dshRc '${dshRc}' vs dsh${pv.line}.dsh '${line.dsh}' (两者必须同为该行服务的精确宿主版本)`)
+  }
+
+  // (h3) 精确门禁：pin-per-rc 策略下 engines.dsh 必须恰好等于 dshRc。宽窗 + exact
+  // 桥钉会造出"装得上但 hooks 行被宿主禁用"的静默降级（宿主比对的是桥包的 exact
+  // peer，不是插件自己的窗口）→ 这里 fail-closed，改策略时先改本断言 → exit 2
+  if (line.dshRange !== '<unsupported>' && line.dshRange !== dshRc) {
+    finish(2, `check-pins: 精确门禁失效 — dsh${pv.line}.dshRange '${line.dshRange}' != dshRc '${dshRc}': pin-per-rc 发布要求 engines.dsh 与桥 pin 同精度 (宽窗会让旧宿主装上却在启动时丢失 hooks)`)
+  }
+
   // (i) dependency key set and values strictly equal pins.lines[line].bridge —
   // bidirectional: package.json deps may not out-grow the bridge map → exit 2
   const deps = pkg.dependencies && typeof pkg.dependencies === 'object' ? pkg.dependencies : {}
@@ -146,6 +164,14 @@ async function main() {
   for (const [name, pin] of Object.entries(bridge)) {
     if (deps[name] !== pin) {
       finish(2, `check-pins: dependency ${name} mismatch — package.json '${deps[name] ?? '<missing>'}' vs pins.json pin '${pin}'`)
+    }
+  }
+
+  // (i2) 桥 pin 必须等于 dshRc —— 桥包按宿主版本发布（自身 exact peer 指向该宿主），
+  // 钉到别的版本时宿主会在启动时禁用 hooks 行，而插件自己的 engines.dsh 看不出来
+  for (const [name, pin] of Object.entries(bridge)) {
+    if (pin !== dshRc) {
+      finish(2, `check-pins: bridge pin ${name} '${pin}' != dshRc '${dshRc}' (pin-per-rc: bridge 必须钉宿主版本，否则启动时 hooks 行被宿主禁用)`)
     }
   }
 

@@ -124,6 +124,22 @@ test('⑦ workflow_dispatch inputs 消费面哨兵（inputs ∩ matrix 条件门
   }
 })
 
+// ⑨ 行级探针接线（2026-11-27 缺口）：workflow 必须调用 build/lib/row-probe.mjs，
+//    且调用落在 install-ok 门内（reject 格不做真实安装，跑它只会误红）。探针本体
+//    单测在 tests/row-probe.test.mjs。
+test('⑨ 行级探针接线（build/lib/row-probe.mjs 调用落在 install-ok 门内）', () => {
+  const y = readWF()
+  const lines = y.split('\n')
+  const call = lines
+    .map((l, i) => ({ l, i }))
+    .filter(({ l }) => l.includes('node build/lib/row-probe.mjs'))
+  assert.equal(call.length, 1, `row-probe 调用应恰 1 条，实际 ${call.length} 条`)
+  const m = GATE_RE.exec(y)
+  assert.ok(m, 'canonical 门行缺失，无法判定 row-probe 是否在门内')
+  const gateIdx = y.slice(0, m.index).split('\n').length - 1
+  assert.ok(call[0].i > gateIdx, `row-probe 调用在门行之前（L${call[0].i + 1} <= L${gateIdx + 1}）`)
+})
+
 // ⑧ 门控形态守卫（G-1）：探针 `run: |` 块内「解析树 == matrix.dsh」断言必须被
 //    canonical 门行 `if [ "${{ matrix.expect }}" = "install-ok" ]; then` 门控。
 //    理由是实测的：reject 两格根解析到 manifest exact peer 占位的 0.2.2-rc.1，

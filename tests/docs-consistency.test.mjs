@@ -104,7 +104,7 @@ test('⑤ refuse-by-design 哨兵：无 range/tag 安装规格（捕获组一律
 })
 
 test('⑥ Pitfall 7 哨兵：发布态——version 已迁新方案且 private 键已移除', () => {
-  assert.equal(pkg.version, '1.20.1-1.dsh022')
+  assert.equal(pkg.version, '1.20.1-2.dsh022')
   assert.ok(
     !('private' in pkg),
     'package.json 仍有 private 键 ⇒ 发布态未成立（harness 已把这条翻成发布态哨兵；'
@@ -125,7 +125,7 @@ test('⑧ CHANGELOG 首条目版本与 package.json.version 等值，小节名�
   const m = /^## \[([^\]]+)\] - (\d{4}-\d{2}-\d{2})$/m.exec(changelog)
   assert.ok(m, 'CHANGELOG.md 缺少 "## [<version>] - <YYYY-MM-DD>" 形态的首条目')
   assert.equal(m[1], pkg.version, 'CHANGELOG 首条目版本与 package.json.version 漂移')
-  assert.equal(m[1], '1.20.1-1.dsh022')
+  assert.equal(m[1], '1.20.1-2.dsh022')
   const heads = [...changelog.matchAll(/^### (.+)$/gm)].map((x) => x[1].trim())
   const bad = heads.filter((h) => !CHANGELOG_SECTIONS.includes(h))
   assert.deepEqual(bad, [], `CHANGELOG 出现非 Keep a Changelog 小节名: ${bad.join(', ')}`)
@@ -340,7 +340,7 @@ test('⑬ R-1 manifest 元数据守卫（repository/homepage/bugs/keywords/autho
     { registry: 'https://registry.npmjs.org/', tag: 'latest' },
     'package.json publishConfig 丢失或漂移：registry 丢了 ⇒ 发布会落到本机默认只读镜像'
       + '（registry.npmmirror.com）而非 npmjs；tag 丢了 ⇒ 本机 npm 12 对 prerelease 版本'
-      + '（本包 `1.20.1-1.dsh022` 就是）在写网络之前硬拒'
+      + '（本包 `1.20.1-2.dsh022` 就是）在写网络之前硬拒'
       + '（"You must specify a tag using --tag when publishing a prerelease version"）。'
       + '⚠ publishConfig 只治理**发布写入**，`npm view` / registry 通道安装 / `npm deprecate` 都得显式 --registry。',
   )

@@ -6,6 +6,19 @@
 
 ## [Unreleased]
 
+## [1.20.1-2.dsh022] - 2026-11-27
+
+### Added
+- `build/lib/row-probe.mjs`：行级探针。真装一次到一次性 profile，再按宿主规则（从 profile 解析包 + 宿主自己的 `evaluatePluginCompatibility`）逐行求值，抓"插件装得上、hooks 行却被宿主禁用"的缺口——`compat-probe` 只看插件自己的 manifest，看不见桥包；2026-11-27 在 DSH `0.2.2-rc.5` 上实测到该缺口（`dsh: disabling profile plugin row "gsd-hooks-bridge"`）。
+- `pins.json` 新增 `lines.<line>.dshRc`：该 rev 服务的精确宿主版本，pin-per-rc 的单一真值。
+- compat-matrix 增加行级探针步骤（install-ok 格里真装 + 逐行求值）。
+
+### Changed
+- 适配 DSH `0.2.2-rc.5`：hooks 桥与 `@deepseek-ai/dsh-hook-protocol` 由 `0.2.2-rc.1` 抬到 `0.2.2-rc.5`。
+- `engines.dsh` 由全线窗口 `>=0.2.2-rc.1 <0.3.0-0` 收紧为精确 `0.2.2-rc.5`；compat-matrix 的 DSH 轴由 `0.2.2-rc.1` / `0.2.1-rc.5` 改为 `0.2.2-rc.5` / `0.2.1-rc.5`。
+- 发布策略定为 **pin-per-rc**：一个插件 rev 只服务一个宿主 rc，宿主升级后装对应 rev；不匹配时由 `engines.dsh` 在安装期 fail-closed，而不是"装上了、技能在、hooks 静默失效"。
+- `check-pins` 新增三条 fail-closed 断言：`dshRc == dsh`、`engines.dsh == dshRc`（精确门禁）、每个 bridge pin `== dshRc`。
+
 ## [1.20.1-1.dsh022] - 2026-11-12
 
 ### Added

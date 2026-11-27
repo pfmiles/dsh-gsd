@@ -20,7 +20,7 @@ dsh-gsd 把 GSD——规格驱动的 AI 编码工作流（72 个 skills + 引擎
 
 ```bash
 # 1. 安装
-dsh plugin --profile web add dsh-gsd@1.20.1-1.dsh022
+dsh plugin --profile web add dsh-gsd@1.20.1-2.dsh022
 
 # 2. 重启 dsh web（或对应 profile 的服务）即生效
 
@@ -40,14 +40,14 @@ dsh plugin --profile web remove dsh-gsd
 
 # 升级 / 回滚：同一条命令换一个精确版本号
 dsh plugin --profile web add dsh-gsd@1.20.2-1.dsh022   # 升级：GSD 引擎 1.20.2
-dsh plugin --profile web add dsh-gsd@1.20.1-1.dsh022   # 回滚：回到 GSD 1.20.1
+dsh plugin --profile web add dsh-gsd@1.20.1-1.dsh022   # 回滚：上一 rev（同一宿主 rc）
 ```
 
 ## 版本号方案
 
 版本号 = `<gsd-ver>-<rev>.dsh<line>`；升级与回滚永远是**同一条命令换一个精确版本号**。安装只认精确版本（prerelease 版本不参与 range 匹配，`@^`/`@~`/`@*`/`@latest` 形态匹配数为 0）。
 
-| 字段 | 含义 | 示例（`1.20.1-1.dsh022`） | EN |
+| 字段 | 含义 | 示例（`1.20.1-2.dsh022`） | EN |
 | ---- | ---- | -------------------------- | -- |
 | `gsd-ver` | 打包的 GSD Core 引擎版本 | `1.20.1` | bundled GSD Core engine version |
 | `rev` | 修订号：同一 (gsd-ver, DSH 行) 对内从 1 起、逐次递增 | `1` | revision id — starts at 1, +1 per release of the same pair |
@@ -55,15 +55,16 @@ dsh plugin --profile web add dsh-gsd@1.20.1-1.dsh022   # 回滚：回到 GSD 1.2
 
 ## 环境要求
 
-- DeepSeek Harness `>=0.2.2-rc.1 <0.3.0-0`（`engines.dsh` 自动校验，不满足会拒绝安装）
+- DeepSeek Harness **`0.2.2-rc.5`**（`engines.dsh` 精确钉住，不满足会拒绝安装）
+- 兼容策略是 **pin-per-rc**：一个插件 `rev` 只服务一个宿主 rc，`dsh-gsd` 与 hooks 桥（`@deepseek-ai/dsh-hooks-claude-code`）钉同一个版本。宿主升级后先装对应 rev 的插件再开始工作；rev ↔ 宿主版本对应关系见上表与 `CHANGELOG.md`
 - Node ≥ 24
 - macOS / Linux / WSL
 
-> 版本不匹配被 `engines.dsh` 拒绝时，宿主给出的 `allow-version` 是**显式风险豁免**（精确 name@version × 精确 DSH 版本 + acceptRisk）——本插件不推荐使用，也绝不会自动触发。
+> 宿主与插件版本必须成对：宿主升级而插件未跟上时会被 `engines.dsh` 拒绝——这是刻意的 fail-closed，避免"技能在、守卫静默失效"。版本不匹配被 `engines.dsh` 拒绝时，宿主给出的 `allow-version` 是**显式风险豁免**（精确 name@version × 精确 DSH 版本 + acceptRisk）——本插件不推荐使用，也绝不会自动触发。
 
 ## 当前状态
 
-首个正式版本 **`1.20.1-1.dsh022`** 已就绪：8 项 UAT 已在干净机器（一次性 `/tmp` 新 `DSH_HOME`，零 GSD 残留）全部通过；npm 首发、GitHub Release 与 dshmarket 收录随后落地。本版本的变更见 [`CHANGELOG.md`](./CHANGELOG.md) 的对应条目。
+当前版本 **`1.20.1-2.dsh022`**，面向 DSH `0.2.2-rc.5`：hooks 桥与 protocol 同步钉到 `0.2.2-rc.5`，新增行级探针（安装后校验每个注册行是否会宿主禁用）。首个正式版本 `1.20.1-1.dsh022` 的 8 项 UAT 已在干净机器（一次性 `/tmp` 新 `DSH_HOME`，零 GSD 残留）全部通过。变更见 [`CHANGELOG.md`](./CHANGELOG.md) 的对应条目。
 
 ## 启动开销
 
@@ -109,7 +110,7 @@ dsh-gsd packages GSD — a spec-driven AI coding workflow (72 skills + engine + 
 
 ```bash
 # 1. Install
-dsh plugin --profile web add dsh-gsd@1.20.1-1.dsh022
+dsh plugin --profile web add dsh-gsd@1.20.1-2.dsh022
 
 # 2. Restart dsh web (or the target profile's service) — done.
 
@@ -129,14 +130,14 @@ dsh plugin --profile web remove dsh-gsd
 
 # Upgrade / rollback — re-run the same command with a different exact version
 dsh plugin --profile web add dsh-gsd@1.20.2-1.dsh022   # upgrade: GSD engine 1.20.2
-dsh plugin --profile web add dsh-gsd@1.20.1-1.dsh022   # rollback: back to GSD 1.20.1
+dsh plugin --profile web add dsh-gsd@1.20.1-1.dsh022   # rollback: previous rev (same host rc)
 ```
 
 ## Version scheme
 
 Version = `<gsd-ver>-<rev>.dsh<line>`; upgrade and rollback are always the **same command with a different exact version**. Install specs are exact only — prerelease versions do not participate in range matching, and `@^`/`@~`/`@*`/`@latest` forms match zero candidates.
 
-| Field | Meaning | Example (`1.20.1-1.dsh022`) | EN |
+| Field | Meaning | Example (`1.20.1-2.dsh022`) | EN |
 | ----- | ------- | --------------------------- | -- |
 | `gsd-ver` | the bundled GSD Core engine version | `1.20.1` | bundled engine |
 | `rev` | revision id — starts at 1, increments within the same (gsd-ver, DSH line) pair | `1` | revision |
@@ -144,15 +145,16 @@ Version = `<gsd-ver>-<rev>.dsh<line>`; upgrade and rollback are always the **sam
 
 ## Requirements
 
-- DeepSeek Harness `>=0.2.2-rc.1 <0.3.0-0` (`engines.dsh` is enforced automatically; incompatible hosts are rejected)
+- DeepSeek Harness **`0.2.2-rc.5`** (`engines.dsh` pins it exactly; incompatible hosts are rejected)
+- The policy is **pin-per-rc**: one plugin `rev` serves exactly one host rc, and the hooks bridge (`@deepseek-ai/dsh-hooks-claude-code`) is pinned to that same version. After a host upgrade, install the plugin `rev` for that host before starting work; the rev ↔ host mapping lives in the table above and in `CHANGELOG.md`
 - Node ≥ 24
 - macOS / Linux / WSL
 
-> When a mismatch is rejected via `engines.dsh`, the host-offered `allow-version` is an **explicit risk exemption** (exact name@version × exact DSH version + acceptRisk) — this plugin does not recommend it and never triggers it automatically.
+> Host and plugin versions must move together: if the host upgrades ahead of the plugin, installation is rejected by `engines.dsh` — deliberate fail-closed behaviour that avoids "skills present, guards silently off". When a mismatch is rejected via `engines.dsh`, the host-offered `allow-version` is an **explicit risk exemption** (exact name@version × exact DSH version + acceptRisk) — this plugin does not recommend it and never triggers it automatically.
 
 ## Status
 
-The first public release, **`1.20.1-1.dsh022`**, is ready: all 8 UAT items pass on a clean machine (a throwaway `/tmp` `DSH_HOME` with zero GSD residue); the npm first publish, the GitHub Release and the dshmarket listing follow. What changed in this release is in the matching [`CHANGELOG.md`](./CHANGELOG.md) entry.
+The current release is **`1.20.1-2.dsh022`**, targeting DSH `0.2.2-rc.5`: the hooks bridge and protocol are pinned to `0.2.2-rc.5`, and installation now runs a row-level probe that checks every registered row survives host preflight. The first public release `1.20.1-1.dsh022` passed all 8 UAT items on a clean machine (a throwaway `/tmp` `DSH_HOME` with zero GSD residue). What changed is in the matching [`CHANGELOG.md`](./CHANGELOG.md) entry.
 
 ## Startup overhead
 

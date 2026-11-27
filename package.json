@@ -1,6 +1,6 @@
 {
   "name": "dsh-gsd",
-  "version": "1.20.1-1.dsh022",
+  "version": "1.20.1-2.dsh022",
   "description": "GSD — spec-driven coding workflow (72 skills, engine, hooks guards) as a DeepSeek Harness plugin bundle. Install: dsh plugin --profile <name> add dsh-gsd",
   "type": "module",
   "main": "index.js",
@@ -19,7 +19,7 @@
   "author": "pf_miles",
   "engines": {
     "node": ">=24",
-    "dsh": ">=0.2.2-rc.1 <0.3.0-0"
+    "dsh": "0.2.2-rc.5"
   },
   "dsh": {
     "bundle": {
@@ -27,11 +27,11 @@
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-hooks-claude-code": "0.2.2-rc.1",
-    "@deepseek-ai/dsh-hook-protocol": "0.2.2-rc.1"
+    "@deepseek-ai/dsh-hooks-claude-code": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-hook-protocol": "0.2.2-rc.5"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-skill-filesystem": "0.2.2-rc.1"
+    "@deepseek-ai/dsh-skill-filesystem": "0.2.2-rc.5"
   },
   "files": [
     "index.js",
