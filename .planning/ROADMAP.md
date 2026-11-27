@@ -55,3 +55,55 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
     1. 真实会话调用读数与宿主同源（同 session / 同 `contextWindow`），灌入大内容跨过 50% 后 skill 在下一检查点给出腾挪 advisory
     2. 回归门全绿：测试、4 格矩阵、72 skills、hooks 两行、`row-probe`、`check-pins`
     3. 版本、CHANGELOG、README、pins 同步到发布候选并提交
+
+## Phase Details
+
+### Phase 6: GSD 1.23.0 基线迁移
+
+**Goal**: 把包内引擎从 `@opengsd/gsd-core@1.20.1` 换到 `1.23.0`，版本串 / pins / 桥接 pin / 文档 / 单测 / CI 矩阵全链同步，三种取件档与 gates A/B/C 全绿。
+**Depends on**: Nothing（v2.0 起点）
+**Requirements**: BASE-01, BASE-02
+**Success Criteria** (what must be TRUE):
+  1. `node build.mjs`（默认 1.23.0）exit 0，`gates: all passed (A/B/C)`，注入 72 份 adapter（技能数不变）
+  2. `THIRD-PARTY-NOTICES.md` 新增 1.23.0 行（`dist.shasum` / `dist.integrity` 与 registry 一致），`GSD_TARBALL` 离线档校验通过
+  3. `pins.json` / `package.json` / README / CHANGELOG 版本对齐，`check-pins --offline` 与全量测试（52+）全绿
+  4. 重装到 gsdtest 后 `row-probe` 两行可加载、引擎 `runtime-identity` 报 1.23.0
+
+**Plans**: 0 plans
+
+### Phase 7: 上下文读数工具
+
+**Goal**: 交付 `read_context_budget` 工具：session 只从工具回调的 `exec.agent.session` 取，读 `ctx.tokenMeter.contextPressure` 与会话投影，输出 `usedPct` / `level` / 窗口与预测值，服务缺失时优雅降级。
+**Depends on**: Phase 6
+**Requirements**: CTX-01, CTX-02, CTX-03, VER-01
+**Success Criteria** (what must be TRUE):
+  1. 工具出现在会话工具表（`--dump-config` 有对应 row，运行时工具列表可见），入参 schema 可被模型正确调用
+  2. 返回 `{ available, pressureTokens, projectedTokens, contextWindow, usedPct, level, source }`，`usedPct` 与窗口比值一致（±0.1）
+  3. 同一会话连续调用读数单调不减（除压缩点外）；不同会话互不串值
+  4. `tokenMeter` 不可用时返回 `{ available:false, reason }` 而非抛错；纯函数单测覆盖四档边界与降级
+
+**Plans**: 0 plans
+
+### Phase 8: skill 接线与分层文档
+
+**Goal**: 让 GSD skill 在波界/阶段门主动调用该工具并按 50/65/75 三级 advisory；把「skill 主动 50% / harness 兜底 80%」写进文档与 `/gsd-health`。
+**Depends on**: Phase 7
+**Requirements**: CTX-04, CTX-05, CTX-06
+**Success Criteria** (what must be TRUE):
+  1. `gsd-execute-phase` / `gsd-progress` 的检查点文案包含工具调用与三级处置（只告知、不硬拦）
+  2. README 双语 + skill 文案成文双层分工，工具输出可读出 `compactionRatio`
+  3. `/gsd-health` 输出 context 自检段（工具注册 / tokenMeter 可用 / 当前读数或 unavailable）
+
+**Plans**: 0 plans
+
+### Phase 9: 真实验证与发布
+
+**Goal**: 在 3091 验证实例上做真实会话 UAT 并出 `1.23.0-1.dsh022` 发布候选（rev 按 `(gsd-ver, 行)` 计数——`BUILD.md` § 版本方案 ⑤；1.23.0 首发即 rev 1，见 `phases/06-gsd-1-23-0/06-CONTEXT.md` D-06）。
+**Depends on**: Phase 6, Phase 7, Phase 8
+**Requirements**: VER-02, VER-03
+**Success Criteria** (what must be TRUE):
+  1. 真实会话调用读数与宿主同源（同 session / 同 `contextWindow`），灌入大内容跨过 50% 后 skill 在下一检查点给出腾挪 advisory
+  2. 回归门全绿：测试、4 格矩阵、72 skills、hooks 两行、`row-probe`、`check-pins`
+  3. 版本、CHANGELOG、README、pins 同步到发布候选并提交
+
+**Plans**: 0 plans
