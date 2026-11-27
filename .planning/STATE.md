@@ -4,17 +4,17 @@ milestone: v2.0
 milestone_name: 上下文预算
 current_phase: 06
 current_phase_name: GSD 1.23.0 基线迁移
-status: executing
-stopped_at: Completed 06-03-PLAN.md（全量 58 条套件 + SC4 重装双证据 + 证据册定稿）
-last_updated: "2026-11-27T16:32:58.654Z"
+status: verifying
+stopped_at: Completed 06-04-PLAN.md（逐条判定 6/6 + per-task 映射 10 行）
+last_updated: "2026-11-27T16:57:50.967Z"
 last_activity: 2026-11-27
 last_activity_desc: Phase 06 execution started
-state_head: e0bcccbbbe12531eeab3509743650a797d89775c
+state_head: e21d80bf56c790ef637adada777c55c54ee04ef2
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 4
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -25,10 +25,10 @@ progress:
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
 Phase: 06 (GSD 1.23.0 基线迁移) — EXECUTING
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-27 — Phase 06 execution started
 
-Progress: [░░░░░░░░░░] 0% — Phase 6 波 3 完成（06-03：plans 3/4；v2.0 共 4 个 phase，已收官 0 个）
+Progress: [░░░░░░░░░░] 0% — Phase 6 的 4 个计划全部完成（06-04：plans 4/4，判定 6/6 + 映射 10 行；v2.0 共 4 个 phase，已收官 0 个）
 
 ## Project Reference
 
@@ -71,8 +71,8 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演�
 
 ## Session
 
-**Last session:** 2026-11-27T16:32:58.624Z
-**Stopped at:** Completed 06-03-PLAN.md（全量 58 条套件 + SC4 重装双证据 + 证据册定稿）
+**Last session:** 2026-11-27T16:57:50.941Z
+**Stopped at:** Completed 06-04-PLAN.md（逐条判定 6/6 + per-task 映射 10 行）
 **Resume file:** None
 
 ## Performance Metrics
@@ -82,6 +82,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演�
 | Phase 06 P01 | 15 min | 2 tasks | 2 files |
 | Phase 06 P02 | 14 min | 3 tasks | 4 files |
 | Phase 06 P03 | 13 min | 3 tasks | 2 files |
+| Phase 06 P04 | 14 min | 2 tasks | 3 files |
 
 ## Decisions
 
@@ -99,3 +100,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演�
 - [Phase 06]: row-probe（DSH_INSTALL_DIR 指全局 dsh）exit 0、两行 load（dsh-gsd@1.23.0-1.dsh022 + 桥包 0.2.2-rc.5）是进程外证据；不覆盖 3091 实例内存里的旧插件，重启归 Phase 9；未跑 compat-probe（Pitfall 8 本机结构性不可跑）
 - [Phase 06]: 06-SUMMARY.md 定稿为 status: complete，五节齐全；Deferred/backlog 九条按 D-04 不修，含本轮新点名的 BUILD.md:179 022 行 rc.1 遗留（当前行 0.2.2-rc.1 / 窗口 >=0.2.2-rc.1 <0.3.0-0，而 pins.lines.022.dsh = 0.2.2-rc.5）；行号以 06-AUDIT.md 实测为准（CHANGELOG.md:29，F-07 记 :36）
 - [Phase 06]: D-08 的五项落在四个具名提交上（fde93c6 一提交承载 fakehome 重建 + post-staging gate + build-smoke 版本源三项）；注入面 50/65/75 三级与 read_context_budget 文案归 Phase 8，Phase 6 只断言 72 adapter 块 / 构建 exit 0 / gates A/B/C
+- [Phase 06]: SC3 的「全量测试（52+）全绿」按注册数读（58 ≥ 52 且 0 fail），并把「按 pass 数读则为 50」与 8 条 skip 的反事实一并写进 residual
+- [Phase 06]: identity 披露取 self-verified：判定计划的执行者与判定者是同一 agent；D-03 要防的波 1–3 执行者自证这条轴仍成立
+- [Phase 06]: 06-VALIDATION.md 的生命周期字段与 sign-off 一律不翻转，归 /gsd-validate-phase 独立复核
+- [Phase 06]: 06-VERIFICATION.md 的 status 归一为引擎闭集 passed（ADR-5057），判定词仍是 satisfied；roadmap update-plan-progress 才能消费
