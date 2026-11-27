@@ -118,3 +118,100 @@ mv "$B" "$C"                                   # 用 `;` 串起来 ⇒ 归位无
 - **③ `GSD_PACKAGE_DIR` 不计作缺口。** `BASE-01` 原文只点名三档（在线 `npm pack` / `.build-cache` / `GSD_TARBALL`），`GSD_PACKAGE_DIR` 不在其中；按 `D-02` 只做**代码路径审阅**。审阅结论（`build.mjs:286-293`）：该档要求目标目录**同时**存在 `bin/install.js` 与 `package.json`，条件不满足时**不 return、直接落下一档**（`build.mjs:294` 之后进 ④ 的 `npm pack` 分支）；且它在探测顺序里排在 ② 档之后（`build.mjs:282` 的 `existsSync(cacheTgz)` 早于 `:286` 的 `pkgDirEnv`），所以「设一个不存在的 `GSD_PACKAGE_DIR` 来逼 ④ 档」无效。因此它在取源链上是「可选快捷档 + 条件不满足即降级」，没有需要举证的判据面 —— **本条不得被 06-04 读成 `BASE-01` 的未覆盖子项**。
 - **`README.md` 本 phase 零改动。** 回滚示例死链（`README.md:43` / `:150` 指向 registry 上从未发布的 `1.20.1-2.dsh022`）与 `D-05` 的「插件版本 → DSH 精确版本」兼容表**均判 backlog**：前者是**三处联动**（示例 `:43`/`:150` + 散文 `:84`/`:191` + `CHANGELOG.md:29` 的 `## [1.20.1-2.dsh022] - 2026-11-27` 条目；只改示例会制造「示例指 `-1`、正文说 `-2` 引入 pin-per-rc」的新矛盾），且属事实准确性而非 `BASE-02` 的「版本对齐」；后者与 `BUILD.md:175` 的指针式纪律（单点真值，不抄第二份版本表）相冲突 —— 那正是 `BUILD.md:201` 烂掉三项的同一个病根。依据 `D-04`：只有使 `BASE-01/02` 判据变红的问题在 Phase 6 修。**落账归 06-03 Task 3 的 Deferred。**
 - **`tests/*.test.mjs` 本 phase 零新增。** 给 D-07 的语义加守卫会把套件顶层注册数 58→59（`06-AUDIT.md` A17），连带 `BUILD.md:16` 的**两处**活体计数（「预期 58」与 `58/58` 自配对，各要求恰 1 处，`tests/docs-consistency.test.mjs:505-528`）与 CHANGELOG 措辞；而 `BASE-01/02` 原文不含「文档守卫覆盖率」。D-07 的语义正确性由 `06-VALIDATION.md:66` 的 Manual-Only 行（人工复核「回归档 / 非支持声明」两句是否都在）承保，不由断言承保。
+
+## 全量套件
+
+> `06-AUDIT.md` §B 第 6 行 / §E 指派：一次全量、记录**实测**的 tests / pass / fail / skip 四数（本节补第五个 `duration_ms`），**不为凑「52+」增删用例**。本节每个数字都从 `/tmp/p6-full.log` 尾部逐字抄录，不是推算值。
+
+**命令与退出码（逐字）**
+
+```bash
+# 仓库根、串行、无并发（--test-concurrency=1 是必须的：build-smoke 会原地重建
+# skills/ gsd-core/ hooks/ config/ scripts/，并发会让别的用例读到半写状态；
+# docs-consistency ⑮ 断言的「三处齐备」指的就是这条串行约束）
+node --test --test-concurrency=1 tests/*.test.mjs > /tmp/p6-full.log 2>&1; echo "exit=$?"
+```
+
+- **exit code:** `0`
+- **跑的时刻:** 起始 `2026-11-27T16:19:13Z`（UTC），日志落盘 `2026-11-27T16:19:25Z`
+- **日志:** `/tmp/p6-full.log`（66 行 / 7,634 B）
+
+**五个实数（`/tmp/p6-full.log` 尾部逐字）**
+
+| 项 | 实测 |
+| --- | --- |
+| `ℹ tests` | `58` |
+| `ℹ pass` | `50` |
+| `ℹ fail` | `0` |
+| `ℹ skipped` | `8` |
+| `ℹ duration_ms` | `7752.812375` |
+
+同段另有 `ℹ suites 0` / `ℹ cancelled 0` / `ℹ todo 0`。
+
+**跑前三项前置自检（实测值，不是假设）**
+
+| 前置 | 命令 | 实测 |
+| --- | --- | --- |
+| ② 档缓存 tarball 在位 | `shasum -a 1 .build-cache/opengsd-gsd-core-1.23.0.tgz` | 文件在位，`6,255,609 B`，SHA-1 `f86a165df902c5c5972d74cf1dabaf32d6e492dd`（== canonical） |
+| `DSH_UAT_LIVE` 未设置 | `env \| grep -c DSH_UAT_LIVE` | `0` |
+| repo 内无宿主包 | `ls node_modules/@deepseek-ai/ \| wc -l` | `0`（目录为空） |
+
+三者任一被破，skip 面就漂移，这组数字即失去可比性：缓存缺失会让 `build-smoke` 的 `canBuild`（`tests/build-smoke.test.mjs:42-51`，**只看这个文件是否存在**）判假 ⇒ 从「跑」变「skip」，skip 面 8→9、`ℹ pass` 50→49；`DSH_UAT_LIVE` 泄漏进来会让 7 条 live/hook 用例真跑（`ℹ skipped` 塌到 1）；宿主包非空会让 `plugin-boot` ① 从 skip 变跑。
+
+**`build-smoke` 的两条真跑了、没有 skip —— 依据是 `ℹ skipped 8` 而不是 9**
+
+10 个 `tests/*.test.mjs` 共 58 条顶层注册（`build-smoke 2` / `compat-matrix 9` / `context-budget 4` / `docs-consistency 16` / `pack-contents 4` / `plugin-boot 2` / `rewrite-map 7` / `row-probe 4` / `uat-harness 7` / `version 3`，合计 58）。日志**头两行**正是 `build-smoke` 的两条：
+
+```text
+✔ 真实构建 → 产物断言（76 树 / identity / 零 ~/.dsh / adapter 72×1 / hooks 桥接守卫） (6278.773709ms)
+✔ WR-01 负向：②档 .build-cache 篡改 tgz → 完整性校验 fail-closed exit 2 (49.772667ms)
+```
+
+第一条是全仓唯一一次**真的构建**（`execFileSync('node', ['build.mjs'], …)`，`tests/build-smoke.test.mjs:65`，耗时 6.3 s）；第二条见下。若它被 skip，58 条里就没有任何一条真的构建过 —— 这正是本节要盯的那个「只差 1」的漂移。
+
+### WR-01 负向（`BASE-01-d`）：门确实拒绝了它声称要拒绝的东西
+
+`BASE-01` 的「② 档 exit 0」在负向面的对偶是：缓存被篡改时必须 **fail-closed `exit 2`**，且失败文案含 `checksum mismatch`。这条由全量套件的第 2 条用例提供，**没有手写篡改实验**（`06-AUDIT.md` §E：手跑会额外写 `.build-cache/`，与缓存完整性冲突）。
+
+| 断言 | 实测 | 出处 |
+| --- | --- | --- |
+| 篡改 `.build-cache` 的 tgz 后构建 exit 2 | `✔`（`assert.equal(r.status, 2, …)`） | `tests/build-smoke.test.mjs:227`（用例）、`:240`（assert） |
+| exit 2 来自 NOTICES 完整性校验，不是下游 gate | `assert.match(out, /checksum mismatch/, …)` 通过 | 同上 `:241` |
+| 篡改件用完即还原（含中断残留） | 用例 `finally` 里 `rmSync` + `renameSync(backup, cacheTgz)` | 同上 `:243-249` |
+| 跑完缓存仍是 canonical 字节 | SHA-1 仍为 `f86a165df902c5c5972d74cf1dabaf32d6e492dd`，`.build-cache/` 无 `.smoke-backup` 残留 | 套件跑完后复测 `shasum -a 1` |
+
+⇒ `BASE-01-d` 的机器证据在本节成立：门在「被篡改」这一侧真的红（exit 2 + `checksum mismatch`），在「未篡改」这一侧真的绿（①/②/④ 三档各自的 `integrity verified` / 双哈希对 NOTICES 逐字节相等）。
+
+### 8 条 skip 的身份与理由（skip 不是 pass）
+
+日志里 8 行以 `﹣` 开头的用例，逐条如下 —— 它们是**本 phase 的零证据面**，不得计入「58 条都跑过」：
+
+| # | 用例（前缀） | 所属文件 | skip 理由（日志原文要点） |
+| --- | --- | --- | --- |
+| 1 | `① index.js apply 在 cordis effect 契约下不抛…` | `plugin-boot`（`tests/plugin-boot.test.mjs:28-45`） | `host packages (@deepseek-ai/dsh-*) are not installed in this checkout` |
+| 2 | `③ UAT-01 / INST-01：零残留 /tmp home …` | `uat-harness` | `DSH_UAT_LIVE is not 1` + `DEEPSEEK_API_KEY is not in the process env` |
+| 3 | `④ INST-02..05：受管面差集 …` | `uat-harness` | 同上 |
+| 4 | `⑤ UAT-02 / UAT-03 …` | `uat-harness` | 同上 |
+| 5 | `① UAT-04 commit 校验三段对照…` | `uat-harness`（hook 组） | `hook UAT requires: DSH_UAT_LIVE is not 1` |
+| 6 | `② UAT-04 injection 扫描落日志…` | `uat-harness`（hook 组） | 同上 |
+| 7 | `⑥ UAT-05 升级/回滚…` | `uat-harness` | 同 #2 |
+| 8 | `⑦ UAT-06 三点启动开销…` | `uat-harness` | 同 #2 |
+
+即 **7 条 `uat-harness`（无 `DSH_UAT_LIVE`）+ 1 条 `plugin-boot` ①（repo 无宿主包）** = 8。`uat-harness` 的 7 条在本地恒 skip，**不构成本 phase 的任何证据**（`06-AUDIT.md` A16/A17 与 `BUILD.md:16` 的括号说明同一口径）。
+
+### `ℹ fail 0` 覆盖的是含真实构建的全量，不是子集
+
+本 phase 出现过两个**更小的**口径，两者都不含 `build-smoke` 的真实构建，因此都不能顶替本节：
+
+| 口径 | 规模 | 组成 | 缺什么 |
+| --- | --- | --- | --- |
+| `06-01` 的静态门（`06-AUDIT.md` A16） | **25 条**（`ℹ tests 25` / `pass 25` / `fail 0` / `skipped 0`） | `tests/docs-consistency.test.mjs`（16）+ `tests/compat-matrix.test.mjs`（9） | 不含 `build-smoke`（真实构建 + WR-01）、不含 `uat-harness` 与 `pack-contents` |
+| `06-RESEARCH.md:64` 的「非构建套件 7 个文件」 | **45 tests / 44 pass / 0 fail / 1 skip** | `version`(3) + `docs-consistency`(16) + `compat-matrix`(9) + `context-budget`(4) + `rewrite-map`(7) + `row-probe`(4) + `plugin-boot`(2) | 同样不含 `build-smoke`（2 条）与 `uat-harness`（7 条） |
+
+58 − 45 = 13 = `build-smoke` 2 + `uat-harness` 7 + `pack-contents` 4 ⇒ 两个子集与本节的差集就是「真实构建 + WR-01 负向 + 4 条 files 白名单用例」。**`ℹ tests 58` 这条在全量里是被 ⑯ 自校验过的**：⑯（`tests/docs-consistency.test.mjs:500-555`）在这一次跑里通过（`✔ ⑯ BUILD.md 的活体套件计数自校验…`），它断言 `BUILD.md:16` 的「预期 N」等于 `tests/*.test.mjs` 的顶层 `test(` 注册行总数 —— 所以「58」这个数不是抄来的，是同一次运行里自证的。
+
+### 顺带记入 backlog（不修）：`BUILD.md:16` 括号里的算术
+
+`BUILD.md:16` 逐字写「预期 58（tests 总数；本地无宿主包时 50 pass / 8 skip，CI 含宿主包 52 pass / 7 skip，live 环境 58/58）」。本轮实测成立的是前半段：**本地 50 pass / 8 skip**（本节五个实数）。而后半段 **52 pass / 7 skip** 与 58 不自洽 —— 52 + 7 = 59，正确应是 **51 + 7**（58 − 7 skip = 51 pass）。
+
+**本轮 `BUILD.md` 零 diff**（`git status --porcelain -- BUILD.md` 为空），即：不改断言、不改活体计数去凑实测值。理由属 `D-04`：括号里那句是**文档算术**，不影响任何判据变绿/变红，故进 backlog（见 `## Deferred / backlog` 第 ⑦ 条），不在本 phase 的 diff 里。
