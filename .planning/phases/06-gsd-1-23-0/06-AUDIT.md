@@ -128,3 +128,50 @@ CMD git ls-files -- "*.mjs"    # A22（14 行，含仓库根的构建入口；�
 **D-04 的三条边界（本册据此裁定上面每一条「不修」）：**（i）只有使 `BASE-01/02` 判据变红的问题在 Phase 6 修；（ii）陈旧文档句、状态文件自相矛盾、与基线无关的测试缺口 → `06-SUMMARY.md` 的 deferred/backlog；（iii）不认领既有改动的语义（注入块的 50/65/75 三级与 `read_context_budget` 文案归 Phase 8 的 CTX-04/CTX-06）。
 
 **⑥ 一处口径修正（本波实测 vs 上游文档）：** `06-PATTERNS.md` F-07 记 `CHANGELOG.md:36` 为 `1.20.1-2.dsh022` 条目，本树实测为 `CHANGELOG.md:29`（A19）。后续波引用行号时以本册实测为准。
+
+---
+
+## D. 判据映射
+
+> **判据原文逐字回指** `.planning/REQUIREMENTS.md:14`（`BASE-01`）与 `:15`（`BASE-02`）；子项编号沿用 `06-RESEARCH.md` §Validation Architecture 的「Phase Requirements → Test Map」，**编号不得改**——`06-VALIDATION.md` 与 `06-VERIFICATION.md` 都按这套编号引用。
+>
+> **状态词表（只允许这三个值，闭集）：** `已满足`（本波实测成立，或由纯静态套件证明）、`缺口`（本波无法证明、需波 2/3 取证）、`需人工复核`（机器无法判定）。**本波 12 行没有一行落 `需人工复核`**：唯一的机器不可判定项是 D-07 的「回归档」语义可读性（`06-VALIDATION.md:66` 的 Manual-Only 行），它在 `## B.`/`## E.` 里以 `06-02 Task 1` 交付物 + `06-04` 的人工复核行承保，因此不占用 `BASE-02-d` 的状态格——`BASE-02-d` 之所以是 `缺口`，是因为**文本尚未落地**（可机器证：A18 的 grep 零命中），不是因为语义需要人读。
+>
+> **判定词（`PASS` / `FAIL` / `OK` / `NG`）在本册零出现**：判定属 `06-VERIFICATION.md`（D-03）。
+
+| 子项 | 判据（回指要求原文的哪半句） | 当前状态 | 依据（节号/行号/命令） |
+| --- | --- | --- | --- |
+| BASE-01-a | `REQUIREMENTS.md:14`「三种取件档（在线 `npm pack` / `.build-cache` / `GSD_TARBALL`）构建均 exit 0」中的 **`.build-cache` 档**，且该档走 `checkTarballIntegrity` 的完整性校验 | 缺口 | 字节面已实测对得上（A11/A12）；缺的是「跑一次」的三行 stdout（`build: .build-cache integrity verified …` / `gates: all passed (A/B/C)` / `build: fetched @opengsd/gsd-core@1.23.0, copied 76 trees … (72 total)`）与 exit code。② 档分支位点 `build.mjs:281-284`；动作见 `## B.` 第 1 行 → `06-02 Task 2` |
+| BASE-01-b | 同上半句中的 **`GSD_TARBALL` 档**（显式档，D-02 的 ①） | 缺口 | 本轮从未跑过（本波零构建）；tarball 与 NOTICES 的字节一致性已由 A10/A11/A12 实测成立，缺的是 ① 档专属标记行 `build: GSD_TARBALL integrity verified …`（与 ② 档标记**不同字**，不能互相顶替）。位点 `build.mjs:278-280`；动作见 `## B.` 第 2 行 → `06-02 Task 2` |
+| BASE-01-c | 同上半句中的**在线 `npm pack` 档**（D-02 的 ④），判据实质是「取到 canonical 字节」而不是「取到了某个包」 | 缺口 | 本机默认 registry 是镜像（A14），`build.mjs:297` 的 `npm pack` 不传 `--registry` ⇒ 证据必须是双哈希对照 A12/A13。缓存命中即止（`build.mjs:282` 早于 `:286`），必须临时挪走缓存才能落到 ④。动作见 `## B.` 第 3 行 → `06-02 Task 3` |
+| BASE-01-d | `REQUIREMENTS.md:14` 的「exit 0」在**负向面**的对偶：② 档被篡改时必须 fail-closed `exit 2` 且失败文案含 `checksum mismatch`（D-02 明文把 WR-01 计入 ② 档证据） | 缺口 | 用例在位但本轮未执行：`tests/build-smoke.test.mjs:227`（WR-01），断言在 `:240`；`build.mjs:241-261` 是共用校验入口。动作见 `## B.` 第 5 行 → `06-03 Task 1`（只由全量套件提供证据） |
+| BASE-01-e | `REQUIREMENTS.md:14`「双 gate A/B/C 通过」 | 缺口 | A15 是**空心绿**（单独跑时 gate B1 空转，见 `## A″.`），不得用作本子项证据；真证据是 `build.mjs:439` 以真 `GSD_STAGING_ROOT` 内嵌 spawn 的那次 stdout 的 `gates: all passed (A/B/C)`。动作见 `## B.` 第 4 行 → `06-02 Task 2`（① 与 ② 两次构建各产一行） |
+| BASE-01-f | `REQUIREMENTS.md:14`「（skills 仍 72 个）」+ `ROADMAP.md:32` 的「注入 72 份 adapter（技能数不变）」 | 已满足 | A3（`ls skills/gsd-*/SKILL.md` = 72）+ A4（逐文件计数取并集后只有 `1`）；与 `tests/run-gates.sh:83-98` 的 gate C 逐字同判（72 且各恰 1 个 `gsd:dsh-adapter begin`）。命令 A′3 / A′4 |
+| BASE-01-g | `REQUIREMENTS.md:14`「`THIRD-PARTY-NOTICES.md` 新增 1.23.0 canonical 行（`dist.shasum` + `dist.integrity`）」，`ROADMAP.md:33` 追加「与 registry 一致」 | 已满足 | A10（`THIRD-PARTY-NOTICES.md:8` 的双哈希）+ A13（canonical registry 的 `npm view` 返回同两值，exit 0）+ A12（本地 tarball 字节与 A10 逐字节相等）。命令 A′8 / A′11 / A′9 / A′10 |
+| BASE-02-a | `REQUIREMENTS.md:15`「插件版本升到 `1.23.0-<rev>.dsh022`」——即 `package.json.version` == `pins.version` 且形如 `<gsd>-<rev>.dsh<line>` | 已满足 | A6 == A7 == `1.23.0-1.dsh022`；A5 的 `check-pins --offline` 对版本文法（`build/lib/check-pins.mjs:27-32` 的 `parseVersion`）与两处等值（`:100-105`）在 exit 0 下通过。**D-06:** `(1.23.0, 022)` 首发即 rev 1 ⇒ 本 phase 不改版本号（见 A7 的注） |
+| BASE-02-b | `REQUIREMENTS.md:15`「`pins.json`（… `dshRc` …）同步」+ pin-per-rc 的**精确**门禁（`engines.dsh` 无区间） | 已满足 | A8：`engines.dsh` = `pins.lines.022.dshRange` = `pins.lines.022.dshRc` = `0.2.2-rc.5`（三者同值）；精确门禁断言在 `build/lib/check-pins.mjs:149-154`，随 A5 一起通过 |
+| BASE-02-c | `REQUIREMENTS.md:15`「`pins.json`（… bridge / peer）同步」 | 已满足 | A9：bridge 两包 pin 与 peer 串全部 `0.2.2-rc.5`，与 A8 同值；bridge 断言 `build/lib/check-pins.mjs:156-176`、peer 断言 `:178-186`，随 A5 一起通过 |
+| BASE-02-d | `REQUIREMENTS.md:15`「与本仓库单测、README、CHANGELOG 同步」中的**文档同步**面（`ROADMAP.md:34`「`pins.json` / `package.json` / README / CHANGELOG 版本对齐」） | 缺口 | 机器面已绿：A16 的 `docs-consistency` 16 条全过（版本串、窗口串、示例文法、CHANGELOG 首条目 == `package.json.version`）。**但** A18 实测 `BUILD.md:201` 的矩阵轴三项值全旧（`0.2.2-rc.1` / `1.19.0`）且与 `pins.matrix`（`0.2.2-rc.5` / `1.23.0` + `1.20.1`）矛盾，D-07 要求的「回归档 / 不是支持声明」两句在 workflow 与 `BUILD.md` **零命中** ⇒ 文本尚未落地。动作见 `## B.` 第 7 行 → `06-02 Task 1`；落地后本行转 `已满足`，其语义可读性另由 `06-VALIDATION.md:66` 的人工复核行承担 |
+| BASE-02-e | `REQUIREMENTS.md:15`「本仓库单测…同步；`check-pins --offline` 全绿」中的**全量单测**面（`ROADMAP.md:34`「全量测试（52+）全绿」） | 缺口 | 本波只跑了 25 条纯静态（A16）；A17 实测顶层注册数 58，其中 `build-smoke` 2 条（含唯一一次原地构建）与 `uat-harness` 7 条（本地恒 skip）未执行 ⇒ 58 条的实测形态（pass / skip / fail 三个实数）不存在。动作见 `## B.` 第 6 行 → `06-03 Task 1` |
+
+**12 行落位汇总：** `已满足` **5** 行（`BASE-01-f` / `BASE-01-g` / `BASE-02-a` / `BASE-02-b` / `BASE-02-c`）、`缺口` **7** 行（`BASE-01-a` / `BASE-01-b` / `BASE-01-c` / `BASE-01-d` / `BASE-01-e` / `BASE-02-d` / `BASE-02-e`）、`需人工复核` **0** 行（理由见本节开头的引言）——5 + 7 + 0 = 12，无一行留空、无一行被合并吞掉。
+
+---
+
+## E. 待办映射
+
+> **每行只写「跑什么就够，不要多跑」。** D-01 的反面同样成立：不为了让报告好看而重跑已经成立的门（`## D.` 的 7 行 `已满足` 就此冻结，波 2/3 不再复跑它们的取证命令，除非有改动触及）。
+
+| 缺口（`## B.` 的行） | 归属计划 / 任务 | 跑什么就够，不要多跑 |
+| --- | --- | --- |
+| ② 档运行证据（`BASE-01-a`） | `06-02 Task 2` | 一次 `node build.mjs`（无 env）。只取三行 stdout + exit code + A11 的双哈希，**不要**为它顺手跑全量套件（`build-smoke` 会在 06-03 再构建一次，那是为了 WR-01 与全量实数，不是重复取证） |
+| ① 档运行证据（`BASE-01-b`） | `06-02 Task 2` | 一次 `GSD_TARBALL=… node build.mjs`。**不要**因为「两个离线档看起来一样」而省略——`build.mjs:278-284` 两个分支的 stdout 标记行不同字，判据原文点名两档 |
+| ④ 档运行证据（`BASE-01-c`） | `06-02 Task 3` | `mv` 缓存 → 一次 `npm_config_registry=https://registry.npmjs.org/ node build.mjs` → 双哈希对照 → **立即移回归位并复核 SHA-1**。**不要**改用「`GSD_PACKAGE_DIR` 指到不存在的目录」来逼 ④（`build.mjs:282` 的 ② 档先命中，无效）；**不要**在 ④ 窗口内跑任何会碰 `.build-cache/` 的东西（`tests/build-smoke.test.mjs:227` 的 WR-01 会写篡改件，Pitfall 2） |
+| 构建内嵌 gates 证据（`BASE-01-e`） | `06-02 Task 2`（① 与 ② 各产一行） / `Task 3`（④ 也有一行） | 只从构建 stdout 里抄 `gates: all passed (A/B/C)`；**不要**再单独跑一次 `tests/run-gates.sh` 充当证据（那是 A15 的空心绿，gate B1 空转） |
+| WR-01 负向（`BASE-01-d`） | `06-03 Task 1` | 只由 `node --test --test-concurrency=1 tests/*.test.mjs` 的 `build-smoke` 第 2 条提供；**不要**手写篡改实验（会额外写 `.build-cache/`） |
+| 全量套件实数（`BASE-02-e`） | `06-03 Task 1` | 一次全量，记录**实测**的 tests / pass / skip / fail 四个数（`06-RESEARCH.md` 的 A2 是推算；若 skip 数不同则连带核 `BUILD.md:16` 括号算术）。**不要**为了凑「52+」去增删用例 |
+| D-07 两处文本（`BASE-02-d`） | `06-02 Task 1`（tracer 切片） | 只改 `.github/workflows/compat-matrix.yml` 的注释块（插在 `matrix:` 之上，避开 `:34/:35`、`:37/:38`、`:61/:62`、`:64/:65` 四对 `if:`/`run:` 缝隙）与 `BUILD.md:201` 一整行；改完**只**跑 `node --test --test-concurrency=1 tests/docs-consistency.test.mjs tests/compat-matrix.test.mjs`（25 条、秒级）。**不要**新增 `tests/*.test.mjs` 用例（F-06：58→59 会连带 ⑯ 的两处活体计数） |
+| SC4 重装与 `row-probe` | `06-03 Task 2` | 产物树先成立再 `dsh plugin --profile gsdtest add --force "file:$PWD"`，然后只取三条证据（快照 `VERSION`、快照内 `runtime-identity --raw`、`row-probe` 两行）。**不要**为此重启 3091 实例（运行期结论归 Phase 9） |
+| **判 backlog，不在本 phase 动手**：`BUILD.md` 的 7 处陈旧行（`:160` / `:179` / `:195-196` / `:142-147` §⑦ 表 / `:23` / `:137` / `:140`）与 README 回滚死链（`README.md:43`/`:150` 连动 `:84`/`:191` 与 `CHANGELOG.md:29`） | `06-03 Task 3` 落账（写进 `06-SUMMARY.md` 的 Deferred） | 一处都不改。依据 **D-04**：只有使 `BASE-01/02` 判据变红的问题在 Phase 6 修；这些是事实准确性与陈旧陈述，与版本串对齐无因果。**`README.md` 本 phase 零改动**、**`tests/*.test.mjs` 本 phase 零新增**——这两条是 `## C.` 已写死的承保边界，在 `## E.` 再确认一次，波 2/3 不得越界 |
+
+**`## E.` 的另一半（D-01 的反面）：** `## D.` 的 7 行 `已满足` 不再取证。`BASE-01-f` 的 72×1 若在波 2 的构建后仍需复核，只跑 A′3 / A′4 两条只读命令即可（毫秒级），**不要**把「复核」扩写成第三次构建。
