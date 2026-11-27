@@ -1,7 +1,11 @@
 ---
 phase: 06-gsd-1-23-0
 verified: 2026-11-27T16:46:54Z
-status: satisfied
+# 机器状态，取值必须落在 gsd-tools 的闭集（passed | gaps_found | human_needed）——
+# ADR-5057 Phase 4 起越界即硬错（实测 `gsd-tools query roadmap update-plan-progress`
+# 拒收 `satisfied`），且 `phase complete` 的定义就是 `status === passed`。
+# 逐条判定词仍用 satisfied / partial / not satisfied（见两张判定表）；6/6 全 satisfied ⇒ passed。
+status: passed
 score: 6/6
 covered_files: [".planning/REQUIREMENTS.md",".planning/ROADMAP.md",".planning/PROJECT.md",".planning/phases/06-gsd-1-23-0/06-CONTEXT.md",".planning/phases/06-gsd-1-23-0/06-AUDIT.md",".planning/phases/06-gsd-1-23-0/06-SUMMARY.md",".planning/phases/06-gsd-1-23-0/06-VALIDATION.md",".planning/milestones/v1.0-phases/05-uat-1-0/05-VERIFICATION.md","BUILD.md","THIRD-PARTY-NOTICES.md",".github/workflows/compat-matrix.yml","build.mjs","build/assets/pins.json","build/lib/check-pins.mjs","package.json","gsd-core/VERSION","tests/build-smoke.test.mjs","tests/docs-consistency.test.mjs","tests/compat-matrix.test.mjs"]
 # digest 未计算：本 phase 的 06-VALIDATION.md 是本判定写出之后由同一计划的 Task 2 回填的，
@@ -44,6 +48,8 @@ residuals:
 **一句话：** 两条需求的 12 个子项、ROADMAP 的 4 条 success criteria 与四条「像缺口但不是」全部有可复核锚点——三档取件各有**不同字**的专属标记行与 canonical 双哈希，`THIRD-PARTY-NOTICES.md:8` 与本地 tarball、canonical registry 三处字节相等，全量 58 注册 / 0 fail / 8 条环境门控 skip，gsdtest 重装后 `row-probe` 两行可加载且引擎自报 `1.23.0`；判定 `6/6`，其中大部分锚点本趟亲见，构建与全量套件那部分只来自记录（逐条标注）。
 
 > 判定词闭集：`satisfied` / `partial` / `not satisfied`。本文件不出现 `PASS` / `FAIL` / `OK` / `NG` 四种记账式判定词——与 `06-AUDIT.md` 同一纪律，避免把判定读成计数。
+>
+> **frontmatter 的 `status` 与判定词不是同一层：** `status: passed` 是引擎侧的机器状态（闭集 `passed` / `gaps_found` / `human_needed`，ADR-5057 Phase 4），逐条判定的 `satisfied` 才是判据层；两者在本文件里一一对应（6/6 全 `satisfied` ⇒ `passed`），但机器字段不能写成 `satisfied`——那会被 `roadmap update-plan-progress` 与 `phase complete` 判为越界。
 >
 > **判定对象与计量口径：** 总项 = 2 条需求（`BASE-01` / `BASE-02`）+ 4 条 ROADMAP success criteria = 6 项。子项编号沿用 `06-AUDIT.md` §D 的 `BASE-01-a..g` / `BASE-02-a..e`（编号不改，`06-VALIDATION.md` 按同一套编号引用）。判 `satisfied` 是对**状态**的判定，不是对本 phase **交付**的认领——见 `## Requirements Coverage` 末尾的 D-08 声明。
 
