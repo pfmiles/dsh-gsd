@@ -1,17 +1,17 @@
 ---
 gsd_state_version: "1.0"
 status: In progress
-stopped_at: v2.0 上下文预算 — Phase 7 完成 (read_context_budget 工具)，Phase 8 待执行
+stopped_at: v2.0 上下文预算 — Phase 8 完成 (skill 接线 + 双层文档)，Phase 9 待执行（需重启 3091 做真实会话 UAT）
 last_updated: "2026-11-27T09:10:00.000Z"
 last_activity: 2026-11-27
 last_activity_desc: Milestone v2.0 initialized (requirements + roadmap approved)
 progress:
   total_phases: 4
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 0
   completed_plans: 0
-  percent: 50
-current_phase: 08
+  percent: 75
+current_phase: 09
 ---
 
 # STATE: dsh-gsd
@@ -19,12 +19,12 @@ current_phase: 08
 ## Current Position
 
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
-Phase: 07 — 上下文读数工具 ✅ 完成（read_context_budget / 纯函数单测）
+Phase: 08 — skill 接线与分层文档 ✅ 完成（3 份 skill 注入 + README 双语）
 Plan: —
-Status: Ready to plan Phase 8 (skill 接线 + 分层文档 + health 自检)
-Last activity: 2026-11-27 — Phase 7 完成（read_context_budget 工具）
+Status: Ready for Phase 9（真实会话 UAT，依赖重启 3091）
+Last activity: 2026-11-27 — Phase 8 完成（skill 接线 + 分层文档）
 
-Progress: [█████░░░░░] 2/4 phases (50%) — Phase 8 next
+Progress: [███████░░░] 3/4 phases (75%) — Phase 9 next
 
 ## Project Reference
 

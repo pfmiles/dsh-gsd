@@ -42,7 +42,7 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
     3. 同一会话连续调用读数单调不减（除压缩点外）；不同会话互不串值
     4. `tokenMeter` 不可用时返回 `{ available:false, reason }` 而非抛错；纯函数单测覆盖四档边界与降级
 
-- [ ] **Phase 8: skill 接线与分层文档** — `CTX-04, CTX-05, CTX-06`
+- [x] **Phase 8: skill 接线与分层文档** — `CTX-04, CTX-05, CTX-06`
   - Goal: 让 GSD skill 在波界/阶段门主动调用该工具并按 50/65/75 三级 advisory；把「skill 主动 50% / harness 兜底 80%」写进文档与 `/gsd-health`。
   - Success criteria:
     1. `gsd-execute-phase` / `gsd-progress` 的检查点文案包含工具调用与三级处置（只告知、不硬拦）

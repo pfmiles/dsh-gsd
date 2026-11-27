@@ -53,6 +53,23 @@ dsh plugin --profile web add dsh-gsd@1.20.1-2.dsh022   # 回滚：上一引擎 1
 | `rev` | 修订号：同一 (gsd-ver, DSH 行) 对内从 1 起、逐次递增 | `1` | revision id — starts at 1, +1 per release of the same pair |
 | `dsh<line>` | 适配的 DSH 发布行（去点标签）：dsh022 = DSH 0.2.2 行、dsh021 = DSH 0.2.1 行 | `dsh022` | dotless DSH line label |
 
+## 上下文预算（Context budget）
+
+v2.0 起插件注册一个 agent 可调用的工具 **`read_context_budget`**：它直接读宿主 `ctx.tokenMeter` 的**真实**读数（不是估算），返回
+
+```json
+{ "available": true, "level": "notice", "usedPct": 50, "pressureTokens": 524288,
+  "contextWindow": 1048576, "projectedTokens": 530000, "compactionRatio": 0.8,
+  "remainingToCompactionPct": 30 }
+```
+
+- `pressureTokens / contextWindow` = 当前上下文压力占窗口的比例（`usedPct`）；`projectedTokens` 是下一次请求的 prompt 规模预测（来自会话投影，宿主不提供时该键省略）。
+- `level` 四档：`ok < 50 ≤ notice < 65 ≤ warn < 75 ≤ critical`（阈值可由工具入参覆盖）。`unavailable` 表示这个 profile 读不到读数（没有 `tokenMeter` / 不在 agent 回合里），此时带 `reason` 返回，不抛错。
+- **双层分工**：GSD 的 `gsd-execute-phase` / `gsd-progress` 在波界按 `level` 主动处理（≥50% 收尾并腾挪、≥65% 落盘换会话、≥75% 停手）；宿主 `dsh-compaction-basic` 在 ~80% 才做 lossy 压缩，只作兜底。`remainingToCompactionPct` 就是距这条兜底线的百分点。
+- **只告知不硬拦**：工具不阻止任何操作，决策仍归 skill / 用户。
+
+可用 row config 关掉：在 profile 的 `cordis.patch.yml` 里覆盖 `id: gsd` 行为 `config: { contextBudget: false }`，或用 `config: { contextBudget: { noticePct: 40, warnPct: 60, criticalPct: 70 } }` 改默认阈值。
+
 ## 环境要求
 
 - DeepSeek Harness **`0.2.2-rc.5`**（`engines.dsh` 精确钉住，不满足会拒绝安装）
@@ -142,6 +159,23 @@ Version = `<gsd-ver>-<rev>.dsh<line>`; upgrade and rollback are always the **sam
 | `gsd-ver` | the bundled GSD Core engine version | `1.23.0` | bundled engine |
 | `rev` | revision id — starts at 1, increments within the same (gsd-ver, DSH line) pair | `1` | revision |
 | `dsh<line>` | dotless DSH line label — dsh022 = DSH 0.2.2 line, dsh021 = DSH 0.2.1 line | `dsh022` | line label |
+
+## Context budget
+
+Since v2.0 the plugin registers an agent-callable tool, **`read_context_budget`**, that reads the host's `ctx.tokenMeter` — the *real* numbers, not an estimate — and returns
+
+```json
+{ "available": true, "level": "notice", "usedPct": 50, "pressureTokens": 524288,
+  "contextWindow": 1048576, "projectedTokens": 530000, "compactionRatio": 0.8,
+  "remainingToCompactionPct": 30 }
+```
+
+- `pressureTokens / contextWindow` is the current context pressure (`usedPct`); `projectedTokens` is the next request's prompt-size projection (from the session projection; the key is omitted when the host cannot supply it).
+- Four levels: `ok < 50 ≤ notice < 65 ≤ warn < 75 ≤ critical` (thresholds are overridable per call). `unavailable` means this profile cannot read the meter (no `tokenMeter`, or called outside an agent turn); the tool then returns a `reason` instead of throwing.
+- **Two layers**: GSD's `gsd-execute-phase` / `gsd-progress` act on `level` at wave boundaries (≥50% converge and move, ≥65% persist state and switch session, ≥75% stop); the host's `dsh-compaction-basic` only compacts lossily at ~80% as a safety net. `remainingToCompactionPct` is the distance to that net.
+- **Advisory only**: the tool never blocks an operation; the decision stays with the skill and the user.
+
+Disable it with a row config override (`id: gsd` → `config: { contextBudget: false }`), or change the default thresholds with `config: { contextBudget: { noticePct: 40, warnPct: 60, criticalPct: 70 } }`.
 
 ## Requirements
 

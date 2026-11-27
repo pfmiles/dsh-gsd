@@ -102,6 +102,17 @@ test('真实构建 → 产物断言（76 树 / identity / 零 ~/.dsh / adapter 7
     assert.equal(count, 1, `adapter block count != 1 in ${f}`)
   }
 
+  // ⑤′ v2.0 / CTX-04：context-budget 检查点只注入 3 份 skill，且各 1 份
+  //    （skills/ 是构建产物，手改会被覆盖；这条断言保证注入步骤没被删/没扩散）。
+  const CONTEXT_TARGETS = ['gsd-execute-phase', 'gsd-progress', 'gsd-health']
+  for (const d of skillDirs) {
+    const f = join(ROOT, 'skills', d, 'SKILL.md')
+    const g = spawnSync('grep', ['-c', 'gsd:context-budget begin', f], { encoding: 'utf8' })
+    const count = g.status === 0 ? Number((g.stdout || '').trim()) : g.status === 1 ? 0 : null
+    const expected = CONTEXT_TARGETS.includes(d) ? 1 : 0
+    assert.equal(count, expected, `context-budget block count != ${expected} in ${f}`)
+  }
+
   // ⑥ hooks 桥接 fail-open 回归防线（01-03 Task 2 / 2d45fac 机器化）：
   //    wrapper 是 install-gsd-dsh.sh 部署产物、不在 @opengsd/gsd-core npm
   //    tarball 树内，构建必须逐轮重放 canonical 拷贝；缺失 = 全部守卫

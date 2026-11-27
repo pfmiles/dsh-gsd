@@ -12,8 +12,11 @@
 - `read_context_budget` 工具（CTX-01..03）：把宿主 `ctx.tokenMeter` 的**真**读数交给 agent —— `contextPressure(session)` 给 `pressureTokens` / `contextWindow`，会话投影给 `projectedTokens`；输出 `usedPct`（一位小数）、四档 `level`（默认 50/65/75，可入参覆盖）、距 ~80% 压缩线的百分点。
 - `context-budget.js`（纯计算，无宿主依赖）+ `context-budget-tool.js`（注册层，`defineTool` + `ctx.tools.register`）。分层是为了让单测在无 `node_modules` 的 checkout 里也能跑。
 - 优雅降级：`tokenMeter` 缺席、无 agent 会话、读数缺失时返回 `{available:false, reason}`，不抛未捕获异常；`peerDependencies` 增加 `@deepseek-ai/dsh-tools@0.2.2-rc.5`（宿主安装闭包供给，不声明为依赖）。
+- 构建期向 `gsd-execute-phase` / `gsd-progress` / `gsd-health` 注入 context-budget 检查点块（marker 幂等，重复构建不叠加）：波界按 `level` 处置（50 收尾腾挪 / 65 落盘换会话 / 75 停手），health 增一节用量自检。
+- build-smoke 断言：注入只落在上述 3 份 skill、各恰 1 份，其余 69 份为 0。
 
 ### Changed
+- README 双语新增「上下文预算 / Context budget」章节：返回值字段、四档阈值、双层分工（skill 主动 50% / harness 兜底 ~80%）、关闭与改阈值方式。
 - 包内引擎升级到 `@opengsd/gsd-core@1.23.0`（skills 仍 72 个；路径改写面 286 → 295 个文件），`build.mjs` 默认 `GSD_VERSION` 1.20.1 → 1.23.0。
 - `THIRD-PARTY-NOTICES.md` 新增 1.23.0 的 canonical `dist.shasum` / `dist.integrity`（registry.npmjs.org 与 registry.npmmirror.com 双源核对一致）。
 - compat-matrix 的 GSD 轴由 `[1.20.1, 1.19.0]` 改为 `[1.23.0, 1.20.1]`（当前引擎 + 上一个引擎）。
