@@ -35,11 +35,11 @@ key-decisions:
   - "本计划不认领既有改动语义（D-08）：注入块的 50/65/75 三级与 `read_context_budget` 文案归 Phase 8 的 CTX-04/CTX-06，清单归 06-03"
 requirements-completed: []
 actuals:
-  tokens: 5100
+  tokens: 6276
   tasks: 3
   commits: 3
 plan_head_before: e449dddb7c90ec9309de0784423a9031efcec4ac
-plan_head_after: PENDING_TASK3_COMMIT
+plan_head_after: 09f4f941ef0a569f13e28ba66eb90f21dfe79fa3
 duration: 14 min
 completed: 2026-11-27
 status: complete
@@ -90,11 +90,11 @@ Each task was committed atomically:
 
 1. **Task 1: D-07 两处文本（tracer 切片）** - `1fc0345` (docs)
 2. **Task 2: ① / ② 两档取件证据 + `06-SUMMARY.md` 骨架** - `1a0679d` (docs)
-3. **Task 3: ④ 在线档 + 缓存归位复核 + 证据册定稿 + 本文件** - `PENDING_TASK3_COMMIT` (docs)
+3. **Task 3: ④ 在线档 + 缓存归位复核 + 证据册定稿 + 本文件** - `09f4f94` (docs)
 
 **Plan metadata:** `docs(06-02): complete …`（含 STATE / ROADMAP，或 SDK 返回 intentional skip）
 
-> `commits` 的 #3968 口径：`git rev-list --count e449ddd..HEAD` 在写本文件时 = 2（Task 1 + Task 2）；Task 3 的提交在写完之后落地，最终值由收尾提交回填为 3。
+> `commits` 的 #3968 口径：`git rev-list --count e449dddb..09f4f941` = **3**（Task 1 / Task 2 / Task 3），`plan_head_after` = `09f4f94`；随后那次 `docs(06-02): complete …` 的元数据提交不计入本数（它统计不到自己）。
 
 ## Files Created/Modified
 
@@ -146,3 +146,10 @@ None - no external service configuration required.
 ---
 *Phase: 06-gsd-1-23-0*
 *Completed: 2026-11-27*
+
+## Self-Check: PASSED
+
+- 创建的文件都在盘上：`06-SUMMARY.md` / `06-02-SUMMARY.md`（`[ -f ]` 各 FOUND），两个 tracked 源 `compat-matrix.yml` / `BUILD.md` 也 FOUND。
+- 三个任务提交都在 HEAD 的祖先链上：`1fc0345` / `1a0679d` / `09f4f94`（`git merge-base --is-ancestor` 各 FOUND）。
+- `.build-cache/opengsd-gsd-core-1.23.0.tgz` 在盘上，归位后 SHA-1 与 SHA-512 复核等于 canonical。
+- `node --test --test-concurrency=1 tests/docs-consistency.test.mjs tests/compat-matrix.test.mjs` → `ℹ tests 25` / `pass 25` / `fail 0`（提交前后各跑一次，两次同值）。

@@ -5,16 +5,16 @@ milestone_name: 上下文预算
 current_phase: 06
 current_phase_name: GSD 1.23.0 基线迁移
 status: executing
-stopped_at: Completed 06-01-PLAN.md（Wave 1 只读审计）— 06-AUDIT.md 五节就位，下一步 06-02
-last_updated: "2026-11-27T15:46:57.287Z"
+stopped_at: Completed 06-02-PLAN.md（D-07 两处文本 + 三档取件证据）
+last_updated: "2026-11-27T16:10:14.244Z"
 last_activity: 2026-11-27
 last_activity_desc: Phase 06 execution started
-state_head: df832bf7287000f16e5d05d49b3a07acd6725c53
+state_head: 09f4f941ef0a569f13e28ba66eb90f21dfe79fa3
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 4
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -24,7 +24,7 @@ progress:
 
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
 Phase: 06 (GSD 1.23.0 基线迁移) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-11-27 — Phase 06 execution started
 
@@ -71,15 +71,16 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演�
 
 ## Session
 
-**Last session:** 2026-11-27T15:46:57.263Z
-**Stopped at:** Completed 06-01-PLAN.md（Wave 1 只读审计）— 06-AUDIT.md 五节就位，下一步 06-02
-**Resume file:** .planning/phases/06-gsd-1-23-0/06-02-PLAN.md
+**Last session:** 2026-11-27T16:10:14.217Z
+**Stopped at:** Completed 06-02-PLAN.md（D-07 两处文本 + 三档取件证据）
+**Resume file:** None
 
 ## Performance Metrics
 
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 06 P01 | 15 min | 2 tasks | 2 files |
+| Phase 06 P02 | 14 min | 3 tasks | 4 files |
 
 ## Decisions
 
@@ -87,3 +88,8 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演�
 - [Phase 06]: 单独跑 tests/run-gates.sh 的 all passed 判为空心绿（gate B1 空转），只作预检；BASE-01 的 gate 证据只能来自 build.mjs 内嵌 gates 的 stdout
 - [Phase 06]: D-07 的文本缺失记为 BASE-02-d 缺口（BUILD.md:201 轴值三项全旧 + workflow 零回归档字样），其语义可读性归 06-VALIDATION.md:66 的人工复核
 - [Phase 06]: CHANGELOG 的 1.20.1-2.dsh022 条目实测在 :29（06-PATTERNS.md F-07 记 :36），后续波引用行号以 06-AUDIT.md 实测为准
+- [Phase 06]: D-07 两处文本成组落地：workflow 注释落 matrix: 之上（四条 (if:, run:) 缝隙零改动）+ BUILD.md:201 单行改写（五个锚点齐、旧轴值 0.2.2-rc.1/1.19.0 零残留），25 条静态守卫仍 25/25
+- [Phase 06]: ① GSD_TARBALL / ② .build-cache / ④ npm pack 三档各跑一次独立构建，全部 exit 0 + gates: all passed (A/B/C) + (72 total)；①② 的完整性标记行不同字，不可互替
+- [Phase 06]: ④ 档取到的 6,255,609 B tgz 双哈希逐字节等于 THIRD-PARTY-NOTICES.md:8（本机 registry 是 npmmirror 镜像，故 canonical 只能由双哈希证明）；缓存归位后 SHA-1/SHA-512 复核不变、备份文件消失
+- [Phase 06]: xxd -r -p 在本机间歇性被 SIGKILL（Killed: 9），SHA-512(base64) 改由 openssl dgst -sha512 -binary 与 node:crypto 双路复算（三法同值）；本仓若把该 hex 管道写进自动化守卫，在本机会偶发红
+- [Phase 06]: 本计划不认领既有改动语义（D-08）；BASE-01/BASE-02 的 requirements 仍 blocked（06-03/06-04 也声明同一对 ID），本计划不勾选
