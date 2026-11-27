@@ -11,8 +11,8 @@
 
 ### 基线（BASE）
 
-- [ ] **BASE-01**: GSD 引擎升级到 `@opengsd/gsd-core@1.23.0`（skills 仍 72 个）；三种取件档（在线 `npm pack` / `.build-cache` / `GSD_TARBALL`）构建均 exit 0，`THIRD-PARTY-NOTICES.md` 新增 1.23.0 canonical 行（`dist.shasum` + `dist.integrity`），双 gate A/B/C 通过
-- [ ] **BASE-02**: 插件版本升到 `1.23.0-<rev>.dsh022`，`pins.json`（`version` / `dshRc` / bridge / peer）与本仓库单测、README、CHANGELOG 同步；`check-pins --offline` 全绿
+- [x] **BASE-01**: GSD 引擎升级到 `@opengsd/gsd-core@1.23.0`（skills 仍 72 个）；三种取件档（在线 `npm pack` / `.build-cache` / `GSD_TARBALL`）构建均 exit 0，`THIRD-PARTY-NOTICES.md` 新增 1.23.0 canonical 行（`dist.shasum` + `dist.integrity`），双 gate A/B/C 通过
+- [x] **BASE-02**: 插件版本升到 `1.23.0-<rev>.dsh022`，`pins.json`（`version` / `dshRc` / bridge / peer）与本仓库单测、README、CHANGELOG 同步；`check-pins --offline` 全绿
 
 ### 上下文预算（CTX）
 
@@ -43,8 +43,8 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| BASE-01 | Phase 6 | Pending |
-| BASE-02 | Phase 6 | Pending |
+| BASE-01 | Phase 6 | Complete |
+| BASE-02 | Phase 6 | Complete |
 | CTX-01 | Phase 7 | Pending |
 | CTX-02 | Phase 7 | Pending |
 | CTX-03 | Phase 7 | Pending |
