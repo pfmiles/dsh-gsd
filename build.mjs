@@ -119,6 +119,8 @@ const CONTEXT_BUDGET_WAVE = [
   '',
   '规则：**advisory only**——只告知，不硬拦用户请求；宿主的 `compaction-basic` 只是兜底。返回里的 `remainingToCompactionPct` 是距兜底线的百分点。',
   '',
+  '**与 GSD 自带档位的对齐**：`references/context-budget.md` 的 PEAK/GOOD/DEGRADING/POOR（0-30 / 30-50 / 50-70 / 70%+）是同一把尺子——`ok` ≈ PEAK/GOOD，`notice` = 刚进 DEGRADING，`warn` = DEGRADING 后段，`critical` ≈ POOR。`.planning/config.json` 的 `context_window` 是静态假设，本工具给的是当前会话的运行时真值；两者冲突时以工具为准。`workflow.context_guard_mode` 仍是波界自动处置的开关，本工具只补上「波内也能看见数字」这一层。',
+  '',
   CONTEXT_BUDGET_END,
   '',
 ].join('\n')

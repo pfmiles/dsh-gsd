@@ -13,7 +13,7 @@ node build.mjs
 # 显式版本 + 离线完整 tarball 档（解包前双重完整性校验）
 GSD_VERSION=1.23.0 GSD_TARBALL=$PWD/.gsd-build-tmp/opengsd-gsd-core-1.23.0.tgz node build.mjs
 
-# 每波可重跑测试（含真实构建 smoke）——预期 56（tests 总数；未设 DSH_UAT_LIVE=1 时 49 pass / 7 skip，live 环境 56/56）
+# 每波可重跑测试（含真实构建 smoke）——预期 58（tests 总数；本地无宿主包时 50 pass / 8 skip，CI 含宿主包 52 pass / 7 skip，live 环境 58/58）
 npm test
 
 # 发布前全链（gates 内嵌 build）——预期 exit 0

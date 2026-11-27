@@ -16,6 +16,8 @@
 - 修 `TypeError: Invalid effect`（2026-11-27 真机 boot 抓到）：cordis 的 `ctx.effect` 生成器里**只能** yield disposer，yield 一个 Promise 会让整个 `gsd` row 直接失败（技能全丢）。改为普通函数 effect + 自管 async import，并在 `index.js` 注释里写明这条契约。
 - 构建期向 `gsd-execute-phase` / `gsd-progress` / `gsd-health` 注入 context-budget 检查点块（marker 幂等，重复构建不叠加）：波界按 `level` 处置（50 收尾腾挪 / 65 落盘换会话 / 75 停手），health 增一节用量自检。
 - build-smoke 断言：注入只落在上述 3 份 skill、各恰 1 份，其余 69 份为 0。
+- 与上游档位对齐：GSD 1.23.0 自带 `gsd-core/references/context-budget.md`（PEAK/GOOD/DEGRADING/POOR = 0-30/30-50/50-70/70%+），注入块显式给出映射（`ok` ≈ PEAK/GOOD、`notice` = 进 DEGRADING、`warn` = 后段、`critical` ≈ POOR），并说明 `.planning/config.json` 的 `context_window` 是静态假设、工具读数是运行时真值。
+- 新增 `tests/plugin-boot.test.mjs`：用 cordis 的 effect 契约镜像在测试期复现 `Invalid effect` 规则（生成器里 yield Promise 即失败），守住"单测绿但启动挂"的缺口。
 
 ### Changed
 - README 双语新增「上下文预算 / Context budget」章节：返回值字段、四档阈值、双层分工（skill 主动 50% / harness 兜底 ~80%）、关闭与改阈值方式。
