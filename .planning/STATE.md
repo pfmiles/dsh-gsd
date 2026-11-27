@@ -1,17 +1,21 @@
 ---
 gsd_state_version: "1.0"
+milestone: v2.0
+milestone_name: 上下文预算
+current_phase: 06
+current_phase_name: GSD 1.23.0 基线迁移（**重开，待 discuss/plan**）
 status: In progress
-stopped_at: v2.0 上下文预算 — Phase 8 完成 + boot 修复；Phase 9 待执行（需重启 3091 做真实会话 UAT）
-last_updated: "2026-11-27T09:10:00.000Z"
+stopped_at: Phase 6 context gathered
+last_updated: "2026-11-27T11:10:32.870Z"
 last_activity: 2026-11-27
 last_activity_desc: Milestone v2.0 initialized (requirements + roadmap approved)
+state_head: 85462154755ec74ede27c35197f5d854cdf2ea38
 progress:
-  total_phases: 4
+  total_phases: 1
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
   percent: 0
-current_phase: 06
 ---
 
 # STATE: dsh-gsd
@@ -24,7 +28,7 @@ Plan: —
 Status: v2.0 已按严格流程重开（手工推进，auto_advance=false）；等用户触发 Phase 6 的 discuss/plan
 Last activity: 2026-11-27 — 按用户要求把 v2.0 重开为严格流程：Phase 6–8 状态回退为 pending，先前的直改提交保留为代码现状（是否回退待用户决定）
 
-Progress: [░░░░░░░░░░] 0/4 phases (0%) — Phase 6 待 discuss/plan
+Progress: [░░░░░░░░░░] 0% — Phase 6 context gathered（v2.0 共 4 个 phase）
 
 ## Project Reference
 
@@ -64,3 +68,9 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演�
 ## Operator Next Steps
 
 - Start the next milestone with /gsd-new-milestone
+
+## Session
+
+**Last session:** 2026-11-27T11:10:32.852Z
+**Stopped at:** Phase 6 context gathered
+**Resume file:** .planning/phases/06-gsd-1-23-0/06-CONTEXT.md
