@@ -47,61 +47,57 @@ export function registerContextBudgetTool(ctx, config = {}) {
     warn: config.warnPct,
     critical: config.criticalPct,
   })
-  let disposer
-  ctx.effect(function* () {
-    disposer = ctx.tools.register(defineTool({
-      name: 'read_context_budget',
-      description:
-        'Report this session\'s real context usage from the DSH token meter. '
-        + 'Use it at wave/phase boundaries before opening large work: at notice (default 50%) start converging, '
-        + 'at warn (65%) move the work to a fresh session, at critical (75%) stop and save state. '
-        + 'Advisory only — it never blocks anything.',
-      parameters: {
-        noticePct: { type: 'number', description: 'override the notice threshold in percent (default 50)' },
-        warnPct: { type: 'number', description: 'override the warn threshold in percent (default 65)' },
-        criticalPct: { type: 'number', description: 'override the critical threshold in percent (default 75)' },
-      },
-      output: { schema: OUTPUT_SCHEMA, render: (_args, value) => render(value) },
-      async execute(args, exec) {
-        const thresholds = {
-          notice: args.noticePct ?? defaults.notice,
-          warn: args.warnPct ?? defaults.warn,
-          critical: args.criticalPct ?? defaults.critical,
-        }
-        const session = exec.agent && exec.agent.session
-        if (!session) {
-          return { ...budgetReport({ thresholds, contextWindow: undefined }), reason: 'no owning agent session (call this tool inside an agent turn)' }
-        }
-        const meter = ctx.get('tokenMeter')
-        if (meter === undefined || typeof meter.contextPressure !== 'function') {
-          return { ...budgetReport({ thresholds, contextWindow: undefined }), reason: 'tokenMeter service is unavailable in this profile' }
-        }
-        let pressure = {}
-        try {
-          pressure = meter.contextPressure(session) ?? {}
-        } catch (error) {
-          return { ...budgetReport({ thresholds, contextWindow: undefined }), reason: `contextPressure failed: ${error && error.message ? error.message : error}` }
-        }
-        let projectedTokens
-        try {
-          const projections = ctx.get('sessionProjections')
-          const snapshot = projections && typeof projections.snapshot === 'function'
-            ? projections.snapshot(session, ['contextPressure'])
-            : undefined
-          projectedTokens = snapshot && snapshot.values && snapshot.values.contextPressure
-            ? snapshot.values.contextPressure.projectedTokens
-            : undefined
-        } catch {
-          // 投影是可选增强：读不到就不返回 projectedTokens，绝不影响主读数。
-        }
-        return budgetReport({
-          pressureTokens: pressure.pressureTokens,
-          projectedTokens,
-          contextWindow: pressure.contextWindow,
-          thresholds,
-        })
-      },
-    }))
-    yield () => { if (typeof disposer === 'function') disposer() }
-  }, 'gsd-context-budget-tool')
+  return ctx.tools.register(defineTool({
+  name: 'read_context_budget',
+  description:
+    'Report this session\'s real context usage from the DSH token meter. '
+    + 'Use it at wave/phase boundaries before opening large work: at notice (default 50%) start converging, '
+    + 'at warn (65%) move the work to a fresh session, at critical (75%) stop and save state. '
+    + 'Advisory only — it never blocks anything.',
+  parameters: {
+    noticePct: { type: 'number', description: 'override the notice threshold in percent (default 50)' },
+    warnPct: { type: 'number', description: 'override the warn threshold in percent (default 65)' },
+    criticalPct: { type: 'number', description: 'override the critical threshold in percent (default 75)' },
+  },
+  output: { schema: OUTPUT_SCHEMA, render: (_args, value) => render(value) },
+  async execute(args, exec) {
+    const thresholds = {
+      notice: args.noticePct ?? defaults.notice,
+      warn: args.warnPct ?? defaults.warn,
+      critical: args.criticalPct ?? defaults.critical,
+    }
+    const session = exec.agent && exec.agent.session
+    if (!session) {
+      return { ...budgetReport({ thresholds, contextWindow: undefined }), reason: 'no owning agent session (call this tool inside an agent turn)' }
+    }
+    const meter = ctx.get('tokenMeter')
+    if (meter === undefined || typeof meter.contextPressure !== 'function') {
+      return { ...budgetReport({ thresholds, contextWindow: undefined }), reason: 'tokenMeter service is unavailable in this profile' }
+    }
+    let pressure = {}
+    try {
+      pressure = meter.contextPressure(session) ?? {}
+    } catch (error) {
+      return { ...budgetReport({ thresholds, contextWindow: undefined }), reason: `contextPressure failed: ${error && error.message ? error.message : error}` }
+    }
+    let projectedTokens
+    try {
+      const projections = ctx.get('sessionProjections')
+      const snapshot = projections && typeof projections.snapshot === 'function'
+        ? projections.snapshot(session, ['contextPressure'])
+        : undefined
+      projectedTokens = snapshot && snapshot.values && snapshot.values.contextPressure
+        ? snapshot.values.contextPressure.projectedTokens
+        : undefined
+    } catch {
+      // 投影是可选增强：读不到就不返回 projectedTokens，绝不影响主读数。
+    }
+    return budgetReport({
+      pressureTokens: pressure.pressureTokens,
+      projectedTokens,
+      contextWindow: pressure.contextWindow,
+      thresholds,
+    })
+  },
+}))
 }

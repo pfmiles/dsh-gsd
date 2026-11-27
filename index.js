@@ -47,16 +47,25 @@ export function apply(ctx, config = {}) {
   // profile 解析不到它，失败的只能是这个工具，绝不能把 skills 那一行一起拖垮
   // （技能是本 bundle 的核心价值；CTX-03 的"不拖累其它能力"同样适用于加载期）。
   if (config.contextBudget !== false) {
-    ctx.effect(function* () {
-      let mod
-      try {
-        mod = yield import('./context-budget-tool.js')
-      } catch (error) {
-        ctx.logger.warn(`[dsh-gsd] read_context_budget unavailable: ${error && error.message ? error.message : error}`)
-        return
+    // 注意 cordis 的 effect 契约：生成器里**只能** yield disposer（yield 一个
+    // Promise 会同步抛 `TypeError: Invalid effect`，整个 row 直接挂掉）。所以这里用
+    // 普通函数 effect + 一个自管的 async import：失败只降级为 warn，技能不受影响。
+    ctx.effect(() => {
+      let dispose
+      let disposed = false
+      import('./context-budget-tool.js')
+        .then((mod) => {
+          if (disposed) return
+          dispose = mod.registerContextBudgetTool(ctx, config.contextBudget ?? {})
+          ctx.logger.info('[dsh-gsd] context budget tool: read_context_budget')
+        })
+        .catch((error) => {
+          ctx.logger.warn(`[dsh-gsd] read_context_budget unavailable: ${error && error.message ? error.message : error}`)
+        })
+      return () => {
+        disposed = true
+        if (typeof dispose === 'function') dispose()
       }
-      mod.registerContextBudgetTool(ctx, config.contextBudget ?? {})
-      ctx.logger.info('[dsh-gsd] context budget tool: read_context_budget')
     }, 'gsd-context-budget-boot')
   }
 }
