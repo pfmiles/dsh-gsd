@@ -13,7 +13,6 @@
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { FileSystemSkillProvider } from '@deepseek-ai/dsh-skill-filesystem'
-import { registerContextBudgetTool } from './context-budget-tool.js'
 
 export const inject = ['skills', 'tools']
 export const name = 'gsd'
@@ -44,8 +43,20 @@ export function apply(ctx, config = {}) {
   ctx.logger.info(`[dsh-gsd] skills provider: ${skillsDir}`)
 
   // Context budget 工具：把 ctx.tokenMeter 的真数字交给 agent（row config 可关）。
+  // 动态 import + try/catch 是刻意的：工具依赖宿主的 @deepseek-ai/dsh-tools，若某
+  // profile 解析不到它，失败的只能是这个工具，绝不能把 skills 那一行一起拖垮
+  // （技能是本 bundle 的核心价值；CTX-03 的"不拖累其它能力"同样适用于加载期）。
   if (config.contextBudget !== false) {
-    registerContextBudgetTool(ctx, config.contextBudget ?? {})
-    ctx.logger.info('[dsh-gsd] context budget tool: read_context_budget')
+    ctx.effect(function* () {
+      let mod
+      try {
+        mod = yield import('./context-budget-tool.js')
+      } catch (error) {
+        ctx.logger.warn(`[dsh-gsd] read_context_budget unavailable: ${error && error.message ? error.message : error}`)
+        return
+      }
+      mod.registerContextBudgetTool(ctx, config.contextBudget ?? {})
+      ctx.logger.info('[dsh-gsd] context budget tool: read_context_budget')
+    }, 'gsd-context-budget-boot')
   }
 }

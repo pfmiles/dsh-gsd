@@ -12,6 +12,7 @@
 - `read_context_budget` 工具（CTX-01..03）：把宿主 `ctx.tokenMeter` 的**真**读数交给 agent —— `contextPressure(session)` 给 `pressureTokens` / `contextWindow`，会话投影给 `projectedTokens`；输出 `usedPct`（一位小数）、四档 `level`（默认 50/65/75，可入参覆盖）、距 ~80% 压缩线的百分点。
 - `context-budget.js`（纯计算，无宿主依赖）+ `context-budget-tool.js`（注册层，`defineTool` + `ctx.tools.register`）。分层是为了让单测在无 `node_modules` 的 checkout 里也能跑。
 - 优雅降级：`tokenMeter` 缺席、无 agent 会话、读数缺失时返回 `{available:false, reason}`，不抛未捕获异常；`peerDependencies` 增加 `@deepseek-ai/dsh-tools@0.2.2-rc.5`（宿主安装闭包供给，不声明为依赖）。
+- 加载期隔离：工具模块用动态 `import` 且失败只降级为一条 warn——即使某个 profile 解析不到 `@deepseek-ai/dsh-tools`，72 个技能也照常加载。
 - 构建期向 `gsd-execute-phase` / `gsd-progress` / `gsd-health` 注入 context-budget 检查点块（marker 幂等，重复构建不叠加）：波界按 `level` 处置（50 收尾腾挪 / 65 落盘换会话 / 75 停手），health 增一节用量自检。
 - build-smoke 断言：注入只落在上述 3 份 skill、各恰 1 份，其余 69 份为 0。
 
