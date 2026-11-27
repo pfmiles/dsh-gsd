@@ -89,8 +89,19 @@ test('④ 选项 A 路径哨兵（build/lib 引用存在，scripts/ 反漂移）
 
 // ⑤ 编排哨兵：workflow 内不得出现 dsh plugin add（Anti-Pattern 3——profile
 //    bootstrap 归 DEV-03/P5，矩阵格只做宿主求值探针）。
-test('⑤ 编排哨兵：workflow 内不得出现 dsh plugin add（Anti-Pattern 3）', () => {
-  assert.ok(!readWF().includes('dsh plugin add'), 'dsh plugin add leaked into workflow')
+test('⑤ 编排哨兵：workflow 内的 dsh plugin add 只允许出现在一次性 DSH_HOME 里（Anti-Pattern 3）', () => {
+  // 原意是"矩阵格只做宿主求值探针、不往被测 profile 里装东西"。行级探针需要真装一次，
+  // 但必须落在 mktemp 出来的一次性 DSH_HOME（CI_HOME）里——真实 profile 一次都不许碰。
+  const commands = readWF()
+    .split('\n')
+    .filter((l) => !l.trim().startsWith('#'))
+    .filter((l) => /dsh\s+plugin\s+.*\badd\b/.test(l))
+  for (const line of commands) {
+    assert.ok(
+      line.includes('DSH_HOME="$CI_HOME"'),
+      `dsh plugin add must be isolated to a throwaway DSH_HOME — offending line: '${line.trim()}'`,
+    )
+  }
 })
 
 // ⑥ check-pins 消费（D-R5）：check-pins 进 test 消费、prepack 链未动的落地
@@ -130,6 +141,9 @@ test('⑦ workflow_dispatch inputs 消费面哨兵（inputs ∩ matrix 条件门
 test('⑨ 行级探针接线（build/lib/row-probe.mjs 调用落在 install-ok 门内）', () => {
   const y = readWF()
   const lines = y.split('\n')
+  // 安装 spec 必须是 file:（裸目录会走 pnpm 的 link:，不装依赖 → 探针必红）
+  assert.ok(y.includes('add "file:$PWD"'), 'row-probe install must use the file: spec')
+  assert.ok(!y.includes('add "$PWD"'), 'bare directory add resolves to link: (no dependencies) — use file:$PWD')
   const call = lines
     .map((l, i) => ({ l, i }))
     .filter(({ l }) => l.includes('node build/lib/row-probe.mjs'))

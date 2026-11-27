@@ -50,7 +50,10 @@ jobs:
             # compat-probe 只看插件自己的 manifest；hooks 桥是另一个包，宿主比对的是它的
             # exact peer —— 2026-11-27 在 0.2.2-rc.5 上实测到"装得上但桥行被 disable"。
             CI_HOME="$(mktemp -d)"
-            DSH_HOME="$CI_HOME" ./node_modules/.bin/dsh plugin --profile rowprobe add "$PWD" >/dev/null
+            # 必须带 file: 前缀：`dsh plugin add <目录>` 在全新 DSH_HOME 里会走 pnpm 的
+            # link:（符号链接、**不装依赖**），桥包解析不到，行级探针必红。file: 才是
+            # 与 profile 安装一致的"复制 + 装依赖"语义（2026-11-27 实测）。
+            DSH_HOME="$CI_HOME" ./node_modules/.bin/dsh plugin --profile rowprobe add "file:$PWD" >/dev/null
             node build/lib/row-probe.mjs --profile "$CI_HOME/profiles/rowprobe" --dsh ${{ matrix.dsh }}
           fi
           node build/lib/compat-probe.mjs --dsh ${{ matrix.dsh }} --expect ${{ matrix.expect }}

@@ -203,3 +203,10 @@ dsh plugin --profile web add dsh-gsd@1.23.0-1.dsh022   # 回滚
 ---
 
 *构建契约与上游形态按需演进：改 gate 语义先改 §⑥ 与 tests/run-gates.sh；改目标版本先走 §⑦。*
+
+### 本地目录安装的坑（2026-11-27 实测）
+
+`dsh plugin --profile <p> add /abs/path/to/dsh-gsd`（不带 `file:`）在**全新 DSH_HOME** 里会被 pnpm 解析成 `link:`：
+符号链接、**不安装任何依赖**，于是 `gsd-hooks-bridge` 行解析不到桥包（启动时被宿主禁用）。要得到与 registry
+安装一致的"复制 + 装依赖"语义，必须写 `add "file:/abs/path/to/dsh-gsd"`。CI 的行级探针就是这么做的。
+
