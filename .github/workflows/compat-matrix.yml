@@ -15,6 +15,10 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
+      # 矩阵轴语义（D-07）：gsd 轴第二格是「构建管线回归档」——证明上一版引擎仍能走通
+      # build.mjs 与 gates A/B/C（回滚能力），不是支持声明：README 不得据此声称支持
+      # 1.20.1 引擎。旁证：该格产物版本串是当前发布版本串而引擎是上一版，本就不可能是
+      # 发布物；本地缓存只存当前引擎的 tgz，故该格在 CI 必然走在线取件档。
       matrix:
         include:
           - { dsh: "0.2.2-rc.5", gsd: "1.23.0", expect: install-ok }

@@ -198,7 +198,7 @@ dsh plugin --profile web add dsh-gsd@1.23.0-1.dsh022   # 回滚
 
 - **check-pins 退出语义**：0 = 全一致（`pins: all consistent (line dsh022)`）；1 = IO/解析失败；**2 = 校验失败（gate 口径）**——版本号格式、`dsh<line>` 行号不存在、package version ↔ pins.json 不等、engines.dsh 窗口串漂移、三件 pin 漂移、registry drift，文案逐项列明不动项。
 - **refresh 手续（DSH 发新行时，Pitfall 9）**：① `compat-probe` 先以 `expect: reject` 格验证新行（未 pin 前必拒）；② pins.json 刷新 `lines.<new>`（窗口/桥接 pin/peer）与 `matrix.dsh` 轴；③ `check-pins` 复跑全绿（含篡改负向）；④ compat-matrix workflow 相应格从 reject 升级为 install-ok；⑤ `(gsd-ver, 行)` 对 rev 递增，发新版本。改值永远先改 pins.json 单点，禁止在多处硬编码行号/版本（漂移面）。
-- **matrix 轴语义**：dsh 轴 = 当前行（0.2.2-rc.1）+ 前一行（0.2.1-rc.5，负向格）；gsd 轴 = `1.20.1` / `1.19.0`（[THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md) 双行 canonical，02-02 起）。CI 首绿时点归 Phase 3（workflow 本地 actionlint 0 findings 已备，push 后激活）。
+- **matrix 轴语义**：dsh 轴 = 当前行（`0.2.2-rc.5`）+ 前一行（`0.2.1-rc.5`，负向格）；gsd 轴 = 当前引擎 `1.23.0` + 上一版引擎 `1.20.1`（逐字轴值真源是 [build/assets/pins.json](./build/assets/pins.json) 的 `matrix`，本节只陈述语义）。**gsd 轴第二格 `1.20.1` 是构建管线回归档（build-pipeline regression tier）**——它证明上一版引擎仍能走通 `build.mjs` 与 gates A/B/C（回滚能力），**不是支持声明**：README 不得据此声称支持 1.20.1 引擎（该格产物版本串是当前发布版本串、引擎却是 1.20.1，本就不可能是发布物；`.build-cache/` 只存当前引擎的 tgz，故该格在 CI 必然走在线取件档）。
 
 ---
 
