@@ -13,8 +13,9 @@
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { FileSystemSkillProvider } from '@deepseek-ai/dsh-skill-filesystem'
+import { registerContextBudgetTool } from './context-budget-tool.js'
 
-export const inject = ['skills']
+export const inject = ['skills', 'tools']
 export const name = 'gsd'
 
 // index.js 就位于包根，`skills/` 是它的同级目录（两者都列在 package.json.files）。
@@ -41,4 +42,10 @@ export function apply(ctx, config = {}) {
     yield () => { void provider?.dispose?.() }
   }, 'gsd-skill-provider')
   ctx.logger.info(`[dsh-gsd] skills provider: ${skillsDir}`)
+
+  // Context budget 工具：把 ctx.tokenMeter 的真数字交给 agent（row config 可关）。
+  if (config.contextBudget !== false) {
+    registerContextBudgetTool(ctx, config.contextBudget ?? {})
+    ctx.logger.info('[dsh-gsd] context budget tool: read_context_budget')
+  }
 }

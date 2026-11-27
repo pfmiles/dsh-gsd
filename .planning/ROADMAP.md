@@ -34,7 +34,7 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
     3. `pins.json` / `package.json` / README / CHANGELOG 版本对齐，`check-pins --offline` 与全量测试（52+）全绿
     4. 重装到 gsdtest 后 `row-probe` 两行可加载、引擎 `runtime-identity` 报 1.23.0
 
-- [ ] **Phase 7: 上下文读数工具** — `CTX-01, CTX-02, CTX-03, VER-01`
+- [x] **Phase 7: 上下文读数工具** — `CTX-01, CTX-02, CTX-03, VER-01`
   - Goal: 交付 `read_context_budget` 工具：会话作用域取 session，读 `ctx.tokenMeter`，输出 `usedPct` / `level` / 窗口与预测值，服务缺失时优雅降级。
   - Success criteria:
     1. 工具出现在会话工具表（`--dump-config` 有对应 row，运行时工具列表可见），入参 schema 可被模型正确调用

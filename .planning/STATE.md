@@ -1,17 +1,17 @@
 ---
 gsd_state_version: "1.0"
 status: In progress
-stopped_at: v2.0 上下文预算 — Phase 6 完成 (engine 1.23.0)，Phase 7 待执行
+stopped_at: v2.0 上下文预算 — Phase 7 完成 (read_context_budget 工具)，Phase 8 待执行
 last_updated: "2026-11-27T09:10:00.000Z"
 last_activity: 2026-11-27
 last_activity_desc: Milestone v2.0 initialized (requirements + roadmap approved)
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 0
   completed_plans: 0
-  percent: 25
-current_phase: 07
+  percent: 50
+current_phase: 08
 ---
 
 # STATE: dsh-gsd
@@ -19,12 +19,12 @@ current_phase: 07
 ## Current Position
 
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
-Phase: 06 — GSD 1.23.0 基线迁移 ✅ 完成（engine 1.23.0 / 1.23.0-1.dsh022）
+Phase: 07 — 上下文读数工具 ✅ 完成（read_context_budget / 纯函数单测）
 Plan: —
-Status: Ready to plan Phase 7 (read_context_budget)
-Last activity: 2026-11-27 — Phase 6 完成（GSD 1.23.0 基线迁移）
+Status: Ready to plan Phase 8 (skill 接线 + 分层文档 + health 自检)
+Last activity: 2026-11-27 — Phase 7 完成（read_context_budget 工具）
 
-Progress: [███░░░░░░░] 1/4 phases (25%) — Phase 7 next
+Progress: [█████░░░░░] 2/4 phases (50%) — Phase 8 next
 
 ## Project Reference
 

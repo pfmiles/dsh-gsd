@@ -1,0 +1,86 @@
+// context-budget.js — `read_context_budget`: 把 DSH 的**真**上下文数字交给 agent。
+//
+// 为什么是"插件 → 工具"而不是 hook：DSH 的计量面是 Cordis 服务（`ctx.tokenMeter`），
+// 没有 Claude Code 式的 context hook；而且 token-meter 的设计边界是"不添加模型可见
+// 内容、不在 loop 里做决策"（见其 README）。所以唯一合法的出口是 agent 主动调用一个
+// 工具——测量与告知归插件，腾挪决策仍归 skill。
+//
+// 版本契约（dsh 0.2.2-rc.5 源码实测，2026-11-27）：
+//   - `ctx.tokenMeter.contextPressure(session)` → `{ pressureTokens?, contextWindow? }`
+//     （**不含** projectedTokens；探查文档 §3.2 的写法需要按此修正）
+//   - `projectedTokens` 只在会话投影里：
+//     `ctx.sessionProjections.snapshot(session, ['contextPressure']).values.contextPressure`
+//   - session 只能从工具回调的 `exec.agent.session` 取：宿主**没有** `session` 服务，
+//     `inject: ['session']` 会永远 pending。
+
+/** 默认分档（百分比，按 usedPct 判定）：ok < notice < warn < critical。 */
+export const DEFAULT_THRESHOLDS = Object.freeze({ notice: 50, warn: 65, critical: 75 })
+
+/**
+ * 宿主压缩兜底线的**假设值**：`dsh-compaction-basic` 的默认 `thresholdRatio = 0.8`。
+ * 它是可配置的，插件读不到对方的实际配置，所以此值只作 advisory 参考。
+ */
+export const HARNESS_COMPACTION_RATIO = 0.8
+
+export const LEVELS = Object.freeze(['ok', 'notice', 'warn', 'critical', 'unavailable'])
+
+const num = (value, fallback) =>
+  typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 100 ? value : fallback
+
+/** 归一化阈值：非数字/越界回落默认值；顺序颠倒时抛错（调用方给了自相矛盾的参数）。 */
+export function normalizeThresholds(thresholds = {}) {
+  const notice = num(thresholds.notice, DEFAULT_THRESHOLDS.notice)
+  const warn = num(thresholds.warn, DEFAULT_THRESHOLDS.warn)
+  const critical = num(thresholds.critical, DEFAULT_THRESHOLDS.critical)
+  if (!(notice <= warn && warn <= critical)) {
+    throw new RangeError(`thresholds must satisfy notice <= warn <= critical (got ${notice} / ${warn} / ${critical})`)
+  }
+  return { notice, warn, critical }
+}
+
+/** usedPct → 四档；非有限数返回 unavailable。 */
+export function levelOf(usedPct, thresholds = DEFAULT_THRESHOLDS) {
+  if (typeof usedPct !== 'number' || !Number.isFinite(usedPct)) return 'unavailable'
+  if (usedPct >= thresholds.critical) return 'critical'
+  if (usedPct >= thresholds.warn) return 'warn'
+  if (usedPct >= thresholds.notice) return 'notice'
+  return 'ok'
+}
+
+export const round1 = (n) => Math.round(n * 10) / 10
+
+/** 纯函数：把宿主读数折算成工具返回值（不含任何 I/O，单测直接覆盖）。 */
+export function budgetReport({ pressureTokens, projectedTokens, contextWindow, thresholds } = {}) {
+  const t = normalizeThresholds(thresholds)
+  const floor = {
+    available: false,
+    level: 'unavailable',
+    noticePct: t.notice,
+    warnPct: t.warn,
+    criticalPct: t.critical,
+  }
+  if (typeof contextWindow !== 'number' || !Number.isFinite(contextWindow) || contextWindow <= 0) {
+    return { ...floor, reason: 'contextWindow is unavailable for this session' }
+  }
+  if (typeof pressureTokens !== 'number' || !Number.isFinite(pressureTokens) || pressureTokens < 0) {
+    return { ...floor, reason: 'pressureTokens is unavailable for this session' }
+  }
+  const usedPct = round1((pressureTokens / contextWindow) * 100)
+  const report = {
+    available: true,
+    level: levelOf(usedPct, t),
+    usedPct,
+    pressureTokens: Math.round(pressureTokens),
+    contextWindow: Math.round(contextWindow),
+    noticePct: t.notice,
+    warnPct: t.warn,
+    criticalPct: t.critical,
+    compactionRatio: HARNESS_COMPACTION_RATIO,
+    remainingToCompactionPct: round1(Math.max(0, HARNESS_COMPACTION_RATIO * 100 - usedPct)),
+  }
+  if (typeof projectedTokens === 'number' && Number.isFinite(projectedTokens)) {
+    report.projectedTokens = Math.round(projectedTokens)
+  }
+  return report
+}
+
