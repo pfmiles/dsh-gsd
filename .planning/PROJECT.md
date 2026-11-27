@@ -6,6 +6,8 @@
 
 **v1.0 已发布（2026-11-27）**：npm `dsh-gsd@1.20.1-1.dsh022`（`dist-tags.latest`）+ GitHub Release `1.20.1-1.dsh022` + dshmarket 目录收录（[PR #18793](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/18793) 已合并）。完整里程碑记录见 `MILESTONES.md`。
 
+**v2.0 进行中（2026-11-27 起）—— 上下文预算**：基线抬到 DSH `0.2.2-rc.5` + GSD `1.23.0`；插件首次把 DSH 的**真**上下文占用（`ctx.tokenMeter`）交给 agent（`read_context_budget` 工具），并由 GSD skill 在波界按 50% advisory 腾挪，宿主 `compaction-basic` 的 ~80% lossy 压缩只作兜底。需求见 [`REQUIREMENTS.md`](REQUIREMENTS.md)，阶段见 [`ROADMAP.md`](ROADMAP.md)。
+
 ## Core Value
 
 **一条命令装好、声明式可回滚的 GSD**：安装/升级/卸载全部由 DSH 原生 bundle 机制承载，如果其他都失败，`dsh plugin add dsh-gsd` → 重启 → `/gsd-health` 可用这条链路必须成立。
@@ -29,9 +31,13 @@
 
 > **记账缺口（保留，不抹掉）**：上面 7 组里有 **10 个需求 ID**（SKIL-01/02/05、HOOK-01..04、DEV-01/02/04）从未被任何 phase 的 `Requirements:` 行承保 ⇒ 没有 verifier 针对这些 ID 逐条判过。能力有证据（6 条直接、4 条间接），缺的是 ID 级承保。逐条出处见 `MILESTONES.md` § Known gaps。
 
-### Active
+### Active（v2.0 上下文预算）
 
-<!-- 下一个里程碑尚未定义。`/gsd-new-milestone` 会重建需求集；v1.0 已固化的需求见上。 -->
+- **BASE-01/02**：GSD 1.23.0 迁移 + 版本/pins/单测/文档同步（`dshRc`、桥 pin、精确 `engines.dsh` 已随 rev 2 落地）
+- **CTX-01..06**：`read_context_budget` 工具（会话作用域取 session、真数字、四档 level、`tokenMeter` 缺失时优雅降级）、GSD skill 波界接线与 50/65/75 advisory、双层分工成文、`/gsd-health` 自检项
+- **VER-01..03**：纯函数单测、3091 真实会话 UAT、回归门（52+ 测试 / 4 格矩阵 / 72 skills / 两行 hooks / row-probe）
+
+完整定义见 [`REQUIREMENTS.md`](REQUIREMENTS.md)。
 
 ### Backlog
 
@@ -40,16 +46,16 @@
 - **CI 从未设 `DSH_UAT_LIVE`** —— ①②两个 live 用例在 CI 里恒 skip（T-5-12 的 opt-in 策略）；要覆盖需在 `compat-matrix.yml:56` 加 `env: DSH_UAT_LIVE: '1'`
 - **README 状态句过时（DOC-01）** —— 「首发…随后落地」写在发布之前
 - **`05-UAT.md` 与 `verify-work.md:368` 产物同名（PLAN-01）** —— 归档后已不冲突，但下个里程碑若用 `/gsd-verify-work` 仍会撞
-- **`gsd-p3-release` profile 是 CR-01 修复前形态 ⇒ 0 个 `gsd-*` 技能来源** —— 待裁决（重装 or 删除）
+- ~~`gsd-p3-release` profile 是 CR-01 修复前形态 ⇒ 0 个技能~~ → 已复核（2026-11-26 重装后 72 个技能，registry `1.20.1-1.dsh022`）
 - **tui profile 未单独验** —— `headless` 已随 D-10-3 装成
 - **GSD_PROFILE=core 精简档**（`dsh-gsd-core` 子包）
 - **secret-read-guard 收紧版**（`.env` 结尾判定）—— 已决：保持上游行为
 
 ## Technical Context
 
-- **已发布版本**：`dsh-gsd@1.20.1-1.dsh022`（包内引擎 `@opengsd/gsd-core` 1.20.1，72 skills，958 files）
+- **当前版本**：`dsh-gsd@1.20.1-2.dsh022`（源码，未发布；包内引擎 `@opengsd/gsd-core` 1.20.1，v2.0 迁到 1.23.0）
 - **栈**：Node ≥ 24、ESM plugin + cordis patch 层、pnpm（DSH 转发）、bash 构建脚本（`build.mjs`）
-- **宿主契约**：DSH 0.2.2-rc.1 系（`engines.dsh: ">=0.2.2-rc.1 <0.3.0-0"`）；依赖 `@deepseek-ai/dsh-hooks-claude-code` + `dsh-hook-protocol`（peer 收紧为 exact `0.2.2-rc.1`，与 `pins.json` 同提交强等值）；`FileSystemSkillProvider`（事实公开导出，需版本矩阵守护）
+- **宿主契约（pin-per-rc）**：一个插件 `rev` 只服务一个宿主 rc —— `engines.dsh` 精确 `0.2.2-rc.5`，`dsh-gsd` 与 hooks 桥（`@deepseek-ai/dsh-hooks-claude-code`）、`dsh-hook-protocol` 钉同一版本；`pins.json` 的 `dshRc` 是单一真值，`check-pins` 三条 fail-closed 断言守护；宿主升级即发新 rev（不匹配在安装期拒绝，而不是"装上了但 hooks 静默失效"）；`FileSystemSkillProvider` 由宿主安装闭包供给（`dsh-skill-filesystem@0.2.2-rc.5`）
 - **资产源**：`@opengsd/gsd-core@<GSD_VERSION>`（默认 1.20.1）npm tarball → 官方安装器 `--claude` staging → staging 根相对改写 + runtime_note 注入 + gates A/B/C（`build.mjs` 已换源生产化，离线三档回退）
 - **路径契约**：skills/hooks/引擎包内自定位（`!!js createRequire(baseUrl)`）；运行时引用 `$DSH_PROFILE_DIR/node_modules/dsh-gsd`；任务目录 `$DSH_HOME/tasks`
 - **已知宿主限制**：无 PreCompact/FileChanged/statusline 事件、无 agents 注册、无 `@`-include 展开（与 GSD on Codex 同状态）

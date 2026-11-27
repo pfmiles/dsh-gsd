@@ -1,37 +1,37 @@
 ---
 gsd_state_version: "1.0"
-status: Awaiting next milestone
-stopped_at: v1.0 shipped and archived (2026-11-27) — no active milestone
-last_updated: "2026-11-27T04:06:36.000Z"
+status: In progress
+stopped_at: v2.0 上下文预算 — Phase 6 (GSD 1.23.0 基线迁移) 待执行
+last_updated: "2026-11-27T09:10:00.000Z"
 last_activity: 2026-11-27
-last_activity_desc: Milestone v1.0 completed and archived
+last_activity_desc: Milestone v2.0 initialized (requirements + roadmap approved)
 progress:
-  total_phases: 5
-  completed_phases: 5
-  total_plans: 18
-  completed_plans: 18
-  percent: 100
-current_phase: 05
+  total_phases: 4
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
+current_phase: 06
 ---
 
 # STATE: dsh-gsd
 
 ## Current Position
 
-Milestone: v1.0 首发 — **shipped 2026-11-27，已归档**
-Phase: —
+Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
+Phase: 06 — GSD 1.23.0 基线迁移（待执行）
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-11-27 — Milestone v1.0 completed and archived
+Status: Ready to discuss/plan Phase 6
+Last activity: 2026-11-27 — Milestone v2.0 initialized（REQUIREMENTS + ROADMAP 落盘）
 
-Progress: [██████████] 18/18 plans (100%) — 5/5 phases (100%)
+Progress: [░░░░░░░░░░] 0/4 phases (0%) — Phase 6 next
 
 ## Project Reference
 
 See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演进复核）
 
 **Core value:** 一条命令装好、声明式可回滚的 GSD —— 如果其他都失败，`dsh plugin add dsh-gsd` → 重启 → `/gsd-health` 可用这条链路必须成立。
-**Current focus:** 下一个里程碑尚未定义。v1.0 已发布：npm `dsh-gsd@1.20.1-1.dsh022`（`dist-tags.latest`）+ GitHub Release `1.20.1-1.dsh022` + dshmarket 收录（PR #18793 已合并）。
+**Current focus:** v2.0 —— 基线抬到 DSH `0.2.2-rc.5` + GSD `1.23.0`，并交付 `read_context_budget`（`ctx.tokenMeter` 真数字 → agent），GSD skill 在 50% 主动腾挪、宿主 80% 压缩兜底。v1.0 已发布：npm `dsh-gsd@1.20.1-1.dsh022` + GitHub Release + dshmarket 收录。
 
 ## Artifacts
 

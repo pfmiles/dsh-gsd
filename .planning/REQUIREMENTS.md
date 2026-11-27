@@ -1,0 +1,65 @@
+# Requirements: dsh-gsd
+
+**Defined:** 2026-11-27
+**Milestone:** v2.0 — 上下文预算（Context Budget）
+**Core Value:** 一条命令装好、声明式可回滚的 GSD —— 如果其他都失败，`dsh plugin add dsh-gsd` → 重启 → `/gsd-health` 可用这条链路必须成立。
+
+> 本里程碑两件事：把基线抬到 **DSH 0.2.2-rc.5 + GSD 1.23.0**，并让插件第一次能**精确感知 DSH 会话的上下文占用**（把 `ctx.tokenMeter` 的真数字交到 agent 手里），从而在 50% 主动腾挪、把宿主 80% 的 lossy 压缩留作兜底。
+> 来源：[`teamclaw-context-control-dsh-gsd-analysis.md`](../../teamclaw-context-control-dsh-gsd-analysis.md)（2026-11-10 专题探查）§4 推荐路径。
+
+## v2 Requirements
+
+### 基线（BASE）
+
+- [ ] **BASE-01**: GSD 引擎升级到 `@opengsd/gsd-core@1.23.0`（skills 仍 72 个）；三种取件档（在线 `npm pack` / `.build-cache` / `GSD_TARBALL`）构建均 exit 0，`THIRD-PARTY-NOTICES.md` 新增 1.23.0 canonical 行（`dist.shasum` + `dist.integrity`），双 gate A/B/C 通过
+- [ ] **BASE-02**: 插件版本升到 `1.23.0-<rev>.dsh022`，`pins.json`（`version` / `dshRc` / bridge / peer）与本仓库单测、README、CHANGELOG 同步；`check-pins --offline` 全绿
+
+### 上下文预算（CTX）
+
+- [ ] **CTX-01**: 插件注册一个 agent 可调用的工具 `read_context_budget`（`ctx.tools.register(defineTool(...))`，`output.schema` + `render` 必填），返回 `{ available, pressureTokens, projectedTokens, contextWindow, usedPct, level, compactionRatio?, source }`；`usedPct = pressureTokens / contextWindow * 100`（1 位小数），`level` 分档 `ok | notice | warn | critical`（阈值 50 / 65 / 75，可由入参覆盖）。数据来源按 rc.5 实测：`ctx.tokenMeter.contextPressure(session)` 只给 `{pressureTokens, contextWindow}`，`projectedTokens` 必须读会话投影 `ctx.sessionProjections.snapshot(session, ['contextPressure']).values.contextPressure`
+- [ ] **CTX-02**: session 只能从工具回调的 `exec.agent.session` 取（宿主**没有** `session` 服务，`inject:['session']` 会永远 pending）；`exec.agent` 可缺省，缺省时返回结构化错误而非抛异常；不同会话互不串值，同会话连续调用读数单调不减（压缩点除外）
+- [ ] **CTX-03**: 宿主未提供 `tokenMeter` 服务或读数缺失时，工具返回 `{ available:false, reason }`，不抛未捕获异常，不影响同一会话内其它工具
+- [ ] **CTX-04**: GSD skill 接线：`gsd-execute-phase` / `gsd-progress` 的波界与阶段门在检查点调用该工具，按 `level` 给出 advisory（≥notice 提示收敛、≥warn 建议腾挪/换会话、critical 停手），**只告知不硬拦**
+- [ ] **CTX-05**: 双层分工成文（README 双语 + skill 文案）：skill 在 50% 主动腾挪，harness 在 ~80%（`compaction-basic` `.8`）lossy 压缩兜底；工具输出携带 `compactionRatio` 以便 agent 判断距离兜底还有多远
+- [ ] **CTX-06**: `/gsd-health` 增加 context 能力自检项：工具是否已注册、`tokenMeter` 是否可用、当前会话读数（不可用时如实报 unavailable 而非失败）
+
+### 验证（VER）
+
+- [ ] **VER-01**: 纯函数单测覆盖：`usedPct` 计算与四舍五入、`level` 四档边界（49.9/50/65/75）、缺失字段降级、阈值入参覆盖
+- [ ] **VER-02**: 真实会话 UAT：在 3091 验证实例里调用 `read_context_budget`，读数与宿主报告同源（同 session、同 `contextWindow`）；灌入大内容跨过 50% 后，skill 在下一个检查点给出腾挪 advisory
+- [ ] **VER-03**: 回归门不破：52+ 项测试全绿、矩阵 4 格、72 skills、hooks 两行、`row-probe` 通过、`check-pins --offline` 全绿
+
+## Out of Scope
+
+| Feature | Reason |
+| --- | --- |
+| 机器强制切会话 / 硬拦截 | 与分析文档 §1.4、§2.4 一致：GSD 在 CC 侧也只是 advisory；硬拦会覆盖用户意图 |
+| 自建 token 计量（读 provider usage 自行累加） | 宿主 `ctx.tokenMeter` 已是真数字（含 `cacheRead/cacheWrite`），重复实现只会漂移 |
+| 往 system prompt 周期性注入状态（分析文档方案 B） | 侵入面大、每步都花 token；工具按需调用更省 |
+| 改 `compaction-basic` 的 80% 阈值 | 宿主行为，不属插件；只在文档里对齐分工 |
+| teamclaw-goal 侧改造 | 另一个仓库/技能集；本里程碑只交付 DSH 侧的测量能力与 GSD skill 接线 |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| BASE-01 | Phase 6 | Pending |
+| BASE-02 | Phase 6 | Pending |
+| CTX-01 | Phase 7 | Pending |
+| CTX-02 | Phase 7 | Pending |
+| CTX-03 | Phase 7 | Pending |
+| CTX-04 | Phase 8 | Pending |
+| CTX-05 | Phase 8 | Pending |
+| CTX-06 | Phase 8 | Pending |
+| VER-01 | Phase 7 | Pending |
+| VER-02 | Phase 9 | Pending |
+| VER-03 | Phase 9 | Pending |
+
+**Coverage:**
+- v2 requirements: 11 total
+- Mapped to phases: 11
+- Unmapped: 0 ✓
+
+---
+*Requirements defined: 2026-11-27*
+*Last updated: 2026-11-27 after initial definition*
