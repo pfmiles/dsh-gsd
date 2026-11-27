@@ -542,27 +542,33 @@ exit code   0
 | A5 | `npm_config_registry` 会被 `build.mjs:297` 的 `spawnSync('npm', …)` 子进程继承 | Pitfall 3 的缓解手段 | 若不被继承，④ 档仍走镜像；但证据行要求双哈希对照，所以即使失效也不影响判据成立（只影响「这次走的是哪个源」的说明） |
 | A6 | 3091 实例「内存里是旧插件」这一运行期结论**不需要**本 phase 处理 | Runtime State Inventory | SC4 的两条证据（CLI `runtime-identity` + `row-probe`）都是进程外判定，我已在进程外跑过 `row-probe` 并得到 exit 0；因此不重启也不影响判定。若 verifier 要求「运行期」证据，则升级为 Phase 9 的前置 |
 
-## Open Questions
+## Open Questions (RESOLVED)
+
+> 四条均已在计划集落位（本文件不在任何计划的 `files_modified` 里，故状态由编排侧在 plan-phase 收口）：① → `06-03` backlog ②；② → `06-02` Task 1；③ → `06-03` backlog ③；④ → `06-02` Task 3 的非缺口裁定。
 
 1. **`README.md:43/150` 的「回滚到 `1.20.1-2.dsh022`」是否算 BASE-02 的「README 同步」变红？**
    - What we know：该版本从未发布（`npm view dsh-gsd versions` 只有 `0.0.0-stage` 与 `1.20.1-1.dsh022`），所以这条回滚命令今天执行会 404；`tests/docs-consistency.test.mjs:62` 的 ③ 只校验示例能 `parseVersion`，**不**校验它是否已发布，因此这条不会被任何测试抓到。
    - What's unclear：D-04 的边界是「只有使 BASE-01/02 判据变红的问题在本 phase 修」。「README 同步」在 BASE-02 原文里指的是**版本对齐**，这条属于**事实准确性**，不属版本串对齐。
    - Recommendation：判为 **backlog**（写进 `06-SUMMARY.md` 的 deferred），除非 planner 认为「README 同步」应覆盖「回滚路径可执行」。若决定修，正确的最小改动是把回滚示例指向 registry 上真实存在的 `1.20.1-1.dsh022`（并保持双语两处一致，改完跑 `docs-consistency`）。
+   - **Resolution**：planner 判为 **backlog**（`06-03` backlog ②），PHASE 6 对 `README.md` **零改动**；理由记录在 `06-02`/`06-03` 的 backlog 与 `06-04` 的判定边界（PATTERNS S-4 反对抄第二份真值；F-07：回滚示例实为三处联动，非两处）。
 
 2. **`BUILD.md:201` 的矩阵轴语义算不算「D-07 指定的矩阵轴说明处」？**
    - What we know：D-07 原文是「在该 workflow 的注释与 `BUILD.md` 的矩阵轴说明处写明『回归档』用途」，而 `BUILD.md:201` 正是全仓唯一一处讲「matrix 轴语义」的句子，且它三项全旧。
    - What's unclear：是否允许「只加一句回归档说明、其余旧值不动」（最小改动）还是「整行改写为当前轴」（更彻底）。
    - Recommendation：**整行改写**。理由是这一句同时被 D-07 点名、且旧值（0.2.2-rc.1 / 1.19.0）会直接误导下一次矩阵维护；改动面仍是一行文本，不新增判据。改完必须跑 `docs-consistency` + `compat-matrix` 两个套件（Pitfall 4/5）。
+   - **Resolution**：采纳「整行改写」，落为 `06-02` Task 1（tracer 切片的一部分）；候选文本见 `06-PATTERNS.md` §2，已在内存中模拟过 ⑯ 与 ③ 的守卫。
 
 3. **D-07 的「回归档」注释需不需要一条测试守卫？**
    - What we know：当前没有任何测试断言这句话存在（`grep -n "回归\|regression" .github/workflows/compat-matrix.yml` 无命中）。加一条守卫意味着 `tests/*.test.mjs` 的注册数 58→59，必须**同时**改 `BUILD.md:16` 的两处数字（Pitfall 4）。
    - What's unclear：D-04 禁止「非判据修复」，但 D-07 本身是判据；不确定的是「守卫」还是「satisfy 最小」。
    - Recommendation：**本 phase 不加守卫**（只改文本）。理由：加守卫会连带改活体计数与 CHANGELOG 措辞，而 BASE-01/02 原文不含「文档守卫覆盖率」。记为 backlog 提示（可放 Phase 9 的回归门一并做）。
+   - **Resolution**：采纳「不加守卫」，落为 `06-03` backlog ③；D-07 语义的可读性由 `06-VALIDATION.md` 的 Manual-Only 行承担（PATTERNS F-06）。
 
 4. **`③ GSD_PACKAGE_DIR` 的代码路径审阅结论要不要进 `06-VERIFICATION.md`？**
    - What we know：D-02 明确「不在 BASE-01 原文，只做代码路径审阅，不构造证据」；`build.mjs:286-293` 的审阅结论是「必须同时存在 `bin/install.js` 与 `package.json`，否则落下一档」。
    - What's unclear：verifier 是否会把「没有 ③ 档证据」读成缺口。
    - Recommendation：在 `06-SUMMARY.md` 里显式写一句「③ 档按 D-02 只做代码审阅，不构造证据，**不计作缺口**」，并附 `build.mjs:286-293` 的行号，避免 verifier 误判。
+   - **Resolution**：采纳，落为 `06-02` Task 3 的「非缺口裁定」与 `06-01` 的 `## C.` 承保边界；`06-04` 判定时须逐字复核此句。
 
 ## Environment Availability
 

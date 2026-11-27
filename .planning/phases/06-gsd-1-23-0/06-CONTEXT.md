@@ -40,26 +40,26 @@
 
 ### 验收路径（本次唯一讨论的灰区）
 
-- **D-01：先审后补，不从零盲跑。** 第一轮派**独立审计子代理**（fresh context），按 `BASE-01` / `BASE-02` 逐条审当前树与文档，产出「已满足 / 缺口」清单——**只列事实与缺口，不下 PASS/FAIL 判定**；我据此只跑缺口所需的命令，不为了「看起来做过」而重复已成立的门。
-- **D-02：取件档证据 ① ② ④ 各跑一次。** `BASE-01` 原文点名三档，逐字对应：
+- **D-01 — 先审后补，不从零盲跑。** 第一轮派**独立审计子代理**（fresh context），按 `BASE-01` / `BASE-02` 逐条审当前树与文档，产出「已满足 / 缺口」清单——**只列事实与缺口，不下 PASS/FAIL 判定**；我据此只跑缺口所需的命令，不为了「看起来做过」而重复已成立的门。
+- **D-02 — 取件档证据 ① ② ④ 各跑一次。** `BASE-01` 原文点名三档，逐字对应：
   - ① 显式档：`GSD_TARBALL=<repo>/.build-cache/opengsd-gsd-core-1.23.0.tgz node build.mjs`（同时证明 ①② 共用的 integrity 校验入口）
   - ② 缓存档：默认路径，`tests/build-smoke.test.mjs:65` 已含一次真实构建，`:227` 还有 WR-01 负向（篡改 tgz 必须 exit 2）
   - ④ 在线档：`fetchEngine()` 按 ①→②→③→④ 顺序取源，缓存命中就不会联网 ⇒ 必须**临时挪走** `.build-cache/opengsd-gsd-core-1.23.0.tgz` 才能落到在线 `npm pack`，跑完**必须移回**
   - ③ `GSD_PACKAGE_DIR` **不在 BASE-01 原文**，只做代码路径审阅，不构造证据
-- **D-03：审计与判定由两个互不知情的子代理完成。** 第二轮派**干净的 verifier 子代理**，只看「树 + 我留下的命令证据」，写逐条 ID 的 `06-VERIFICATION.md`。理由：v1.0 的记账缺口正是「能力有证据、需求 ID 没被任何人判过」（`PROJECT.md:32` 记 10 个无承保 ID）；执行者自己下结论等于同一视角自证。
-- **D-04：修复边界 = 只有使 BASE-01/02 判据变红的问题在本 phase 修。** 其余发现（陈旧文档句、状态文件自相矛盾、与基线无关的测试缺口）写进 `06-SUMMARY.md` 的 deferred/backlog，**不在 Phase 6 动手**——避免把 Phase 7/8 的话抢了，也避免 SUMMARY 混入大量「顺手改」。
+- **D-03 — 审计与判定由两个互不知情的子代理完成。** 第二轮派**干净的 verifier 子代理**，只看「树 + 我留下的命令证据」，写逐条 ID 的 `06-VERIFICATION.md`。理由：v1.0 的记账缺口正是「能力有证据、需求 ID 没被任何人判过」（`PROJECT.md:32` 记 10 个无承保 ID）；执行者自己下结论等于同一视角自证。
+- **D-04 — 修复边界 = 只有使 BASE-01/02 判据变红的问题在本 phase 修。** 其余发现（陈旧文档句、状态文件自相矛盾、与基线无关的测试缺口）写进 `06-SUMMARY.md` 的 deferred/backlog，**不在 Phase 6 动手**——避免把 Phase 7/8 的话抢了，也避免 SUMMARY 混入大量「顺手改」。
 
 ### 版本串与宿主 rc（讨论后补充，2026-11-27）
 
-- **D-05：版本串不带宿主 rc。** 保持 `<gsd-ver>-<rev>.dsh<line>`，`rc` **不写进版本串**。候选编码 `1.23.0-1.dsh022rc5` / `1.23.0-1.dsh022.5` / `1.23.0-1.dsh022-rc5` 实测在 `parseVersion`（`build/lib/check-pins.mjs:29`）下**全部为 `null`**；即使放宽文法也不可行——semver 规定 prerelease 字段更少者更小，于是「服务 0.2.2 正式版」的版本会排在自己「服务 rc.5」的版本之下，`latest` 与最大版本比较都会挑错（`tests/version.test.mjs:32-50` 已把这类形态记为「Pitfall 1 排序病理」并列为非法）。rc 由三处承载，均不需版本串参与：`package.json` 的 `engines.dsh`（精确、随包发出、安装期 fail-closed）、`pins.lines.022.dshRc`（发布期真值）、`rev` 单调递增（宿主每次 rc 变化必发新 rev）。宿主拒绝时返回结构化 `ManagementError{ code:'incompatible-version', incompatible[].requirements['engines.dsh'] }`，rc 在失败路径上显式可见。**替代做法（可纳入 BASE-02 的 README 同步，若 planner 判定超范围则记 backlog）**：README 兼容表补「插件版本 → 需要的 DSH 精确版本」对照，不动文法、不动测试。**唯一会推翻本决策的条件**：需要并行支持同一条线的多个 rc —— 那时 `pins.lines` 的键（`022`）与版本文法必须一次性同时放宽。 — **Reversibility:** costly — 版本串已对 npm 公开（`1.20.1-1.dsh022` 是 `dist-tags.latest`，且 tag 名与版本串逐字相同），日后改文法要连带 `parseVersion`、4 组单测、CHANGELOG 标题、tag 命名、README 双语示例与历史已发布版本的解释
+- **D-05 — 版本串不带宿主 rc。** 保持 `<gsd-ver>-<rev>.dsh<line>`，`rc` **不写进版本串**。候选编码 `1.23.0-1.dsh022rc5` / `1.23.0-1.dsh022.5` / `1.23.0-1.dsh022-rc5` 实测在 `parseVersion`（`build/lib/check-pins.mjs:29`）下**全部为 `null`**；即使放宽文法也不可行——semver 规定 prerelease 字段更少者更小，于是「服务 0.2.2 正式版」的版本会排在自己「服务 rc.5」的版本之下，`latest` 与最大版本比较都会挑错（`tests/version.test.mjs:32-50` 已把这类形态记为「Pitfall 1 排序病理」并列为非法）。rc 由三处承载，均不需版本串参与：`package.json` 的 `engines.dsh`（精确、随包发出、安装期 fail-closed）、`pins.lines.022.dshRc`（发布期真值）、`rev` 单调递增（宿主每次 rc 变化必发新 rev）。宿主拒绝时返回结构化 `ManagementError{ code:'incompatible-version', incompatible[].requirements['engines.dsh'] }`，rc 在失败路径上显式可见。**替代做法（可纳入 BASE-02 的 README 同步，若 planner 判定超范围则记 backlog）**：README 兼容表补「插件版本 → 需要的 DSH 精确版本」对照，不动文法、不动测试。**唯一会推翻本决策的条件**：需要并行支持同一条线的多个 rc —— 那时 `pins.lines` 的键（`022`）与版本文法必须一次性同时放宽。 — **Reversibility:** costly — 版本串已对 npm 公开（`1.20.1-1.dsh022` 是 `dist-tags.latest`，且 tag 名与版本串逐字相同），日后改文法要连带 `parseVersion`、4 组单测、CHANGELOG 标题、tag 命名、README 双语示例与历史已发布版本的解释
 
 ### 补充定案的灰区（2026-11-27 讨论后逐条拍板）
 
 discuss 阶段被排除的三块，已于同日逐条定案；**不再是开放项**：
 
-- **D-06：`rev = 1`，并同步修正 ROADMAP 的「rev 3」。** `BUILD.md:200` §⑤ 的规则是「`(gsd-ver, 行)` 对 rev 递增」——rev 按 (GSD 版本, 行) 计数，换 GSD 版本从 1 起。npm 实际只有 `0.0.0-stage` 与 `1.20.1-1.dsh022`（`dist-tags.latest`）；`1.20.1-2.dsh022` 仅是 CHANGELOG 草稿，从未发布。故 `(1.23.0, 022)` 首发 = `1.23.0-1.dsh022`，`package.json` 现状正确，**本 phase 不改版本号**。`ROADMAP.md` Phase 9 的 Goal 已由「出 rev 3 发布候选」改为「出 `1.23.0-1.dsh022` 发布候选」并注明计数规则（同一次收尾提交）。 — **Reversibility:** costly — 版本串已对 npm 公开且 tag 名与版本串逐字相同，改 rev 语义要连带历史版本的 CHANGELOG 条目与已发布 `latest` 的解释
-- **D-07：`matrix.gsd` 第二格 `1.20.1` = 构建管线回归档，不是支持声明。** 该格证明「上一版引擎仍能走通构建管线」（回滚能力）；**README 不得据此声称支持 1.20.1 引擎**。旁证两条：① 该格产物版本串为 `1.23.0-1.dsh022` 而引擎是 1.20.1，本就不可能是发布物；② `.build-cache` 只有 1.23.0，该格在 CI 里必然走在线 `npm pack`。要求：在该 workflow 的注释与 `BUILD.md` 的矩阵轴说明处写明「回归档」用途。
-- **D-08：既有改动只验证不认领，且必须留显式清单。** `06-SUMMARY.md` 单列「既有改动（未认领）」一节，逐条列 commit hash——至少 `7e9955e`（effect 契约）、`c3e3b93`（import 隔离）、fakehome 清理 + staged 版本 gate、`build-smoke` 版本源改读 pins、`1311d51`（CI `file:` 修复）。注入块的**语义**（50/65/75 三级、`read_context_budget` 调用文案）归 Phase 8 的 CTX-04/CTX-06；Phase 6 只断言 `BASE-01` 自己的判据（72 个 adapter 块、构建 exit 0、gates A/B/C），**不得把注入内容写成本 phase 交付物**。
+- **D-06 — `rev = 1`，并同步修正 ROADMAP 的「rev 3」。** `BUILD.md:200` §⑤ 的规则是「`(gsd-ver, 行)` 对 rev 递增」——rev 按 (GSD 版本, 行) 计数，换 GSD 版本从 1 起。npm 实际只有 `0.0.0-stage` 与 `1.20.1-1.dsh022`（`dist-tags.latest`）；`1.20.1-2.dsh022` 仅是 CHANGELOG 草稿，从未发布。故 `(1.23.0, 022)` 首发 = `1.23.0-1.dsh022`，`package.json` 现状正确，**本 phase 不改版本号**。`ROADMAP.md` Phase 9 的 Goal 已由「出 rev 3 发布候选」改为「出 `1.23.0-1.dsh022` 发布候选」并注明计数规则（同一次收尾提交）。 — **Reversibility:** costly — 版本串已对 npm 公开且 tag 名与版本串逐字相同，改 rev 语义要连带历史版本的 CHANGELOG 条目与已发布 `latest` 的解释
+- **D-07 — `matrix.gsd` 第二格 `1.20.1` = 构建管线回归档，不是支持声明。** 该格证明「上一版引擎仍能走通构建管线」（回滚能力）；**README 不得据此声称支持 1.20.1 引擎**。旁证两条：① 该格产物版本串为 `1.23.0-1.dsh022` 而引擎是 1.20.1，本就不可能是发布物；② `.build-cache` 只有 1.23.0，该格在 CI 里必然走在线 `npm pack`。要求：在该 workflow 的注释与 `BUILD.md` 的矩阵轴说明处写明「回归档」用途。
+- **D-08 — 既有改动只验证不认领，且必须留显式清单。** `06-SUMMARY.md` 单列「既有改动（未认领）」一节，逐条列 commit hash——至少 `7e9955e`（effect 契约）、`c3e3b93`（import 隔离）、fakehome 清理 + staged 版本 gate、`build-smoke` 版本源改读 pins、`1311d51`（CI `file:` 修复）。注入块的**语义**（50/65/75 三级、`read_context_budget` 调用文案）归 Phase 8 的 CTX-04/CTX-06；Phase 6 只断言 `BASE-01` 自己的判据（72 个 adapter 块、构建 exit 0、gates A/B/C），**不得把注入内容写成本 phase 交付物**。
 
 ### Claude's Discretion
 

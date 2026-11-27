@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 milestone: v2.0
 milestone_name: 上下文预算
 current_phase: 06
-current_phase_name: GSD 1.23.0 基线迁移（**重开，待 discuss/plan**）
+current_phase_name: GSD 1.23.0 基线迁移
 status: In progress
 stopped_at: Phase 6 context gathered
-last_updated: "2026-11-27T11:10:32.870Z"
+last_updated: "2026-11-27T12:57:23.067Z"
 last_activity: 2026-11-27
 last_activity_desc: Milestone v2.0 initialized (requirements + roadmap approved)
-state_head: 85462154755ec74ede27c35197f5d854cdf2ea38
+state_head: 8ab9e017e79d42315b7642ee9170bf8b264b85fc
 progress:
-  total_phases: 1
+  total_phases: 4
   completed_phases: 0
-  total_plans: 0
+  total_plans: 4
   completed_plans: 0
   percent: 0
 ---
@@ -23,7 +23,7 @@ progress:
 ## Current Position
 
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
-Phase: 06 — GSD 1.23.0 基线迁移（**重开，待 discuss/plan**）
+Phase: 06 (GSD 1.23.0 基线迁移) — READY TO EXECUTE
 Plan: —
 Status: v2.0 已按严格流程重开（手工推进，auto_advance=false）；等用户触发 Phase 6 的 discuss/plan
 Last activity: 2026-11-27 — 按用户要求把 v2.0 重开为严格流程：Phase 6–8 状态回退为 pending，先前的直改提交保留为代码现状（是否回退待用户决定）
