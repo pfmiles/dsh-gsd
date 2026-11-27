@@ -1,7 +1,7 @@
 ---
 gsd_state_version: "1.0"
 status: In progress
-stopped_at: v2.0 上下文预算 — Phase 8 完成 (skill 接线 + 双层文档)，Phase 9 待执行（需重启 3091 做真实会话 UAT）
+stopped_at: v2.0 上下文预算 — Phase 8 完成 + boot 修复；Phase 9 待执行（需重启 3091 做真实会话 UAT）
 last_updated: "2026-11-27T09:10:00.000Z"
 last_activity: 2026-11-27
 last_activity_desc: Milestone v2.0 initialized (requirements + roadmap approved)
@@ -22,7 +22,7 @@ Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
 Phase: 08 — skill 接线与分层文档 ✅ 完成（3 份 skill 注入 + README 双语）
 Plan: —
 Status: Ready for Phase 9（真实会话 UAT，依赖重启 3091）
-Last activity: 2026-11-27 — Phase 8 完成（skill 接线 + 分层文档）
+Last activity: 2026-11-27 — Phase 8 完成 + 修 `Invalid effect`（真机 boot 抓到，3199 临时实例已复验零告警）
 
 Progress: [███████░░░] 3/4 phases (75%) — Phase 9 next
 
