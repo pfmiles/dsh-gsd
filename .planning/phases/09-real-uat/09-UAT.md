@@ -63,8 +63,9 @@ node --test --test-concurrency=1 tests/*.test.mjs # 56 tests / 49 pass / 7 skip
 | 1 工具返回 | 待跑 | |
 | 2 同源 | 待跑 | |
 | 3 跨 50% advisory | 待跑 | |
-| 4 降级 | 3199 boot 已验（加载期） | `Invalid effect` 修复后零告警 boot |
-| 回归门 | 待跑（重启前已在源码态验过 56/49） | `fde93c6`..`7e9955e` |
+| 4 降级 | 加载期已验（3199 两次干净 boot，零 error/warn） | `7e9955e` 修复后 + `80d2f9f` 注入对齐后各一次 |
+| 回归门 | 源码态已验（58 tests / 50 pass / 8 skip；check-pins、row-probe 绿） | `1311d51` 后全量复跑 |
+| CI 单元（矩阵 install-ok 格） | 已在本机模拟通过 | npm 装 dsh@0.2.2-rc.5 → `plugin add "file:$PWD"` → row-probe exit 0 |
 
 ---
 *Created: 2026-11-27 · 对应 ROADMAP Phase 9 / REQUIREMENTS VER-02、VER-03*

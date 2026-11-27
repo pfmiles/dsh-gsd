@@ -22,7 +22,7 @@ Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
 Phase: 08 — skill 接线与分层文档 ✅ 完成（3 份 skill 注入 + README 双语）
 Plan: —
 Status: Phase 9 就绪但**待重启 3091**（真实会话 UAT 需要带凭据的实例；3199 临时实例已验干净 boot）
-Last activity: 2026-11-27 — Phase 8 完成 + 修 `Invalid effect` + 与 GSD 1.23.0 原生档位对齐 + boot 契约测试（58 tests / 50 pass / 8 skip）
+Last activity: 2026-11-27 — Phase 8 收尾：与 GSD 原生档位对齐、boot 契约测试、CI 步骤本机模拟（发现裸目录安装走 link: 的坑并修掉）；58 tests / 50 pass / 8 skip；仅剩 Phase 9 真实会话 UAT，等 3091 重启
 
 Progress: [███████░░░] 3/4 phases (75%) — Phase 9 next
 
