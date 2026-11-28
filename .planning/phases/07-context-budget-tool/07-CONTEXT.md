@@ -44,6 +44,14 @@
 ### 边界
 - **D-12:** 不重启 3091 实例，重启与真机 UAT 统一归 **Phase 9**。本 phase 的证据不依赖 3091 的内存态。
 
+### 研究期修正（`07-RESEARCH.md` 实测后追加，2026-11-28）
+
+- **D-13:** `compactionRatio` 改为**运行时读取** `ctx.get('compaction').config.thresholdRatio`（cordis `Service` 构造即 `provide(name, self)`，`BasicCompactionEngine.config` 是 public readonly 字段），读不到才回落 `0.8`。同时**字段语义与 `render` 文案必须标明这是 ratio 空间的估算**，不得暗示真实压缩点 —— 真实触发是 `floor(min(contextWindow*ratio, contextWindow - reservedOutput - headroomTokens))`，`headroomTokens` 默认 65536，小窗口下 headroom 项胜出（128k 窗口实际约 42%）。配套防御：非 `compaction-basic` 后端无 `config` 字段、per-model `modelPolicies` 可覆盖。 — **Reversibility:** costly — 一旦按"可读 + 估算语义"发布字段，改为省略或改名会改变已发布的外部契约。
+- **D-14:** `source` 值域由 D-03 的四值**收为三值**：`tokenMeter` / `both` / `none`。依据：`CTX-03` 原文写死"`tokenMeter` 不可用时返回 `{available:false, reason}`"，因此**投影不得充当主读数**，`sessionProjections` 单独一档不可能出现。`both` 表示 tokenMeter 给了 pressure/window、投影补上了 `projectedTokens`。D-04 的两条降级路径强制 `'none'` 不变。
+- **D-15:** SC1 的**一级证据**改为：一次性 profile 里跑一段探针读 `ctx.tools.schemas()`（该 API 是 public，省略 `scope` 即全局视图），打印 `read_context_budget` 的 name / parameters / output schema。依据：`--dump-config` 实测只输出 composition row（一次性 home 396 行、`read_context_budget` 零命中），而 headless 真调用需要凭据（实测 `MISSING_CREDENTIAL … export DEEPSEEK_API_KEY`，exit 1）。D-02 的"真调一次"降级为**可选加分项**，不再是主路径。
+- **D-16:** 把 `OUTPUT_SCHEMA` 从 `context-budget-tool.js` **导出**，并新增一条 host-gated 测试（宿主包缺失时 `t.skip`）验证 schema 方言。依据：DSH 的方言是**每个属性对象内写 `required: true`**（注册期编译成顶层 `required` 数组），顶层 `required: [...]` 会被 `JsonSchemaError` 拒收；schema 写错只在真 profile 的注册期炸，单测看不见。
+- **D-17:** SC3 的断言写**非递减**，不写严格递增。依据：`pressureTokens` 每个 step 才前进一次，同一 step 内连调会返回**相等**值；若探针要展示"读数真的在长"，把三次调用放到三个 step 里，而不是把断言收紧。
+
 ### Claude's Discretion
 
 无。四块灰区全部由用户逐条选定，未留下"你决定"的项。
