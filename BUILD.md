@@ -13,7 +13,7 @@ node build.mjs
 # 显式版本 + 离线完整 tarball 档（解包前双重完整性校验）
 GSD_VERSION=1.23.0 GSD_TARBALL=$PWD/.gsd-build-tmp/opengsd-gsd-core-1.23.0.tgz node build.mjs
 
-# 每波可重跑测试（含真实构建 smoke）——预期 68（tests 总数；本地无宿主包时 59 pass / 9 skip，CI 含宿主包 62 pass / 7 skip，live 环境 68/68）
+# 每波可重跑测试（含真实构建 smoke）——预期 68（tests 总数；本地无宿主包时 59 pass / 9 skip，CI 含宿主包 62 pass / 6 skip，live 环境 68/68）
 npm test
 
 # 发布前全链（gates 内嵌 build）——预期 exit 0
@@ -176,7 +176,7 @@ npm view @opengsd/gsd-core@1.20.1 dist.integrity dist.shasum --registry=https://
 
 | 行 Line | 定位 Position | engines.dsh 窗口 Window | 矩阵格 Matrix cells |
 | -- | -- | -- | -- |
-| **022**（dsh022） | 当前行：DSH `0.2.2-rc.1` | `>=0.2.2-rc.1 <0.3.0-0`（踩线示例见 §② 语义） | `expect: install-ok`（2 个 GSD 版本） |
+| **022**（dsh022） | 当前行：DSH `pins.lines.022.dsh` | engines.dsh = `pins.lines.022.dshRange`（exact 而非区间窗口；pin-per-rc 精确门禁，check-pins (g)/(h3)） | `expect: install-ok`（2 个 GSD 版本） |
 | **021**（dsh021） | 前一行：DSH `0.2.1-rc.5` | `<unsupported>`（不宣称支持前一行） | `expect: reject`（负向格；前一行桥接包与本行不同号，行锁定 = 每行独立版本） |
 
 TL;DR —— check-pins 三种调用与升级回滚命令：
