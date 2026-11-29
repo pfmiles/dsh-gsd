@@ -5,11 +5,11 @@ titles: json
 findings:
   - id: WR-03
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "⑨ 表 022 行硬编码 `0.2.2-rc.1` 与机器真源（pins.json/package.json = `0.2.2-rc.5`）漂移，且窗口串违反 check-pins 精确门禁"
   - id: WR-04
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "TL;DR 测试预期中 CI 档 pass/skip 相加 ≠ 声明总数（62 + 7 = 69 ≠ 68）"
   - id: WR-01
     severity: warning
@@ -23,17 +23,17 @@ findings:
     severity: info
     disposition: open
     title: "D-07 的「构建管线回归档」语义只存在于 YAML 注释里，运行时可观测面不区分 gsd 轴两格"
-open: 3
+open: 1
 total: 5
-recorded: 2026-11-29T11:30:47.737Z
+recorded: 2026-11-29T11:37:45.787Z
 ---
 
 # Phase 06: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-03 | warning | open | - |
-| WR-04 | warning | open | - |
+| WR-03 | warning | fixed | 06-REVIEW-FIX.md |
+| WR-04 | warning | fixed | 06-REVIEW-FIX.md |
 | WR-01 | warning | fixed | 06-REVIEW-FIX.md (not in the current review) |
 | WR-02 | warning | fixed | 06-REVIEW-FIX.md (not in the current review) |
 | IN-01 | info | open | - (not in the current review) |
