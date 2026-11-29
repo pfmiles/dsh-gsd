@@ -3,15 +3,15 @@
 // node_modules 的本地 checkout）只能安全地 import 纯函数模块。
 import { defineTool } from '@deepseek-ai/dsh-tools'
 
-import { budgetReport, HARNESS_COMPACTION_RATIO, LEVELS, normalizeThresholds, round1, SOURCES } from './context-budget.js'
+import { LEVELS, normalizeThresholds, resolveReading, round1, SOURCES } from './context-budget.js'
 
 const fmtTokens = (n) => (n >= 1_000_000 ? `${round1(n / 1_000_000)}M` : n >= 1000 ? `${round1(n / 1000)}k` : `${n}`)
 
-function render({ available, level, usedPct, pressureTokens, contextWindow, projectedTokens, reason, remainingToCompactionPct, source }) {
+function render({ available, level, usedPct, pressureTokens, contextWindow, projectedTokens, reason, remainingToCompactionPct, source, compactionRatio }) {
   if (!available) return [{ type: 'text', text: `context budget unavailable: ${reason ?? 'unknown reason'}` }]
   const parts = [
     `context: ${usedPct}% used (${fmtTokens(pressureTokens)}/${fmtTokens(contextWindow)} tokens, level ${level}, via ${source})`,
-    `${remainingToCompactionPct}pp to the ~${Math.round(HARNESS_COMPACTION_RATIO * 100)}% harness compaction`,
+    `${remainingToCompactionPct}pp to the ~${Math.round(compactionRatio * 100)}% harness compaction ratio line (ratio-space estimate; real compaction can trigger earlier once reserved output and headroom are deducted)`,
   ]
   if (projectedTokens !== undefined) parts.push(`next request ≈ ${fmtTokens(projectedTokens)} tokens`)
   return [{ type: 'text', text: parts.join('; ') }]
@@ -67,38 +67,14 @@ export function registerContextBudgetTool(ctx, config = {}) {
       warn: args.warnPct ?? defaults.warn,
       critical: args.criticalPct ?? defaults.critical,
     }
-    const session = exec.agent && exec.agent.session
-    if (!session) {
-      return { ...budgetReport({ thresholds, contextWindow: undefined }), reason: 'no owning agent session (call this tool inside an agent turn)' }
-    }
-    const meter = ctx.get('tokenMeter')
-    if (meter === undefined || typeof meter.contextPressure !== 'function') {
-      return { ...budgetReport({ thresholds, contextWindow: undefined }), reason: 'tokenMeter service is unavailable in this profile' }
-    }
-    let pressure = {}
-    try {
-      pressure = meter.contextPressure(session) ?? {}
-    } catch (error) {
-      return { ...budgetReport({ thresholds, contextWindow: undefined }), reason: `contextPressure failed: ${error && error.message ? error.message : error}` }
-    }
-    let projectedTokens
-    try {
-      const projections = ctx.get('sessionProjections')
-      const snapshot = projections && typeof projections.snapshot === 'function'
-        ? projections.snapshot(session, ['contextPressure'])
-        : undefined
-      projectedTokens = snapshot && snapshot.values && snapshot.values.contextPressure
-        ? snapshot.values.contextPressure.projectedTokens
-        : undefined
-    } catch {
-      // 投影是可选增强：读不到就不返回 projectedTokens，绝不影响主读数。
-    }
-    return budgetReport({
-      pressureTokens: pressure.pressureTokens,
-      projectedTokens,
-      contextWindow: pressure.contextWindow,
+    const compaction = ctx.get('compaction')
+    const ratio = typeof compaction?.config?.thresholdRatio === 'number' ? compaction?.config?.thresholdRatio : undefined
+    return resolveReading({
+      meter: ctx.get('tokenMeter'),
+      projections: ctx.get('sessionProjections'),
+      compaction: ratio,
+      session: exec.agent && exec.agent.session,
       thresholds,
-      source: projectedTokens === undefined ? 'tokenMeter' : 'both',
     })
   },
 }))
