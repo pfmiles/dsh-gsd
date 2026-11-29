@@ -14,6 +14,7 @@ import {
   budgetReport,
   levelOf,
   normalizeThresholds,
+  resolveReading,
   round1,
 } from '../context-budget.js'
 
@@ -81,4 +82,93 @@ test('④ normalizeThresholds：越界回落默认值，顺序颠倒抛 RangeErr
   // 越界/非法值回落默认
   assert.deepEqual(normalizeThresholds({ notice: 0, warn: 101, critical: Number.NaN }), DEFAULT_THRESHOLDS)
   assert.throws(() => normalizeThresholds({ notice: 70, warn: 60, critical: 80 }), RangeError)
+})
+
+test('⑤ resolveReading：meter 缺席时降级（available:false + level unavailable + source none + reason 含 tokenMeter），不抛', () => {
+  const r = resolveReading({ meter: undefined, session: {} })
+  assert.equal(r.available, false)
+  assert.equal(r.level, 'unavailable')
+  assert.equal(r.source, 'none')
+  assert.match(r.reason, /tokenMeter/)
+})
+
+test('⑥ resolveReading：服务抛错被接住 —— reason 以 contextPressure failed: 开头且含受控 message，不抛', () => {
+  const meter = { contextPressure() { throw new Error('boom') } }
+  const r = resolveReading({ meter, session: {} })
+  assert.equal(r.available, false)
+  assert.equal(r.source, 'none')
+  assert.ok(r.reason.startsWith('contextPressure failed: '), `reason must carry the fixed prefix, got: ${r.reason}`)
+  assert.match(r.reason, /boom/)
+})
+
+test('⑦ resolveReading：投影缺席或抛错不影响主读数（tokenMeter 归因、不出 projectedTokens 键），投影给到才收 both', () => {
+  const meter = { contextPressure: () => ({ pressureTokens: 500_000, contextWindow: 1_000_000 }) }
+  const noProjections = resolveReading({ meter, projections: undefined, session: {} })
+  assert.equal(noProjections.available, true)
+  assert.equal(noProjections.source, 'tokenMeter')
+  assert.ok(!('projectedTokens' in noProjections), 'projectedTokens must be omitted when the projection is unavailable')
+  const throwingProjections = resolveReading({ meter, projections: { snapshot() { throw new Error('proj') } }, session: {} })
+  assert.equal(throwingProjections.available, true)
+  assert.equal(throwingProjections.source, 'tokenMeter')
+  assert.ok(!('projectedTokens' in throwingProjections))
+  const withProjection = resolveReading({
+    meter,
+    projections: { snapshot: () => ({ values: { contextPressure: { projectedTokens: 310_000 } } }) },
+    session: {},
+  })
+  assert.equal(withProjection.available, true)
+  assert.equal(withProjection.source, 'both')
+  assert.equal(withProjection.projectedTokens, 310_000)
+})
+
+test('⑧ resolveReading：session 缺席时降级（reason 固定短语、source none），不抛（CTX-02 的 exec.agent 可缺省）', () => {
+  const meter = { contextPressure: () => ({ pressureTokens: 123, contextWindow: 1000 }) }
+  const r = resolveReading({ meter, session: undefined })
+  assert.equal(r.available, false)
+  assert.equal(r.source, 'none')
+  assert.match(r.reason, /no owning agent session/)
+})
+
+test('⑨ resolveReading：阈值自相矛盾被接住 —— 固定前缀 reason（thresholds must satisfy notice <= warn <= critical）、阈值回落 DEFAULT_THRESHOLDS（F-02 空参折算）、不二次抛', () => {
+  const r = resolveReading({ session: {}, thresholds: { notice: 90, warn: 65, critical: 10 } })
+  assert.equal(r.available, false)
+  assert.equal(r.source, 'none')
+  assert.ok(r.reason.startsWith('thresholds must satisfy notice <= warn <= critical'), `reason must carry the fixed prefix, got: ${r.reason}`)
+  assert.equal(r.noticePct, DEFAULT_THRESHOLDS.notice)
+  assert.equal(r.warnPct, DEFAULT_THRESHOLDS.warn)
+  assert.equal(r.criticalPct, DEFAULT_THRESHOLDS.critical)
+})
+
+test('⑩ resolveReading：同一会话读数非递减（允许相等）、两会话各算各的互不覆盖 —— 工具不记忆（D-10/D-17）', () => {
+  const seq = new Map()
+  const meter = {
+    contextPressure: (session) => {
+      const i = (seq.get(session) ?? 0)
+      seq.set(session, i + 1)
+      const tokens = session === 'a' ? [100_000, 100_000, 300_000][Math.min(i, 2)] : 650_000
+      return { pressureTokens: tokens, contextWindow: 1_000_000 }
+    },
+  }
+  const p1 = resolveReading({ meter, session: 'a' }).usedPct
+  const p2 = resolveReading({ meter, session: 'a' }).usedPct
+  const p3 = resolveReading({ meter, session: 'a' }).usedPct
+  assert.equal(p1, 10)
+  assert.equal(p2, 10) // 同一 step 内连调可取相等值（D-17：非递减，不写严格递增）
+  assert.equal(p3, 30)
+  assert.ok(p2 >= p1, `readings must be non-decreasing: ${p2} >= ${p1}`)
+  assert.ok(p3 >= p2, `readings must be non-decreasing: ${p3} >= ${p2}`)
+  const q = resolveReading({ meter, session: 'b' }).usedPct
+  assert.equal(q, 65) // 会话 b 按自己的读数算（650000 / 1000000），不是 a 的延续
+  assert.notEqual(q, p3) // 两会话互不相等、互不覆盖
+})
+
+test('⑪ budgetReport：compactionRatio 显式传入用显式值（0.7 → 剩余 20）、缺省与非法值回落常量且不抛（D-13）', () => {
+  const explicit = budgetReport({ pressureTokens: 500_000, contextWindow: 1_000_000, compactionRatio: 0.7 })
+  assert.equal(explicit.compactionRatio, 0.7)
+  assert.equal(explicit.remainingToCompactionPct, 20) // 70 - 50
+  const fallback = budgetReport({ pressureTokens: 524_288, contextWindow: 1_048_576 })
+  assert.equal(fallback.compactionRatio, HARNESS_COMPACTION_RATIO)
+  assert.equal(fallback.remainingToCompactionPct, 30) // 80 - 50
+  assert.equal(budgetReport({ pressureTokens: 500_000, contextWindow: 1_000_000, compactionRatio: 1.5 }).compactionRatio, HARNESS_COMPACTION_RATIO)
+  assert.equal(budgetReport({ pressureTokens: 500_000, contextWindow: 1_000_000, compactionRatio: 'x' }).compactionRatio, HARNESS_COMPACTION_RATIO)
 })
