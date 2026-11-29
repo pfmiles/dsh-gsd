@@ -28,14 +28,14 @@ Plan: Not started
 Status: Ready to plan
 Last activity: 2026-11-29 — Phase 07 complete, transitioned to Phase 8
 
-Progress: [██░░░░░░░░] 20% — Phase 6 的 4 个计划全部完成（06-04：plans 4/4，判定 6/6 + 映射 10 行；v2.0 共 5 个 phase，已收官 0 个）
+Progress: [████████████████████] 7/7 plans (100%) — Phase 6 的 4 个计划 + Phase 7 的 3 个计划全部完成；Phase 7 verifier `passed` 14/14（2026-11-29）。v2.0 共 5 个 phase，已收官 2 个（6、7），下一步 Phase 8。
 
 ## Project Reference
 
-See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演进复核）
+See: [.planning/PROJECT.md](PROJECT.md)（2026-11-29 after Phase 7 — 工具本体与现场证据收官）
 
 **Core value:** 一条命令装好、声明式可回滚的 GSD —— 如果其他都失败，`dsh plugin add dsh-gsd` → 重启 → `/gsd-health` 可用这条链路必须成立。
-**Current focus:** Phase 07 — 上下文读数工具
+**Current focus:** Phase 8 — skill 接线与分层文档
 
 ## Artifacts
 
@@ -71,7 +71,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演�
 
 ## Session
 
-**Last session:** 2026-11-29T05:06:39.759Z
+**Last session:** 2026-11-29T07:12:00Z
 **Stopped at:** Phase 07 complete, ready to plan Phase 8
 **Resume file:** None
 
@@ -125,3 +125,5 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演�
 ### Roadmap Evolution
 
 - Phase 8.1 inserted after Phase 8: 桥接层兼容自持（PKG-01..03）：把 hooks 行的兼容声明权收回本包，第三方向安装一次成功；排期在 Phase 9 发布之前、Phase 8 之后，非紧急
+- Phase 7 complete (2026-11-29): 3 plans / 8 tasks，verifier `passed` 14/14；Nyquist validated（8 行任务映射 + 对抗新增 ⑫，活体计数 67）；UI audit frontend:false；code review 0 critical / 1 warning / 3 info（`07-REVIEW-DISPOSITION.md` open:4，WR-01 即 source 归因谓词不一致，已被 verifier 现场复现、advisory open）
+- Phase 7 悬置项移交：SECURITY.md 缺失（`/gsd-secure-phase 7` 未跑，security_enforcement=true，verify:post 只路由不阻塞，#4972）；07-SUMMARY 计数算术注记已滞后一代（66 代 vs 现 67，IN-01）；tests/context-budget.test.mjs:4 的 `ENOTFOUND` 注释手误（IN-02）；探针 `CTX7 DONE` 后立即 exit 的管道缓冲理论截断（IN-03，可检测）

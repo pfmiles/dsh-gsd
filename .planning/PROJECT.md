@@ -6,7 +6,7 @@
 
 **v1.0 已发布（2026-11-27）**：npm `dsh-gsd@1.20.1-1.dsh022`（`dist-tags.latest`）+ GitHub Release `1.20.1-1.dsh022` + dshmarket 目录收录（[PR #18793](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/18793) 已合并）。完整里程碑记录见 `MILESTONES.md`。
 
-**v2.0 进行中（2026-11-27 起）—— 上下文预算**：基线抬到 DSH `0.2.2-rc.5` + GSD `1.23.0`；插件首次把 DSH 的**真**上下文占用（`ctx.tokenMeter`）交给 agent（`read_context_budget` 工具），并由 GSD skill 在波界按 50% advisory 腾挪，宿主 `compaction-basic` 的 ~80% lossy 压缩只作兜底。需求见 [`REQUIREMENTS.md`](REQUIREMENTS.md)，阶段见 [`ROADMAP.md`](ROADMAP.md)。
+**v2.0 进行中（2026-11-27 起）—— 上下文预算**：基线抬到 DSH `0.2.2-rc.5` + GSD `1.23.0`；插件首次把 DSH 的**真**上下文占用（`ctx.tokenMeter`）交给 agent（`read_context_budget` 工具），并由 GSD skill 在波界按 50% advisory 腾挪，宿主 `compaction-basic` 的 ~80% lossy 压缩只作兜底。需求见 [`REQUIREMENTS.md`](REQUIREMENTS.md)，阶段见 [`ROADMAP.md`](ROADMAP.md)。**进度（2026-11-29）**：Phase 6（1.23.0 基线迁移）与 Phase 7（`read_context_budget` 工具本体 + 一次性 profile 现场证据）已收官，Phase 7 verifier `passed` 14/14；下一步 Phase 8（skill 接线与分层文档）。
 
 ## Core Value
 
@@ -18,8 +18,10 @@
 
 ## Requirements
 
-### Validated（v1.0 已发布）
+### Validated（已判定）
 
+- ✓ **BASE — Phase 6**：GSD 1.23.0 迁移 + 版本/pins/单测/文档同步（`dshRc 0.2.2-rc.5`、桥 pin、精确 `engines.dsh`）；三种取件档构建 exit 0 + gates A/B/C；`check-pins --offline` 全绿
+- ✓ **CTX-01/02/03 + VER-01 — Phase 7**：`read_context_budget` 工具本体（会话作用域取 session、`source` 三值归因 fail-closed、`tokenMeter` 缺失/阈值矛盾结构化降级永不抛、`compactionRatio` 运行时读取）；纯函数单测 12 条 + host-gated ③ + 全量 67/58/9/0 绿；一次性 profile 现场证据（工具表含 schema 三件套、读数比值差 0、跨会话不串值、RATIO 0.8==0.8）由 verifier 亲自重放逐字节一致，`passed` 14/14
 - ✓ **INST — v1.0**：单命令安装/卸载、零受管 `~/.dsh` 写入、装即注册（无需重启）、展示元数据合规（`locale/{en,zh}.json` + `icon.svg` + `files` 白名单）。全部在一次性 `/tmp` home 上实测，安装后 `cordis.patch.yml` 仍是空数组 `[]`
 - ✓ **SKIL — v1.0**：72 个 `gsd-*` 在**真实会话**里可见（判据段 15：干净 home、无 home 级 `skills/`）、`/gsd-health` 端到端、独立 CLI 输出 `{"packageName":"@opengsd/gsd-core","version":"1.20.1"}`、SKILL.md 零机器特定路径
 - ✓ **HOOK — v1.0**：桥接经 bundle patch 行挂载（`--dump-config` 两 row 各恰 1），真实分发路径上 `.env` 读被硬拦（exit 2 + 文案，双哨兵阳性/阴性对照），会话记录里有 `hook/invoked` / `hook/result`，行为与上游一致（basename 规则，不含内容判定）
@@ -33,9 +35,9 @@
 
 ### Active（v2.0 上下文预算）
 
-- **BASE-01/02**：GSD 1.23.0 迁移 + 版本/pins/单测/文档同步（`dshRc`、桥 pin、精确 `engines.dsh` 已随 rev 2 落地）
-- **CTX-01..06**：`read_context_budget` 工具（会话作用域取 session、真数字、四档 level、`tokenMeter` 缺失时优雅降级）、GSD skill 波界接线与 50/65/75 advisory、双层分工成文、`/gsd-health` 自检项
-- **VER-01..03**：纯函数单测、3091 真实会话 UAT、回归门（52+ 测试 / 4 格矩阵 / 72 skills / 两行 hooks / row-probe）
+- **CTX-04..06**：GSD skill 波界接线与 50/65/75 advisory、双层分工成文、`/gsd-health` 自检项（Phase 8）
+- **PKG-01..03**：hooks 行改指本包导出（`dsh-gsd/bridge`）收回兼容声明权、`engines.dsh` 放宽到回归矩阵实覆范围、一次性安装证据 + README 对照表 + 旧版 `deprecate`（Phase 8.1）
+- **VER-02..03**：3091 真实会话 UAT、回归门（全量测试 / 回归矩阵全格 / 72 skills / 两行 hooks / `row-probe`，格数以 Phase 8.1 的 `pins.matrix` 为准）（Phase 9）
 
 完整定义见 [`REQUIREMENTS.md`](REQUIREMENTS.md)。
 
@@ -76,6 +78,8 @@
 - **Phase 3**：LICENSE=MIT；**对外发布全部推迟 Phase 5**（`private: true` 保留到那时）；先修漂移再 push（判据=四格绿+无红跑历史）；peer 收紧必须 manifest+pins 两文件同提交；README 不得出现 `dsh-gsd@latest`；catalog `icon` 留空（拒 SVG）
 - **Phase 4**：runbook 分段（§① 全流程 / §② 三轴差异 / §③ 错配症状），每段命令块都在临时 20 字符 `DSH_HOME` 里真跑过；旧仓互链**只推英文片段**（旧仓 CJK 计数前后均 0）；`COEXIST` 拆静态段 / 演练专用 `COEXIST-DRILL` / 零安装 `COEXIST-REAL` 三段，真实迁移用 listed ⇔ labeled **配对**判据而不比较增量
 - **Phase 5**：判据环境一律是一次性 `mkdtemp('/tmp/dsh-uat-')`（真实 `~/.dsh` 全程只读，否则旧源会静默满足判据）；`--test-concurrency=1` 三处齐备并由计数断言守护；`SKIP_DIRS` 补丁落 `build/assets/` + 构建期拷贝（不手改构建产物）；dshmarket **不等合并**（D-09）；D-08 撤掉 `delete_repo` scope
+- **Phase 6**：GSD 1.23.0 三档取件构建与双 gate 证据口径（`SECURITY`-adapter 注入 72 块 = 引擎真身已入包）、`check-pins` 离线守卫、BUILD.md 活体计数纪律（唯一可改写行 `:16`）
+- **Phase 7**：`source` 三值归因（`tokenMeter`/`both`/`none`，未知 fail-closed）；决策逻辑下移 host-free `resolveReading`（五路径单测，`execute()` 39→16 行）；`compactionRatio` 运行时读 `ctx.get('compaction').config.thresholdRatio` + ratio 空间诚实文案；SC1 工具表证据走一次性 profile 探针重放（`--dump-config` 只证组合行）；活体计数 58→67（含 Nyquist 对抗新增 ⑫）
 - **验证纪律（本 milestone 反复证伪过的假绿通道，永不重引）**：session 目录存在；npm 的 `+` 行；本仓 commit 校验（`hooks.community` 未设，validator 默认 OFF）；injection scanner 默认只告警；runbook 代码块末尾无条件 `exit 0`；`MISSING:` / `SKIPPED` 仍打印 ok；`--dump-config` **不是**只读操作（会重写 `<profile>/cordis.yml`，且从不 evaluate `!!js`）
 - **dogfooding 约定（本项目独有）**：GSD 流程由 3091 验证实例（gsdtest profile + 本插件）驱动；3080 主实例只做基建协助（重启/刷新/提交兜底），不推进 GSD phase
 
@@ -89,4 +93,4 @@
 - **registry 纪律**：本机默认 registry 是只读滞后的镜像 `registry.npmmirror.com`，每次读写都要显式 `--registry https://registry.npmjs.org/`
 
 ---
-*Last updated: 2026-11-27 after v1.0 milestone — v1.0 归档（5 phases / 18 plans / 48 tasks / 132 must-haves passed），npm + GitHub Release + dshmarket 三处对外动作全部落地。此轮完整演进复核留下两件不抹掉的事：10 个需求 ID 从未被任何 phase 承保（能力有证据、ID 无判定，见 MILESTONES.md § Known gaps）；5 份 VERIFICATION 的 `covered_digest` 在收官时全部过期（不是判定被推翻，是共享文件被后续 phase 合法修改；本次未重跑 verifier，也未重算 digest 去「刷新」报告 —— 见 MILESTONES.md § Known verification overrides）。*
+*Last updated: 2026-11-29 after Phase 7 — `read_context_budget` 工具本体与现场证据收官（verifier passed 14/14）。历史注记（2026-11-27 after v1.0 milestone）：v1.0 归档（5 phases / 18 plans / 48 tasks / 132 must-haves passed），npm + GitHub Release + dshmarket 三处对外动作全部落地；两件不抹掉的事：10 个需求 ID 从未被任何 phase 承保（能力有证据、ID 无判定，见 MILESTONES.md § Known gaps）；5 份 VERIFICATION 的 `covered_digest` 在收官时全部过期（不是判定被推翻，是共享文件被后续 phase 合法修改；本次未重跑 verifier，也未重算 digest 去「刷新」报告 —— 见 MILESTONES.md § Known verification overrides）。*
