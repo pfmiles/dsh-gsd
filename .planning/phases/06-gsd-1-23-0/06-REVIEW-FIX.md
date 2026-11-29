@@ -1,6 +1,6 @@
 ---
 phase: 06-gsd-1-23-0
-fixed_at: 2026-11-29T07:37:10Z
+fixed_at: 2026-11-29T11:36:25Z
 review_path: /Users/yue.weny/frontWorkspace/gsd-on-dsh/dsh-gsd/.planning/phases/06-gsd-1-23-0/06-REVIEW.md
 iteration: 1
 findings_in_scope: 2
@@ -11,50 +11,58 @@ status: all_fixed
 
 # Phase 06: Code Review Fix Report
 
-**Fixed at:** 2026-11-29T07:37:10Z
-**Source review:** /Users/yue.weny/frontWorkspace/gsd-on-dsh/dsh-gsd/.planning/phases/06-gsd-1-23-0/06-REVIEW.md
+**Fixed at:** 2026-11-29T11:36:25Z
+**Source review:** `/Users/yue.weny/frontWorkspace/gsd-on-dsh/dsh-gsd/.planning/phases/06-gsd-1-23-0/06-REVIEW.md`（fresh re-review；WR-03/WR-04 均为本轮新 finding，dispatcher 限定 scope = critical_warning 仅此两项，本轮无 IN-*）
 **Iteration:** 1
 
 **Summary:**
-- Findings in scope: 2（WR-01、WR-02；IN-01 为 Info，out of scope，仍留在 REVIEW.md 未动）
+- Findings in scope: 2（WR-03, WR-04）
 - Fixed: 2
 - Skipped: 0
 
-**工作区声明：** `workflow.use_worktrees` 已直接读 `.planning/config.json` 核验为 `false` → 全部编辑、验证与提交均在主 checkout（分支 `main`）完成；未建 worktree / 分支 / sentinel，无 cleanup tail。
+**Environment note:** `workflow.use_worktrees` read directly from `.planning/config.json` = `false` → per role `setup_worktree`, all edits/verification/commits ran in the **main checkout**（branch `main`）；no worktree, no temp branch, no sentinel, no cleanup tail. Both findings edit the same file (`BUILD.md`) and were resolved in one edit pass → **ONE atomic commit** for both (the output contract's same-edit allowance); all modified files are listed after the commit message.
 
 ## Fixed Issues
 
-### WR-01: BUILD.md:201 硬编码 4 个轴值版本串，与本行上方 :200 的「禁止多处硬编码」自相矛盾且无 gate 兜底
+### WR-03: ⑨ 表 022 行硬编码 `0.2.2-rc.1` 与机器真源（pins.json/package.json = `0.2.2-rc.5`）漂移，且窗口串违反 check-pins 精确门禁
 
-**Files modified:** `BUILD.md`
-**Commit:** bcba0b6
-**Applied fix:** 采用 REVIEW.md 修法 ①（reviewer 与 06-VERIFICATION.md:161 共同偏好的单点真值纪律路径；② 会撞 ⑯ 活体计数，未采用）。整行改写为只陈述语义 + 指针：dsh 轴 = `pins.matrix.dsh` 两项（`[0]`=当前行、`[1]`=前一行，后者为负向格）；gsd 轴 = `pins.matrix.gsd` 两项（`[0]`=当前引擎、`[1]`=上一版引擎，后者为构建管线回归档）。4 个逐字版本串（`0.2.2-rc.5`/`0.2.1-rc.5`/`1.23.0`/`1.20.1`，其中 `1.20.1` 原出现 3 次）全部移除；回归档「非支持声明」语义与 `pins.json` 指针句按原语义保留。已与 `build/assets/pins.json` 的 `matrix` 块逐项交叉核对（dsh: [0.2.2-rc.5, 0.2.1-rc.5]，gsd: [1.23.0, 1.20.1]）：索引语义与真实 pins 一致。
+**Files modified:** `BUILD.md`（line 179，⑨ 行↔pin 对照表 022 行）
+**Commit:** 183d8b1
+**Applied fix:** 按 review 倾向的指针式方向（与已修复的 line 201 同一模式，且呼应 line 175「本表只陈述语义，不硬抄第二份」），把两个格改为指向机器真源的命名指针并陈述语义——不硬抄值，从根上消除漂移面：
+- 定位格：`当前行：DSH \`0.2.2-rc.1\`` → `当前行：DSH \`pins.lines.022.dsh\``
+- 窗口格：`` `>=0.2.2-rc.1 <0.3.0-0`（踩线示例见 §② 语义） `` → `` engines.dsh = \`pins.lines.022.dshRange\`（exact 而非区间窗口；pin-per-rc 精确门禁，check-pins (g)/(h3)） ``
+- 删除死 cross-ref `（踩线示例见 §② 语义）`——已亲读 BUILD.md §②（lines 43–54）：它是六步 staging 通道，没有任何窗口踩线示例（全文件其余「窗口」仅 line 140 的镜像延迟窗口与 line 199 的退出语义枚举，均非版本窗口语义节）。删除而非改指，因为没有可指的正确目标。
+- 机器真源就地复核：`build/assets/pins.json` `lines.022.dsh/dshRc/dshRange` 三值全为 exact `0.2.2-rc.5`（不是区间）；`package.json` `engines.dsh = 0.2.2-rc.5`；`check-pins.mjs` (g) 要求 `engines.dsh` 与 `dshRange` 全等、(h3) 禁止任何宽窗——旧窗口串 `>=0.2.2-rc.1 <0.3.0-0` 在现行门禁下不可能通过，与 review 结论一致。021 行未动（不在本 finding 范围，其字面量当前与机器真源一致）。
 
-### WR-02: 整行改写删掉了「CI 首绿时点归 Phase 3」这句全仓唯一记录，同时新文本新增了对 CI 行为的断言
+### WR-04: TL;DR 测试预期中 CI 档 pass/skip 相加 ≠ 声明总数（62 + 7 = 69 ≠ 68）
 
-**Files modified:** `BUILD.md`
-**Commit:** bcba0b6（WR-01 与 WR-02 落在同一行、同一处编辑，合并为一个原子提交，按派发允许）
-
-**Applied fix:** 在改写后的行末补回状态记录，且按证据更新措辞（非「CI 已跑绿」变体，也非照抄已被证伪的旧句）。证据选择过程：本机亲跑 `gh run list --limit 6 --json databaseId,status,conclusion,headSha,createdAt` 复验——历史 6 次 run 全部 `success`，最新 run id `45939871087`（2026-11-27T04:25:38Z，headSha `eee11453`，即本 phase 基线 `46c7d9c` 的祖先 ⇒ 旧矩阵）；`06-VERIFICATION.md` `## CI 运行面` 记录当前 HEAD 领先 `origin/main` 48 提交尚未 push ⇒ **当前（本 phase）矩阵从未在 CI 跑过**。故未谎写「CI 已跑绿」，也未照抄已过期的「首绿时点归 Phase 3（push 后激活）」旧句，而是写入证据支撑的现行状态：「**CI 状态**：历史 6 次 run 全绿均在旧矩阵（`gh run list` 实测，最新 run id 45939871087，2026-11-27T04:25:38Z）；本 phase 矩阵尚未 push，其 CI 首绿仍待 push 后激活（本地 actionlint 已备，0 findings）」。同时给原「故该格在 CI 必然走在线取件档」断言补了认知来源限定「——此判断出自本地取件逻辑、非 CI 实测」，消除「读者以为 CI 行为已被 CI 自身证实」的不对称。
+**Files modified:** `BUILD.md`（line 16，活体计数行 CI 子句）
+**Commit:** 183d8b1（与 WR-03 同一提交）
+**Applied fix:** 仅把 CI 子句的 skip 数字 7 → 6：`CI 含宿主包 62 pass / 7 skip` → `CI 含宿主包 62 pass / 6 skip`（62+6=68，与 live 68/68、local 59+9=68 同口径）。D-11 锚点 `预期 68` 与自配对数 `68/68` 逐字节未动（全行其余 token 也未动）。
+**Derived-figure warning（pending human verification）:** 62/6 是推导值——CI 解禁宿主门控用例后 pass 59→62（+3）、skip 9→6（−3）。静态口径 `tests/*.test.mjs` 顶层 `test(` 注册行 = 68（2+9+13+16+4+3+7+4+7+3）；本地实跑恰好 59 pass / 9 skip（与 local 子句一致，0 fail）。在矩阵 push 后首次真实 CI run 前，62/6 无法用执行确认（与 WR-02 记录的同一条件），需人类在 push 后对照复核。
 
 ## Skipped Issues
 
-无 —— 范围为 `critical_warning` 的 2 条 finding 已全部修复。IN-01（Info）按 `fix_scope` 不在范围内，未做任何编辑，仍保留在 REVIEW.md。
-
-## Verification（3-tier；where: 主 checkout，`use_worktrees=false`）
-
-- **Tier 1（re-read）：** `git diff` 与重读确认 BUILD.md 第 198–212 区段仅 ±1 行改动、周边文本无扰动；文件总行数仍 212 ⇒ `BUILD.md:16`（D-11 活体计数行）位置与内容未动。本修复未新增任何 `test(`，D-11 无需 bump。
-- **Tier 2：** 不适用（`.md` 无语法检查器）——按要求以 Tier 1 + 功能证据承接（Tier 3 fallback 路径）。
-- **机器自检（gate 敏感形态）：** 新行 201 中 4 个逐字版本串命中数为 0；`预期 N` 形态全仓恰 1 处（`预期 68`）、`N/N` 自配对恰 1 处（`68/68`）；旧编码哨兵 `0.1.0-gsd1.20.1` 零出现；行 201 无新增 `dsh-gsd@` 捕获。
-- **功能证据（--test-concurrency=1）：**
-  `node --test --test-concurrency=1 tests/compat-matrix.test.mjs tests/docs-consistency.test.mjs`
-  → `ℹ tests 25 / pass 25 / fail 0 / skipped 0`，覆盖 REVIEW.md gate ②（矩阵格 == pins 笛卡尔积）、③（`dsh-gsd@` 示例文法）、④（迁移前旧串哨兵）、⑯（BUILD.md 活体计数自校验）。
-- **提交原子性：** `bcba0b6` 仅含 `BUILD.md`（1 insertion / 1 deletion）；提交后工作树除用户自有未提交改动外无残留。
-- **用户未提交文件保护：** `M .planning/phases/07-context-budget-tool/07-CONTEXT.md`、`?? .planning/phases/08.1-bridge-compat-ownership/`、`?? .deja/` 全程未触碰、未 stage、未 commit、未 revert，提交前后 `git status --porcelain` 逐项比对一致。
-- **回滚路径：** 无需回滚（验证全过）；若需则 `git checkout -- BUILD.md`。
+None — 两项在 scope finding 全部修复，无需跳过。
 
 ---
 
-_Fixed: 2026-11-29T07:37:10Z_
-_Fixer: DeepSeek Harness (gsd-code-fixer)_
+**Verification evidence（3 层）:**
+- **Tier 1（re-read）:** 修复后重读 BUILD.md lines 14–19 与 175–181——两处新文本在位，周边内容无损坏，行首 `# `/`| --` 结构完整。
+- **Tier 2:** BUILD.md 为 Markdown，无语法检查器 → 按 role 走 Tier 3 fallback（Tier 1 验收）。
+- **Tier 3 / functional gates（main checkout，`workflow.use_worktrees=false`）:**
+  - 修复前基线：`node --test --test-concurrency=1 tests/docs-consistency.test.mjs tests/compat-matrix.test.mjs` → 25/25 pass；
+  - 修复后同命令复跑 → **25/25 pass, 0 fail**（⑯ 断言 `预期 N` 恰 1 处、`N/N` 自配对恰 1 处且 N=68 —— 全部保住）；
+  - 全量 `npm test`（`node --test --test-concurrency=1 tests/*.test.mjs`）→ **tests 68 / pass 59 / skip 9 / fail 0 / cancelled 0**——本地实跑数字与 BUILD.md local 子句（59/9）逐字吻合，为 CI 推导（62/6）提供了本地侧旁证；
+  - 残留扫描：`0.2.2-rc.1` 与 `（踩线示例见 §② 语义）` 在 BUILD.md 零残留。
+- **User-owned files untouched:** 本会话只修改并提交了 `BUILD.md`；`.planning/STATE.md`、`.planning/phases/07-context-budget-tool/07-CONTEXT.md`（modified）与 `.deja/`、`.planning/phases/08.1-bridge-compat-ownership/`（untracked）全程未 stage/commit/revert。`git show --stat 183d8b1` = `BUILD.md | 4 ++--`（1 file, 2 insertions, 2 deletions）。
+- **Rollback:** 两处修复一次通过全部 gate，未触发 rollback。
+
+**Commit record:**
+- `183d8b1` `fix(06): WR-03 WR-04 BUILD.md pins pointer + CI tally 62/6` — `BUILD.md`（一提交含两项 finding，改进同一文件同一次编辑会话；files 清单 = BUILD.md。）
+
+---
+
+_Fixed: 2026-11-29T11:36:25Z_
+_Fixer: DeepSeek (gsd-code-fixer)_
 _Iteration: 1_
