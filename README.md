@@ -65,7 +65,7 @@ v2.0 起插件注册一个 agent 可调用的工具 **`read_context_budget`**：
 
 - `pressureTokens / contextWindow` = 当前上下文压力占窗口的比例（`usedPct`）；`projectedTokens` 是下一次请求的 prompt 规模预测（来自会话投影，宿主不提供时该键省略）。
 - `level` 四档：`ok < 50 ≤ notice < 65 ≤ warn < 75 ≤ critical`（阈值可由工具入参覆盖）。`unavailable` 表示这个 profile 读不到读数（没有 `tokenMeter` / 不在 agent 回合里），此时带 `reason` 返回，不抛错。
-- **双层分工**：GSD 的 `gsd-execute-phase` / `gsd-progress` 在波界按 `level` 主动处理（≥50% 收尾并腾挪、≥65% 落盘换会话、≥75% 停手）；宿主 `dsh-compaction-basic` 在 ~80% 才做 lossy 压缩，只作兜底。`remainingToCompactionPct` 就是距这条兜底线的百分点。
+- **双层分工**：GSD 的 `gsd-execute-phase` / `gsd-progress` 在波界按 `level` 主动处理（≥50% 收尾并腾挪、≥65% 落盘并告知用户换会话、≥75% 停手）；宿主 `dsh-compaction-basic` 在 ~80% 做 lossy 压缩，只作兜底。`remainingToCompactionPct` 是距这条兜底线的百分点——**ratio 空间估算、偏乐观、只作参考**：宿主真实触发点是 `floor(min(contextWindow*ratio, contextWindow - reservedOutput - headroomTokens))`（`compactionRatio` 默认 0.8、`headroomTokens` 默认 65536），会**早于** ~80% 触发，例如 128k（131072 tokens）窗口实际约在 **42%** 压缩（Phase 7 实测推导；此数随宿主 headroom/ratio 配置漂移，宿主升级后请复核）。
 - **只告知不硬拦**：工具不阻止任何操作，决策仍归 skill / 用户。
 
 可用 row config 关掉：在 profile 的 `cordis.patch.yml` 里覆盖 `id: gsd` 行为 `config: { contextBudget: false }`，或用 `config: { contextBudget: { noticePct: 40, warnPct: 60, criticalPct: 70 } }` 改默认阈值。
@@ -172,7 +172,7 @@ Since v2.0 the plugin registers an agent-callable tool, **`read_context_budget`*
 
 - `pressureTokens / contextWindow` is the current context pressure (`usedPct`); `projectedTokens` is the next request's prompt-size projection (from the session projection; the key is omitted when the host cannot supply it).
 - Four levels: `ok < 50 ≤ notice < 65 ≤ warn < 75 ≤ critical` (thresholds are overridable per call). `unavailable` means this profile cannot read the meter (no `tokenMeter`, or called outside an agent turn); the tool then returns a `reason` instead of throwing.
-- **Two layers**: GSD's `gsd-execute-phase` / `gsd-progress` act on `level` at wave boundaries (≥50% converge and move, ≥65% persist state and switch session, ≥75% stop); the host's `dsh-compaction-basic` only compacts lossily at ~80% as a safety net. `remainingToCompactionPct` is the distance to that net.
+- **Two layers**: GSD's `gsd-execute-phase` / `gsd-progress` act on `level` at wave boundaries (≥50% converge and move, ≥65% persist state and tell the user to open a fresh session, ≥75% stop); the host's `dsh-compaction-basic` compacts lossily at ~80% as a safety net. `remainingToCompactionPct` is the distance to that net — a **ratio-space estimate, optimistic and reference-only**: the host's real trigger is `floor(min(contextWindow*ratio, contextWindow - reservedOutput - headroomTokens))` (`compactionRatio` defaults to 0.8, `headroomTokens` defaults to 65536), so it fires **earlier** than ~80% — e.g. a 128k window (131072 tokens) actually compacts at around **42%** (derived from Phase 7 measurements; the figure shifts with the host's headroom/ratio config, re-check after every host upgrade).
 - **Advisory only**: the tool never blocks an operation; the decision stays with the skill and the user.
 
 Disable it with a row config override (`id: gsd` → `config: { contextBudget: false }`), or change the default thresholds with `config: { contextBudget: { noticePct: 40, warnPct: 60, criticalPct: 70 } }`.
