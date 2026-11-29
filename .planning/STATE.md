@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v2.0
 milestone_name: 上下文预算
-current_phase: 8
+current_phase: 08
 current_phase_name: skill 接线与分层文档
 status: executing
-stopped_at: Phase 8 context gathered
-last_updated: "2026-11-29T17:28:44.515Z"
-last_activity: 2026-11-29
-last_activity_desc: Phase 07 complete, transitioned to Phase 8
-state_head: 364b6861730e8e50e7c22c68b518f6c4caeb06cc
+stopped_at: Completed 08-01-PLAN.md
+last_updated: "2026-11-29T18:00:38.558Z"
+last_activity: 2026-11-30
+last_activity_desc: Phase 08 execution started
+state_head: 0a8096fc54d886b369228658b0b173ec9f004a4d
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 10
-  completed_plans: 7
+  completed_plans: 8
   percent: 40
 ---
 
@@ -23,10 +23,10 @@ progress:
 ## Current Position
 
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
-Phase: 8 (skill 接线与分层文档) — READY TO EXECUTE
-Plan: Not started
+Phase: 08 (skill 接线与分层文档) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-11-29 — Phase 07 complete, transitioned to Phase 8
+Last activity: 2026-11-30 — Phase 08 execution started
 
 Progress: [████████████████████] 7/7 plans ([████░░░░░░] 40%) — Phase 6 的 4 个计划 + Phase 7 的 3 个计划全部完成；Phase 7 verifier `passed` 14/14（2026-11-29）。v2.0 共 5 个 phase，已收官 2 个（6、7），下一步 Phase 8。
 
@@ -35,7 +35,7 @@ Progress: [████████████████████] 7/7 pla
 See: [.planning/PROJECT.md](PROJECT.md)（2026-11-29 after Phase 7 — 工具本体与现场证据收官）
 
 **Core value:** 一条命令装好、声明式可回滚的 GSD —— 如果其他都失败，`dsh plugin add dsh-gsd` → 重启 → `/gsd-health` 可用这条链路必须成立。
-**Current focus:** Phase 8 — skill 接线与分层文档
+**Current focus:** Phase 08 — skill 接线与分层文档
 
 ## Artifacts
 
@@ -71,9 +71,9 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-29 after Phase 7 — 工具本
 
 ## Session
 
-**Last session:** 2026-11-29T16:30:40.395Z
-**Stopped at:** Phase 8 context gathered
-**Resume file:** .planning/phases/08-skill/08-CONTEXT.md
+**Last session:** 2026-11-29T18:00:37.883Z
+**Stopped at:** Completed 08-01-PLAN.md
+**Resume file:** None
 
 ## Performance Metrics
 
@@ -86,6 +86,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-29 after Phase 7 — 工具本
 | Phase 07 P01 | 9 min | 2 tasks | 5 files |
 | Phase 07 P02 | 11 min | 3 tasks | 4 files |
 | Phase 07 P03 | 20 min | 3 tasks | 3 files |
+| Phase 08 P01 | 10 min | 2 tasks | 3 files |
 
 ## Decisions
 
@@ -119,6 +120,9 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-29 after Phase 7 — 工具本
 - [Phase 07]: SC1 判成两句：--dump-config 只证明组合行存在（D-02 局限逐字入册），工具可见性由 ctx.tools.schemas() 工具表 + schema 三件套证明（D-15 一级证据）；全部判定词从原始 CTX7 行推导，退出码不作判据（PROJECT.md:66）。
 - [Phase 07]: 读数矩阵现场比对：usedPct 与压力/窗口比值差 0、A3b 与 A3 逐字节相等、两会话 sessionId 不同、RATIO host 0.8 == fromTool 0.8；probe 残余 5 条 unresolved 逐条 flagged，等式 probe-surfaced 5 = must_haves 0 + flagged assumption 5。
 - [Phase 07]: D-07 前向注记以「前向注记（2026-11-29，Phase 7，D-07）：」开头（verify 门要求连续字面），CTX-01 四档原文一字未改；第 5 档 unavailable 是降级态不是用量分档。
+- [Phase 08]: ⑱ notice 行措辞裁定（Rule 1）：§B notice 行「由用户在下一个波界开新会话继续」不含连续锚串「由用户开新会话继续」，verbatim 落地时⑱恰-2/truth#2/注入 gate 全红；取保留 §B 全部词、仅换词序为「告知用户，下一个波界由用户开新会话继续」，D-01 档位语义零丢失 — §B 内部自相矛盾（⑱ 断言要求 notice、warn 两行各含该锚恰 2 处），唯一兼顾解是词序置换
+- [Phase 08]: BUILD.md:16 计数走预测→实跑→回填：预测 69 形态先落行，全文实跑 tests 69 / pass 60 / skip 9 / fail 0 与预测一致无需回填；CI 62 pass / 7 skip（预测型）为本地+2 算术延续 — Phase 7 D-11 活体计数纪律 + plan truth #5 的实测回填条款
+- [Phase 08]: requirements 收口走 shared-ID gate（#2388）：CTX-06 与 08-03 共声明且 08-03 无 SUMMARY → 本 plan 不勾选，待 08-03 落地后续 plan 勾选；CTX-04 仅 08-01 声明已 mark-complete — execute-plan requirements.ready-ids 门控输出
 
 ## Accumulated Context
 

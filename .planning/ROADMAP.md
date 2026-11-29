@@ -125,7 +125,10 @@ Plans:
   2. README 双语 + skill 文案成文双层分工，工具输出可读出 `compactionRatio`
   3. `/gsd-health` 输出 context 自检段（工具注册 / tokenMeter 可用 / 当前读数或 unavailable）
 
-**Plans**: 0 plans
+**Plans**: 1/3 plans executed
+- [x] 08-01-PLAN.md
+- [ ] 08-02-PLAN.md
+- [ ] 08-03-PLAN.md
 
 ### Phase 8.1: 桥接层兼容自持
 
