@@ -22,7 +22,7 @@
 - [x] **CTX-03**: 宿主未提供 `tokenMeter` 服务或读数缺失时，工具返回 `{ available:false, reason }`，不抛未捕获异常，不影响同一会话内其它工具
 - [x] **CTX-04**: GSD skill 接线：`gsd-execute-phase` / `gsd-progress` 的波界与阶段门在检查点调用该工具，按 `level` 给出 advisory（≥notice 提示收敛、≥warn 建议腾挪/换会话、critical 停手），**只告知不硬拦**
 - [x] **CTX-05**: 双层分工成文（README 双语 + skill 文案）：skill 在 50% 主动腾挪，harness 在 ~80%（`compaction-basic` `.8`）lossy 压缩兜底；工具输出携带 `compactionRatio` 以便 agent 判断距离兜底还有多远
-- [ ] **CTX-06**: `/gsd-health` 增加 context 能力自检项：工具是否已注册、`tokenMeter` 是否可用、当前会话读数（不可用时如实报 unavailable 而非失败）
+- [x] **CTX-06**: `/gsd-health` 增加 context 能力自检项：工具是否已注册、`tokenMeter` 是否可用、当前会话读数（不可用时如实报 unavailable 而非失败）
 
 ### 验证（VER）
 
@@ -57,7 +57,7 @@
 | CTX-03 | Phase 7 | Complete |
 | CTX-04 | Phase 8 | Complete |
 | CTX-05 | Phase 8 | Complete |
-| CTX-06 | Phase 8 | Pending |
+| CTX-06 | Phase 8 | Complete |
 | PKG-01 | Phase 8.1 | Pending |
 | PKG-02 | Phase 8.1 | Pending |
 | PKG-03 | Phase 8.1 | Pending |

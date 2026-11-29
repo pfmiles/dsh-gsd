@@ -4,17 +4,17 @@ milestone: v2.0
 milestone_name: 上下文预算
 current_phase: 08
 current_phase_name: skill 接线与分层文档
-status: executing
-stopped_at: Completed 08-02-PLAN.md
-last_updated: "2026-11-29T18:15:46.827Z"
+status: verifying
+stopped_at: Completed 08-03-PLAN.md
+last_updated: "2026-11-29T18:34:33.540Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 08 execution started
-state_head: e3b54f97ec20074cdb8348c178d5ba79a14320f4
+state_head: 511de0ffee5afb62c7ddea683f3e82ef90cc0283
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 10
-  completed_plans: 9
+  completed_plans: 10
   percent: 40
 ---
 
@@ -25,7 +25,7 @@ progress:
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
 Phase: 08 (skill 接线与分层文档) — EXECUTING
 Plan: 3 of 3
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-30 — Phase 08 execution started
 
 Progress: [████████████████████] 7/7 plans ([████░░░░░░] 40%) — Phase 6 的 4 个计划 + Phase 7 的 3 个计划全部完成；Phase 7 verifier `passed` 14/14（2026-11-29）。v2.0 共 5 个 phase，已收官 2 个（6、7），下一步 Phase 8。
@@ -71,8 +71,8 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-29 after Phase 7 — 工具本
 
 ## Session
 
-**Last session:** 2026-11-29T18:15:46.069Z
-**Stopped at:** Completed 08-02-PLAN.md
+**Last session:** 2026-11-29T18:33:51.853Z
+**Stopped at:** Completed 08-03-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -88,6 +88,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-29 after Phase 7 — 工具本
 | Phase 07 P03 | 20 min | 3 tasks | 3 files |
 | Phase 08 P01 | 10 min | 2 tasks | 3 files |
 | Phase 08-skill P02 | 4 min | 2 tasks | 3 files |
+| Phase 08 P03 | 9min | 3 tasks | 2 files |
 
 ## Decisions
 
@@ -127,6 +128,9 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-29 after Phase 7 — 工具本
 - [Phase 08-skill]: §C verbatim 行缺 compactionRatio 锚而本 plan 自己的 Task-1 行级 grep 门要求它在场（08-01 notice 行同类矛盾，Rule 1）：保留 §C 全部词，仅在 defaults 括号内补「compactionRatio 默认 0.8 / defaults to 0.8」——0.8 与 README JSON 示例、CTX-05 compaction-basic .8、Phase 7 实测 RATIO host 0.8 三处一致
 - [Phase 08-skill]: BUILD.md:16 走预测→实测→回填：先落预测终态 70 形态，全量实测 tests 70 / pass 61 / skip 9 / fail 0 与预测一致无需回填；CI 63 pass / 7 skip 为本地+2 算术延续保留预测型字样
 - [Phase 08-skill]: CTX-05 经 ready-ids 门 #2388：08-03 只声明 CTX-06，CTX-05 仅本 plan 声明 → mark-complete
+- [Phase 08-skill]: SC1/SC2/SC3 三判定 satisfied 的证据面 = ⑰⑱ 静态锚复跑（docs-consistency 18/18）+ build-smoke ⑤′ 真实构建 2/2 + D-11 ② 一次性 ctx8probe 安装字节（diff -q IDENTICAL 3/3）+ D-11 ③ 探针 CTX7 TOOLTABLE/TOOLSCHEMA 原始行；行为级触发全部移交 Phase 9 VER-02
+- [Phase 08-skill]: Tasks 1/2 = 纯证据任务（产物全在 /tmp/ctx8-evidence/，零 in-repo diff 故零 commit），完成判据取 plan 内 bash gate 的原始 PASS 行；唯一 in-repo commit 511de0f 承载 08-SUMMARY.md（Task 3）
+- [Phase 08-skill]: plugin-boot ③ 本 checkout host-gated skip（@deepseek-ai/dsh-* 不在 repo node_modules）如实入 SC2（compactionRatio 可读性由 CTX7 TOOLSCHEMA 运行现场行承保）；CI 真跑形态 = BUILD.md:16 CI 子句 63 pass / 7 skip（预测型），不冒充复跑绿
 
 ## Accumulated Context
 
