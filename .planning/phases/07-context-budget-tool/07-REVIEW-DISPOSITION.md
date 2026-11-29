@@ -5,11 +5,11 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "BUILD.md:16 CI 分拆 \"62 pass / 6 skip\" 按仓内环境门控推导不可复现（预测值偏向乐观一格）"
   - id: WR-02
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "BUILD.md:180 行 021 定位格硬编码 `0.2.1-rc.5`，违反本方自身的\"不硬抄第二份\"纪律"
   - id: IN-01
     severity: info
@@ -23,17 +23,17 @@ findings:
     severity: info
     disposition: open
     title: "显式 `source:'both'` 仍是白名单信任路径——修复报告「`source:'both'` ⟺ `projectedTokens` 键在场恒成立」的断言对显式声明不成立"
-open: 5
+open: 3
 total: 5
-recorded: 2026-11-29T12:19:45.845Z
+recorded: 2026-11-29T12:23:46.807Z
 ---
 
 # Phase 07: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
-| WR-02 | warning | open | - |
+| WR-01 | warning | fixed | 07-REVIEW-FIX.md |
+| WR-02 | warning | fixed | 07-REVIEW-FIX.md |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - (not in the current review) |
 | IN-03 | info | open | - (not in the current review) |
