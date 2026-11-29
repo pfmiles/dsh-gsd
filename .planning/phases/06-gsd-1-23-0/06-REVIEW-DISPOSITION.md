@@ -3,6 +3,10 @@ phase: 06
 review: 06-REVIEW.md
 titles: json
 findings:
+  - id: IN-02
+    severity: info
+    disposition: open
+    title: "§⑨ 升级/回滚示例注释与当前发布版本（1.23.0-1.dsh022）的相对方向含混，照抄\"升级\"例会实际降级"
   - id: WR-03
     severity: warning
     disposition: fixed
@@ -23,17 +27,18 @@ findings:
     severity: info
     disposition: open
     title: "D-07 的「构建管线回归档」语义只存在于 YAML 注释里，运行时可观测面不区分 gsd 轴两格"
-open: 1
-total: 5
-recorded: 2026-11-29T11:37:45.787Z
+open: 2
+total: 6
+recorded: 2026-11-29T12:46:20.882Z
 ---
 
 # Phase 06: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-03 | warning | fixed | 06-REVIEW-FIX.md |
-| WR-04 | warning | fixed | 06-REVIEW-FIX.md |
+| IN-02 | info | open | - |
+| WR-03 | warning | fixed | 06-REVIEW-FIX.md (not in the current review) |
+| WR-04 | warning | fixed | 06-REVIEW-FIX.md (not in the current review) |
 | WR-01 | warning | fixed | 06-REVIEW-FIX.md (not in the current review) |
 | WR-02 | warning | fixed | 06-REVIEW-FIX.md (not in the current review) |
 | IN-01 | info | open | - (not in the current review) |
