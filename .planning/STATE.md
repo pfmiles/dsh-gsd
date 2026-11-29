@@ -6,10 +6,10 @@ current_phase: 8
 current_phase_name: skill 接线与分层文档
 status: planning
 stopped_at: Phase 07 complete, ready to plan Phase 8
-last_updated: "2026-11-29T07:08:19.201Z"
+last_updated: "2026-11-29T11:02:43.981Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 07 complete, transitioned to Phase 8
-state_head: 6995588434dd8deae09042a3bf696e2538e31b1c
+state_head: 5e01d3d1892faf094e7bc05296b60dfaae0086ff
 progress:
   total_phases: 5
   completed_phases: 1
@@ -28,14 +28,14 @@ Plan: Not started
 Status: Ready to plan
 Last activity: 2026-11-29 — Phase 07 complete, transitioned to Phase 8
 
-Progress: [████████████████████] 7/7 plans (100%) — Phase 6 的 4 个计划 + Phase 7 的 3 个计划全部完成；Phase 7 verifier `passed` 14/14（2026-11-29）。v2.0 共 5 个 phase，已收官 2 个（6、7），下一步 Phase 8。
+Progress: [████████████████████] 7/7 plans ([██░░░░░░░░] 20%) — Phase 6 的 4 个计划 + Phase 7 的 3 个计划全部完成；Phase 7 verifier `passed` 14/14（2026-11-29）。v2.0 共 5 个 phase，已收官 2 个（6、7），下一步 Phase 8。
 
 ## Project Reference
 
 See: [.planning/PROJECT.md](PROJECT.md)（2026-11-29 after Phase 7 — 工具本体与现场证据收官）
 
 **Core value:** 一条命令装好、声明式可回滚的 GSD —— 如果其他都失败，`dsh plugin add dsh-gsd` → 重启 → `/gsd-health` 可用这条链路必须成立。
-**Current focus:** Phase 8 — skill 接线与分层文档
+**Current focus:** Phase 07 — 上下文读数工具
 
 ## Artifacts
 
