@@ -5,7 +5,7 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`source:'both'` 的来源判定与 `projectedTokens` 的在场判定谓词不一致——畸形投影值会让工具宣称一个并不存在的来源"
   - id: IN-01
     severity: info
@@ -19,16 +19,16 @@ findings:
     severity: info
     disposition: open
     title: "探针把 `CTX7 DONE` 写入 stdout 后立即 `process.exit`——管道缓冲在理论上可被截断，属可检测失败而非静默污染"
-open: 4
+open: 3
 total: 4
-recorded: 2026-11-29T06:52:00.000Z
+recorded: 2026-11-29T07:29:18.766Z
 ---
 
 # Phase 07: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
+| WR-01 | warning | fixed | 07-REVIEW-FIX.md |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
 | IN-03 | info | open | - |
