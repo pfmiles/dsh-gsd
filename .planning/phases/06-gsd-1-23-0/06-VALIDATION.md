@@ -3,9 +3,9 @@ phase: "06"
 slug: "gsd-1-23-0"
 # status lifecycle: draft (seeded by plan-phase) → validated (set by validate-phase §6)
 # audit-milestone §5.5 distinguishes NOT-VALIDATED (draft) from PARTIAL (validated + nyquist_compliant: false) (#2117)
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-11-27"
 ---
 
@@ -23,7 +23,7 @@ created: "2026-11-27"
 | **Framework** | `node --test`（Node ≥ 24 内置，无外部测试框架） |
 | **Config file** | none — 由 `package.json` 的 `test` / `prepack` 脚本与 `tests/run-gates.sh` 承载 |
 | **Quick run command** | `node build/lib/check-pins.mjs --offline && node --test --test-concurrency=1 tests/docs-consistency.test.mjs tests/compat-matrix.test.mjs` |
-| **Full suite command** | `node --test --test-concurrency=1 tests/*.test.mjs`（58 个注册测试；含 `build-smoke` 的真实构建与 WR-01 负向） |
+| **Full suite command** | `node --test --test-concurrency=1 tests/*.test.mjs`（执行期 58 个注册测试；2026-11-29 re-audit 复跑实测 68 注册 / 59 pass / 9 skip，与 `BUILD.md:16` 活体计数同值；含 `build-smoke` 的真实构建与 WR-01 负向） |
 | **Estimated runtime** | quick ≈ 10 s；full ≈ 90–150 s（`build-smoke` 单例 timeout 420 s 兜底） |
 
 ---
@@ -32,7 +32,7 @@ created: "2026-11-27"
 
 - **After every task commit:** Run quick run command（`check-pins --offline` + 两个受影响套件）
 - **After every plan wave:** Run full suite command
-- **Before `/gsd-verify-work`:** Full suite must be green（本地 50 pass / 8 skip 为正常形态；CI 含宿主包时 52/7）
+- **Before `/gsd-verify-work`:** Full suite must be green（执行期本地 50 pass / 8 skip；2026-11-29 re-audit 起本地形态为 59 pass / 9 skip，同 `BUILD.md:16`）
 - **Max feedback latency:** 120 秒
 
 ---
@@ -40,6 +40,7 @@ created: "2026-11-27"
 ## Per-Task Verification Map
 
 > 执行期回填（06-04 Task 2）：一行一个任务 ID，10 行 = 本 phase 的 10 个任务（`06-01-01/02`、`06-02-01/02/03`、`06-03-01/02/03`、`06-04-01/02`）。`Status` 与 `06-VERIFICATION.md` 的逐条判定同源（该文件判 `BASE-01` / `BASE-02` 均为 `satisfied`）。frontmatter 的 `status` / `nyquist_compliant` / `wave_0_complete` 与 `## Validation Sign-Off` 的生命周期归 `/gsd-validate-phase`，执行期不翻转。
+> 2026-11-29 re-audit（review fix `bcba0b6` 之后）：`BUILD.md:201` 改为 pins.matrix 指针语义（WR-01 修法 ①，4 个硬编码轴值已移除）+ 恢复 CI 状态行（`gh run list` 实测 6 次历史 run 全绿均在旧矩阵、最新 run id `45939871087`，当前矩阵未 push）。10 行映射与逐行 Status 复验不变（全绿），无新增缺口。
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
@@ -72,17 +73,25 @@ created: "2026-11-27"
 | Behavior | Requirement | Why Manual | Test Instructions | 证据指针 |
 |----------|-------------|------------|-------------------|----------|
 | ④ 在线档触发 | BASE-01 | 必须临时 `mv` 走 `.build-cache/opengsd-gsd-core-1.23.0.tgz` 才能落到 `npm pack`；这是对本地持久状态的写操作，不能进自动化套件 | ① 记录移走前 tgz 的 SHA-1/SHA-512；② `mv` 到暂存路径；③ 跑 `node build.mjs`，确认 stdout 出现 `npm pack` 路径且产物 72 adapter；④ 移回并复核双哈希不变；⑤ 确认 `git status` 干净（缓存 gitignored） | `06-SUMMARY.md` §三档取件证据 的 ④ 行（`:54`）与 §缓存归位复核（`:107-119`）——移走前/归位后双哈希同值、`/tmp/p6-cache-backup.tgz` 不存在 |
-| D-07「回归档」语义落地 | BASE-02（配套 D-07） | 语义正确性无法由断言表达 —— 测试只能断言字符串存在，不能断言读者能理解「不是支持声明」 | 人工复核 `.github/workflows/compat-matrix.yml` 注释与 `BUILD.md` 矩阵轴说明是否明确写出「构建管线回归档 / 非支持声明」 | `06-VERIFICATION.md` 的 `### Required Artifacts`——逐个核了 `compat-matrix.yml:18-21` 的 4 行注释块与 `BUILD.md:201` 单行（两轴真值 + 指针句 + 回归档/非支持声明同现） |
+| D-07「回归档」语义落地 | BASE-02（配套 D-07） | 语义正确性无法由断言表达 —— 测试只能断言字符串存在，不能断言读者能理解「不是支持声明」 | 人工复核 `.github/workflows/compat-matrix.yml` 注释与 `BUILD.md` 矩阵轴说明是否明确写出「构建管线回归档 / 非支持声明」 | `06-VERIFICATION.md` 的 `### Required Artifacts`——逐个核了 `compat-matrix.yml:18-21` 的 4 行注释块与 `BUILD.md:201` 单行。2026-11-29 re-audit（`bcba0b6`）：该行已改为 pins.matrix 指针语义（轴值不再逐字硬编码，WR-01 修法 ①）+ CI 状态行恢复；`grep -c` 复核两文件「构建管线回归档」/「不是支持声明」各恰 1 行，quick gate 25/25 绿 |
 
 ---
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 120s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 120s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** validated（2026-11-29 re-audit：review fix `bcba0b6` 后 quick gate 25/25 与全量 68/59/0/9 复跑绿）
+
+## Validation Audit 2026-11-29
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
