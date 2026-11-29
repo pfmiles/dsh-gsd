@@ -17,8 +17,13 @@
 export const DEFAULT_THRESHOLDS = Object.freeze({ notice: 50, warn: 65, critical: 75 })
 
 /**
- * 宿主压缩兜底线的**假设值**：`dsh-compaction-basic` 的默认 `thresholdRatio = 0.8`。
- * 它是可配置的，插件读不到对方的实际配置，所以此值只作 advisory 参考。
+ * 宿主压缩兜底线的**兜底值**：`dsh-compaction-basic` 的默认 `thresholdRatio = 0.8`。
+ * 它是可配置的——宿主可读时用宿主的值（`ctx.get('compaction').config.thresholdRatio`），
+ * 读不到才回落此常量；此值只作 advisory 参考。
+ *
+ * D-13 语义限定：这是 **ratio 空间**的估算，不是真实压缩点。真实触发是
+ * `floor(min(contextWindow * ratio, contextWindow - reservedOutput - headroomTokens))`
+ * （`headroomTokens` 默认 65536，小窗口下 headroom 项会胜出），因此该估算偏乐观。
  */
 export const HARNESS_COMPACTION_RATIO = 0.8
 
@@ -57,8 +62,11 @@ export function levelOf(usedPct, thresholds = DEFAULT_THRESHOLDS) {
 export const round1 = (n) => Math.round(n * 10) / 10
 
 /** 纯函数：把宿主读数折算成工具返回值（不含任何 I/O，单测直接覆盖）。 */
-export function budgetReport({ pressureTokens, projectedTokens, contextWindow, source, thresholds } = {}) {
+export function budgetReport({ pressureTokens, projectedTokens, contextWindow, source, thresholds, compactionRatio } = {}) {
   const t = normalizeThresholds(thresholds)
+  const ratio = typeof compactionRatio === 'number' && compactionRatio > 0 && compactionRatio <= 1
+    ? compactionRatio
+    : HARNESS_COMPACTION_RATIO
   const floor = {
     available: false,
     level: 'unavailable',
@@ -88,12 +96,56 @@ export function budgetReport({ pressureTokens, projectedTokens, contextWindow, s
     noticePct: t.notice,
     warnPct: t.warn,
     criticalPct: t.critical,
-    compactionRatio: HARNESS_COMPACTION_RATIO,
-    remainingToCompactionPct: round1(Math.max(0, HARNESS_COMPACTION_RATIO * 100 - usedPct)),
+    compactionRatio: ratio,
+    remainingToCompactionPct: round1(Math.max(0, ratio * 100 - usedPct)),
   }
   if (typeof projectedTokens === 'number' && Number.isFinite(projectedTokens)) {
     report.projectedTokens = Math.round(projectedTokens)
   }
   return report
+}
+
+/** 纯函数：把可选的宿主服务折算成工具返回值。服务全部由调用方注入，本函数不做 I/O、不 import 宿主包。 */
+export function resolveReading({ meter, projections, compaction, session, thresholds } = {}) {
+  let t
+  try {
+    t = normalizeThresholds(thresholds)
+  } catch (error) {
+    // 阈值自相矛盾：工具永不失败（D-08）。⚠ 不能把原 thresholds 再喂给 budgetReport ——
+    // 它会二次抛 RangeError（F-02）；空参折算即落回 DEFAULT_THRESHOLDS。
+    return { ...budgetReport({}), reason: error && error.message ? error.message : error }
+  }
+  if (!session) {
+    return { ...budgetReport({ thresholds: t }), reason: 'no owning agent session (call this tool inside an agent turn)' }
+  }
+  if (meter === undefined || typeof meter.contextPressure !== 'function') {
+    return { ...budgetReport({ thresholds: t }), reason: 'tokenMeter service is unavailable in this profile' }
+  }
+  let pressure = {}
+  try {
+    pressure = meter.contextPressure(session) ?? {}
+  } catch (error) {
+    return { ...budgetReport({ thresholds: t }), reason: `contextPressure failed: ${error && error.message ? error.message : error}` }
+  }
+  let projectedTokens
+  try {
+    const snapshot = projections && typeof projections.snapshot === 'function'
+      ? projections.snapshot(session, ['contextPressure'])
+      : undefined
+    projectedTokens = snapshot && snapshot.values && snapshot.values.contextPressure
+      ? snapshot.values.contextPressure.projectedTokens
+      : undefined
+  } catch {
+    // 投影是可选增强：读不到就不返回 projectedTokens，绝不影响主读数。
+  }
+  const ratio = typeof compaction === 'number' && compaction > 0 && compaction <= 1 ? compaction : undefined
+  return budgetReport({
+    pressureTokens: pressure.pressureTokens,
+    projectedTokens,
+    contextWindow: pressure.contextWindow,
+    thresholds: t,
+    compactionRatio: ratio,
+    source: projectedTokens === undefined ? 'tokenMeter' : 'both',
+  })
 }
 
