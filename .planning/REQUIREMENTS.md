@@ -16,17 +16,17 @@
 
 ### 上下文预算（CTX）
 
-- [ ] **CTX-01**: 插件注册一个 agent 可调用的工具 `read_context_budget`（`ctx.tools.register(defineTool(...))`，`output.schema` + `render` 必填），返回 `{ available, pressureTokens, projectedTokens, contextWindow, usedPct, level, compactionRatio?, source }`；`usedPct = pressureTokens / contextWindow * 100`（1 位小数），`level` 分档 `ok | notice | warn | critical`（阈值 50 / 65 / 75，可由入参覆盖）。数据来源按 rc.5 实测：`ctx.tokenMeter.contextPressure(session)` 只给 `{pressureTokens, contextWindow}`，`projectedTokens` 必须读会话投影 `ctx.sessionProjections.snapshot(session, ['contextPressure']).values.contextPressure`
+- [x] **CTX-01**: 插件注册一个 agent 可调用的工具 `read_context_budget`（`ctx.tools.register(defineTool(...))`，`output.schema` + `render` 必填），返回 `{ available, pressureTokens, projectedTokens, contextWindow, usedPct, level, compactionRatio?, source }`；`usedPct = pressureTokens / contextWindow * 100`（1 位小数），`level` 分档 `ok | notice | warn | critical`（阈值 50 / 65 / 75，可由入参覆盖）。数据来源按 rc.5 实测：`ctx.tokenMeter.contextPressure(session)` 只给 `{pressureTokens, contextWindow}`，`projectedTokens` 必须读会话投影 `ctx.sessionProjections.snapshot(session, ['contextPressure']).values.contextPressure`
   - **前向注记（2026-11-29，Phase 7，D-07）：** 实现按 D-06 保留了 5 档——`level` 实际返回 `ok | notice | warn | critical | unavailable` 五档。第 5 档 `unavailable` **只在** `available:false`（服务不可用的**降级态**）时出现，是降级态标记、**不是**用量分档；用量判定仍是四档，阈值 50 / 65 / 75 不变。依据：`context-budget.js` 的 `LEVELS` 与 `context-budget-tool.js` 的 `OUTPUT_SCHEMA`（`level` 的 `enum`）两处已一致（D-06），收窄到四档需同步改这两处已落地物，故以本注记对齐判据而非改写上述历史签字。
-- [ ] **CTX-02**: session 只能从工具回调的 `exec.agent.session` 取（宿主**没有** `session` 服务，`inject:['session']` 会永远 pending）；`exec.agent` 可缺省，缺省时返回结构化错误而非抛异常；不同会话互不串值，同会话连续调用读数单调不减（压缩点除外）
-- [ ] **CTX-03**: 宿主未提供 `tokenMeter` 服务或读数缺失时，工具返回 `{ available:false, reason }`，不抛未捕获异常，不影响同一会话内其它工具
+- [x] **CTX-02**: session 只能从工具回调的 `exec.agent.session` 取（宿主**没有** `session` 服务，`inject:['session']` 会永远 pending）；`exec.agent` 可缺省，缺省时返回结构化错误而非抛异常；不同会话互不串值，同会话连续调用读数单调不减（压缩点除外）
+- [x] **CTX-03**: 宿主未提供 `tokenMeter` 服务或读数缺失时，工具返回 `{ available:false, reason }`，不抛未捕获异常，不影响同一会话内其它工具
 - [ ] **CTX-04**: GSD skill 接线：`gsd-execute-phase` / `gsd-progress` 的波界与阶段门在检查点调用该工具，按 `level` 给出 advisory（≥notice 提示收敛、≥warn 建议腾挪/换会话、critical 停手），**只告知不硬拦**
 - [ ] **CTX-05**: 双层分工成文（README 双语 + skill 文案）：skill 在 50% 主动腾挪，harness 在 ~80%（`compaction-basic` `.8`）lossy 压缩兜底；工具输出携带 `compactionRatio` 以便 agent 判断距离兜底还有多远
 - [ ] **CTX-06**: `/gsd-health` 增加 context 能力自检项：工具是否已注册、`tokenMeter` 是否可用、当前会话读数（不可用时如实报 unavailable 而非失败）
 
 ### 验证（VER）
 
-- [ ] **VER-01**: 纯函数单测覆盖：`usedPct` 计算与四舍五入、`level` 四档边界（49.9/50/65/75）、缺失字段降级、阈值入参覆盖
+- [x] **VER-01**: 纯函数单测覆盖：`usedPct` 计算与四舍五入、`level` 四档边界（49.9/50/65/75）、缺失字段降级、阈值入参覆盖
 - [ ] **VER-02**: 真实会话 UAT：在 3091 验证实例里调用 `read_context_budget`，读数与宿主报告同源（同 session、同 `contextWindow`）；灌入大内容跨过 50% 后，skill 在下一个检查点给出腾挪 advisory
 - [ ] **VER-03**: 回归门不破：52+ 项测试全绿、回归矩阵全格、72 skills、hooks 两行、`row-probe` 通过、`check-pins --offline` 全绿
 
@@ -52,16 +52,16 @@
 |-------------|-------|--------|
 | BASE-01 | Phase 6 | Complete |
 | BASE-02 | Phase 6 | Complete |
-| CTX-01 | Phase 7 | Pending |
-| CTX-02 | Phase 7 | Pending |
-| CTX-03 | Phase 7 | Pending |
+| CTX-01 | Phase 7 | Complete |
+| CTX-02 | Phase 7 | Complete |
+| CTX-03 | Phase 7 | Complete |
 | CTX-04 | Phase 8 | Pending |
 | CTX-05 | Phase 8 | Pending |
 | CTX-06 | Phase 8 | Pending |
 | PKG-01 | Phase 8.1 | Pending |
 | PKG-02 | Phase 8.1 | Pending |
 | PKG-03 | Phase 8.1 | Pending |
-| VER-01 | Phase 7 | Pending |
+| VER-01 | Phase 7 | Complete |
 | VER-02 | Phase 9 | Pending |
 | VER-03 | Phase 9 | Pending |
 

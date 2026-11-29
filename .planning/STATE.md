@@ -4,17 +4,17 @@ milestone: v2.0
 milestone_name: 上下文预算
 current_phase: 07
 current_phase_name: 上下文读数工具
-status: executing
-stopped_at: Completed 07-02-PLAN.md
-last_updated: "2026-11-29T04:38:19.829Z"
+status: verifying
+stopped_at: Completed 07-03-PLAN.md
+last_updated: "2026-11-29T05:06:40.187Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 07 execution started
-state_head: 28f486bcf36f678105711faff55e06eb4c349e34
+state_head: 1c1aa4ec0e2ae98a462e1a61db115f0d5c6f1526
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 7
-  completed_plans: 6
+  completed_plans: 7
   percent: 20
 ---
 
@@ -25,7 +25,7 @@ progress:
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
 Phase: 07 (上下文读数工具) — EXECUTING
 Plan: 3 of 3
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-29 — Phase 07 execution started
 
 Progress: [██░░░░░░░░] 20% — Phase 6 的 4 个计划全部完成（06-04：plans 4/4，判定 6/6 + 映射 10 行；v2.0 共 5 个 phase，已收官 0 个）
@@ -71,8 +71,8 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演�
 
 ## Session
 
-**Last session:** 2026-11-29T04:37:55.671Z
-**Stopped at:** Completed 07-02-PLAN.md
+**Last session:** 2026-11-29T05:06:39.759Z
+**Stopped at:** Completed 07-03-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -85,6 +85,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演�
 | Phase 06 P04 | 14 min | 2 tasks | 3 files |
 | Phase 07 P01 | 9 min | 2 tasks | 5 files |
 | Phase 07 P02 | 11 min | 3 tasks | 4 files |
+| Phase 07 P03 | 20 min | 3 tasks | 3 files |
 
 ## Decisions
 
@@ -115,6 +116,9 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演�
 - [Phase 07]: execute() 16 行（含首尾），ratio 防御读压缩成一行三元（语义逐字等于 RESEARCH E6 第一段三行形态）；阈值合并三行、exec.agent && exec.agent.session 短路逐字保留。
 - [Phase 07]: ⑩ 断言写非递减（p2 >= p1 && p3 >= p2）并显式断言同一 step 内连调返回相等（D-17）；两会话各算各的（q=65 不是 a 的延续），是工具不记忆、不纠偏的永久回归守卫（T-07-04 缓解面）。
 - [Phase 07]: BUILD.md:16 本地子句以 npm test 实测写入（57 pass / 9 skip）；CI 子句按 R-5 口径 60 pass / 7 skip；总数 66 恒为注册行总数。CI 子句 pass+skip != 总数（60+7=67!=66）是自 BUILD.md:16 存在以来的既有残差（52+7=59!=58 的延续），按 R-5 记录不修。
+- [Phase 07]: SC1 判成两句：--dump-config 只证明组合行存在（D-02 局限逐字入册），工具可见性由 ctx.tools.schemas() 工具表 + schema 三件套证明（D-15 一级证据）；全部判定词从原始 CTX7 行推导，退出码不作判据（PROJECT.md:66）。
+- [Phase 07]: 读数矩阵现场比对：usedPct 与压力/窗口比值差 0、A3b 与 A3 逐字节相等、两会话 sessionId 不同、RATIO host 0.8 == fromTool 0.8；probe 残余 5 条 unresolved 逐条 flagged，等式 probe-surfaced 5 = must_haves 0 + flagged assumption 5。
+- [Phase 07]: D-07 前向注记以「前向注记（2026-11-29，Phase 7，D-07）：」开头（verify 门要求连续字面），CTX-01 四档原文一字未改；第 5 档 unavailable 是降级态不是用量分档。
 
 ## Accumulated Context
 
