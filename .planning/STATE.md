@@ -5,16 +5,16 @@ milestone_name: 上下文预算
 current_phase: 07
 current_phase_name: 上下文读数工具
 status: executing
-stopped_at: Completed 07-01-PLAN.md
-last_updated: "2026-11-29T04:16:02.029Z"
+stopped_at: Completed 07-02-PLAN.md
+last_updated: "2026-11-29T04:38:19.829Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 07 execution started
-state_head: 10c8851748ecef3ce2126f4ca175908b7b877666
+state_head: 28f486bcf36f678105711faff55e06eb4c349e34
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 7
-  completed_plans: 5
+  completed_plans: 6
   percent: 20
 ---
 
@@ -24,7 +24,7 @@ progress:
 
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
 Phase: 07 (上下文读数工具) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 07 execution started
 
@@ -71,8 +71,8 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演�
 
 ## Session
 
-**Last session:** 2026-11-29T04:16:01.748Z
-**Stopped at:** Completed 07-01-PLAN.md
+**Last session:** 2026-11-29T04:37:55.671Z
+**Stopped at:** Completed 07-02-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -84,6 +84,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演�
 | Phase 06 P03 | 13 min | 3 tasks | 2 files |
 | Phase 06 P04 | 14 min | 2 tasks | 3 files |
 | Phase 07 P01 | 9 min | 2 tasks | 5 files |
+| Phase 07 P02 | 11 min | 3 tasks | 4 files |
 
 ## Decisions
 
@@ -108,6 +109,12 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演�
 - [Phase 07]: 可用分支 source 取值三段式：入参严格等于 tokenMeter/both 时采用；未传时按 projectedTokens 到场与否派生（D-03 归因）；任何其它值 fail-closed 到 none——工具永不宣称自己不能承保的来源
 - [Phase 07]: probe-disposition 两条 flagged assumption 显式记录、不宣称解决：幂等/单调（同 step 内相等，断言由 07-02 ⑩ 与 07-03 A3/A3b 承接）；并发无锁是阅读结论，本 phase 不构造并发测试
 - [Phase 07]: BUILD.md:16 本地 pass/skip 子句按 S-3 实测写入（全套件 tests 59 / pass 50 / skipped 9 / fail 0 ⇒ 50/9），CI 按算术 53/7，总数恒为注册行 59
+- [Phase 07]: resolveReading 五条路径固定顺序 = 阈值归一（D-08 优先于 session/meter 判定）→ session 缺席 → meter 缺席 → meter 抛错 → 投影可选增强；投影只补 projectedTokens，主读数恒来自 meter.contextPressure（D-14/CTX-03 原文）。
+- [Phase 07]: D-08 的 catch 分支只用空参折算 budgetReport({})（F-02：再喂矛盾阈值会二次抛 RangeError）；其余三条降级分支传已归一化的 { thresholds: t }，保住用户阈值回显（PATTERNS R-1 微决策 (b)）。
+- [Phase 07]: D-13 落成三级：execute() 防御读 compaction && compaction.config && typeof ... === number（Q1 非 basic 后端无 config 的防御点）→ budgetReport 内归一（数值且 0<x<=1 才采用，否则回落 0.8）→ render 由返回值派生百分比、零常量引用；文案带 ratio-space 估算与 headroom 更早触发两层限定。
+- [Phase 07]: execute() 16 行（含首尾），ratio 防御读压缩成一行三元（语义逐字等于 RESEARCH E6 第一段三行形态）；阈值合并三行、exec.agent && exec.agent.session 短路逐字保留。
+- [Phase 07]: ⑩ 断言写非递减（p2 >= p1 && p3 >= p2）并显式断言同一 step 内连调返回相等（D-17）；两会话各算各的（q=65 不是 a 的延续），是工具不记忆、不纠偏的永久回归守卫（T-07-04 缓解面）。
+- [Phase 07]: BUILD.md:16 本地子句以 npm test 实测写入（57 pass / 9 skip）；CI 子句按 R-5 口径 60 pass / 7 skip；总数 66 恒为注册行总数。CI 子句 pass+skip != 总数（60+7=67!=66）是自 BUILD.md:16 存在以来的既有残差（52+7=59!=58 的延续），按 R-5 记录不修。
 
 ## Accumulated Context
 

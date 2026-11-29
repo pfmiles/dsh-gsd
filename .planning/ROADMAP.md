@@ -103,14 +103,14 @@ Plans:
   3. 同一会话连续调用读数单调不减（除压缩点外）；不同会话互不串值
   4. `tokenMeter` 不可用时返回 `{ available:false, reason }` 而非抛错；纯函数单测覆盖四档边界与降级
 
-**Plans**: 1/3 plans executed
+**Plans**: 2/3 plans executed
 
 Plans:
 **Wave 1**
 - [x] 07-01: `source` 端到端 tracer（execute → `budgetReport` → `OUTPUT_SCHEMA` → `render` → 既有断言）+ D-16 schema 方言门，活体计数 58 → 59
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 07-02: 决策逻辑下移成 host-free `resolveReading`（D-09 + D-08）、`compactionRatio` 运行时读取与 ratio 空间文案（D-13）、七条新用例，活体计数 59 → 66
+- [x] 07-02: 决策逻辑下移成 host-free `resolveReading`（D-09 + D-08）、`compactionRatio` 运行时读取与 ratio 空间文案（D-13）、七条新用例，活体计数 59 → 66
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 07-03: 一次性 profile 现场取证（SC1/SC2/SC3/SC4 + D-08 + D-13，探针入 `build/lib/`）、`CTX-01` 的 D-07 前向注记、`07-SUMMARY.md` 定稿
