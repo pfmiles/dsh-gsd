@@ -61,6 +61,12 @@ export function levelOf(usedPct, thresholds = DEFAULT_THRESHOLDS) {
 
 export const round1 = (n) => Math.round(n * 10) / 10
 
+/** 「可用投影数」谓词（单一真源）：有限非负数字才算数。`resolveReading` 的 source 归因与
+ * `budgetReport` 的 projectedTokens 输出守卫共用**这一份**布尔 —— 畸形投影
+ * （null / NaN / 字符串 / 对象 / 负数）与「不输出 projectedTokens 键」永远同真同假，
+ * 绝不宣称一个并不在场的来源（WR-01）。 */
+const isUsableProjection = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0
+
 /** 纯函数：把宿主读数折算成工具返回值（不含任何 I/O，单测直接覆盖）。 */
 export function budgetReport({ pressureTokens, projectedTokens, contextWindow, source, thresholds, compactionRatio } = {}) {
   const t = normalizeThresholds(thresholds)
@@ -88,7 +94,7 @@ export function budgetReport({ pressureTokens, projectedTokens, contextWindow, s
     source: source === 'tokenMeter' || source === 'both'
       ? source
       : source === undefined
-        ? (typeof projectedTokens === 'number' && Number.isFinite(projectedTokens) ? 'both' : 'tokenMeter')
+        ? (isUsableProjection(projectedTokens) ? 'both' : 'tokenMeter')
         : 'none',
     usedPct,
     pressureTokens: Math.round(pressureTokens),
@@ -99,7 +105,7 @@ export function budgetReport({ pressureTokens, projectedTokens, contextWindow, s
     compactionRatio: ratio,
     remainingToCompactionPct: round1(Math.max(0, ratio * 100 - usedPct)),
   }
-  if (typeof projectedTokens === 'number' && Number.isFinite(projectedTokens)) {
+  if (isUsableProjection(projectedTokens)) {
     report.projectedTokens = Math.round(projectedTokens)
   }
   return report
@@ -145,7 +151,7 @@ export function resolveReading({ meter, projections, compaction, session, thresh
     contextWindow: pressure.contextWindow,
     thresholds: t,
     compactionRatio: ratio,
-    source: projectedTokens === undefined ? 'tokenMeter' : 'both',
+    source: isUsableProjection(projectedTokens) ? 'both' : 'tokenMeter',
   })
 }
 

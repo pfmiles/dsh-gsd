@@ -188,3 +188,24 @@ test('⑫ resolveReading：矛盾阈值与 session 缺席同时发生时按「�
   assert.equal(r.warnPct, DEFAULT_THRESHOLDS.warn)
   assert.equal(r.criticalPct, DEFAULT_THRESHOLDS.critical)
 })
+
+test('⑬ resolveReading：畸形投影值（null / 对象 / 字符串 / NaN / 负数）不得宣称 both、不得泄漏 projectedTokens 键（WR-01 单一谓词守卫）', () => {
+  const meter = { contextPressure: () => ({ pressureTokens: 500_000, contextWindow: 1_000_000 }) }
+  const projectionOf = (projectedTokens) => ({
+    snapshot: () => ({ values: { contextPressure: { projectedTokens } } }),
+  })
+  // 投影缺值场景里 null 并非不可思议（07-REVIEW WR-01 实测复现的 5 组畸形值）。
+  // 宿主给的任何非「有限非负数字」都必须与「投影没给」同构：source 归因 tokenMeter，
+  // 且返回值绝不出现 projectedTokens 键 —— 归因谓词与在场谓词必须同一份布尔。
+  for (const malformed of [null, {}, 'garbage', Number.NaN, -100]) {
+    const r = resolveReading({ meter, projections: projectionOf(malformed), session: {} })
+    assert.equal(r.available, true)
+    assert.equal(r.source, 'tokenMeter', `malformed projection ${String(malformed)} must not be claimed as 'both'`)
+    assert.ok(!('projectedTokens' in r), `malformed projection ${String(malformed)} must not leak a projectedTokens key`)
+  }
+  // 同谓词直测 budgetReport：负数满足 Number.isFinite 但不满足 >= 0，必须被输出守卫拒掉；
+  // source 未显式声明时，回溯归因也必须走同一谓词（不能自己推出一个 'both'）。
+  const direct = budgetReport({ pressureTokens: 123, contextWindow: 1000, projectedTokens: -100 })
+  assert.ok(!('projectedTokens' in direct))
+  assert.equal(direct.source, 'tokenMeter')
+})
