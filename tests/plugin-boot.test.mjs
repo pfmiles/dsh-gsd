@@ -12,6 +12,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
+import { budgetReport, SOURCES } from '../context-budget.js'
+
 function cordisEffect(fn, label) {
   const effect = fn()
   if (typeof effect === 'function' || effect === null || effect === undefined) return effect
@@ -63,4 +65,40 @@ test('② 契约镜像自身可判定（防止本文件的守卫退化成永真�
   assert.doesNotThrow(() => cordisEffect(function* () { yield () => {} }, 'disposer-yield'))
   assert.doesNotThrow(() => cordisEffect(() => () => {}, 'plain-function'))
   assert.doesNotThrow(() => cordisEffect(() => undefined, 'null'))
+})
+
+test('③ OUTPUT_SCHEMA 经宿主方言编译：真实降级/可用返回值过 validateJsonSchemaValue，漏 source 负向对照被拒', async (t) => {
+  let valueSchemaSpecToJsonSchema
+  let validateJsonSchemaValue
+  let OUTPUT_SCHEMA
+  try {
+    ({ valueSchemaSpecToJsonSchema, validateJsonSchemaValue } = await import('@deepseek-ai/dsh-tools'))
+    ;({ OUTPUT_SCHEMA } = await import('../context-budget-tool.js'))
+  } catch (error) {
+    if (error && error.code === 'ERR_MODULE_NOT_FOUND') {
+      return t.skip('host packages (@deepseek-ai/dsh-*) are not installed in this checkout')
+    }
+    throw error
+  }
+
+  // (b) 方言正例：required: true 写在属性对象里 → 编译成顶层 required 数组；
+  //     enum 逐字等于 SOURCES（单一真源，不写第二份字面量）。
+  const compiled = valueSchemaSpecToJsonSchema(OUTPUT_SCHEMA)
+  assert.ok(compiled.required.includes('available'), `compiled.required must include available: ${JSON.stringify(compiled.required)}`)
+  assert.ok(compiled.required.includes('level'), `compiled.required must include level: ${JSON.stringify(compiled.required)}`)
+  assert.ok(compiled.required.includes('source'), `compiled.required must include source: ${JSON.stringify(compiled.required)}`)
+  assert.deepEqual(compiled.properties.source.enum, [...SOURCES])
+
+  // (c) 返回期校验用**真实产出值**（不是手搓对象）：真实降级值与真实可用值都必须零错误。
+  const degraded = budgetReport({ pressureTokens: 123 })
+  const available = budgetReport({ pressureTokens: 300_000, contextWindow: 1_000_000, projectedTokens: 310_000, source: 'both' })
+  assert.deepEqual(validateJsonSchemaValue(compiled, degraded), [])
+  assert.deepEqual(validateJsonSchemaValue(compiled, available), [])
+
+  // 负向对照（证明这条检查有牙齿）：删掉 source 键必须恰好报 1 条含 source 的错误。
+  const missingSource = { ...degraded }
+  delete missingSource.source
+  const errors = validateJsonSchemaValue(compiled, missingSource)
+  assert.equal(errors.length, 1, `expected exactly 1 error for a missing source, got: ${JSON.stringify(errors)}`)
+  assert.match(String(errors[0]), /source/)
 })

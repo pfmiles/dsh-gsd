@@ -17,7 +17,7 @@ function render({ available, level, usedPct, pressureTokens, contextWindow, proj
   return [{ type: 'text', text: parts.join('; ') }]
 }
 
-const OUTPUT_SCHEMA = {
+export const OUTPUT_SCHEMA = {
   type: 'object',
   additionalProperties: false,
   properties: {
