@@ -49,6 +49,14 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
     2. README 双语 + skill 文案成文双层分工，工具输出可读出 `compactionRatio`
     3. `/gsd-health` 输出 context 自检段（工具注册 / tokenMeter 可用 / 当前读数或 unavailable）
 
+- [ ] **Phase 8.1: 桥接层兼容自持** — `PKG-01, PKG-02, PKG-03`
+  - Goal: 把桥接层的兼容性声明权从上游 `@deepseek-ai/dsh-hooks-claude-code` 的精确 pin 收回到本包，使第三方在已实测的 dsh 线上「一条命令装好」，不需要 `allow-version`。
+  - Success criteria:
+    1. patch 的 hooks 行不再以上游桥接包的名义被评估（行名指向本包导出），放行与否由本包自有 `engines.dsh` 单独决定
+    2. `engines.dsh` 从精确值放宽到回归矩阵实际覆盖的范围，未实测的 rc 一律不写入范围
+    3. 一次性 profile 里 `dsh plugin add dsh-gsd` 一次成功、无需豁免，启动日志无 `disabling profile plugin` 行
+    4. README 双语给出 dsh ↔ dsh-gsd 对照表，旧版本的 deprecate 消息指向正确版本
+
 - [ ] **Phase 9: 真实验证与发布** — `VER-02, VER-03`
   - Goal: 在 3091 验证实例上做真实会话 UAT 并出 `1.23.0-1.dsh022` 发布候选（rev 按 `(gsd-ver, 行)` 计数——`BUILD.md` § 版本方案 ⑤；1.23.0 首发即 rev 1，见 `phases/06-gsd-1-23-0/06-CONTEXT.md` D-06）。
   - Success criteria:
@@ -95,7 +103,17 @@ Plans:
   3. 同一会话连续调用读数单调不减（除压缩点外）；不同会话互不串值
   4. `tokenMeter` 不可用时返回 `{ available:false, reason }` 而非抛错；纯函数单测覆盖四档边界与降级
 
-**Plans**: 0 plans
+**Plans**: 1/3 plans executed
+
+Plans:
+**Wave 1**
+- [x] 07-01: `source` 端到端 tracer（execute → `budgetReport` → `OUTPUT_SCHEMA` → `render` → 既有断言）+ D-16 schema 方言门，活体计数 58 → 59
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 07-02: 决策逻辑下移成 host-free `resolveReading`（D-09 + D-08）、`compactionRatio` 运行时读取与 ratio 空间文案（D-13）、七条新用例，活体计数 59 → 66
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 07-03: 一次性 profile 现场取证（SC1/SC2/SC3/SC4 + D-08 + D-13，探针入 `build/lib/`）、`CTX-01` 的 D-07 前向注记、`07-SUMMARY.md` 定稿
 
 ### Phase 8: skill 接线与分层文档
 
@@ -109,14 +127,35 @@ Plans:
 
 **Plans**: 0 plans
 
+### Phase 8.1: 桥接层兼容自持
+
+**Goal**: 把桥接层的兼容性声明权从上游桥接包收回到本包。上游 `@deepseek-ai/dsh-hooks-claude-code` 没有 `engines.dsh`，只有 8 条**精确 pin** 的 `@deepseek-ai/dsh-*` peer；而 DSH 的兼容闸（`evaluatePluginCompatibility`）对「无 `engines.dsh`」的包逐条比对 peer，精确 pin 在任何一个新 rc 下必然不满足。于是每当 dsh rc 前进一步，旧桥接版本就使整个 `dsh plugin add dsh-gsd` 在**安装后扫描**阶段被回滚——报错还指向 hooks 包而非本插件（依据：`2026-11-28` 实测 `dsh-gsd@1.20.1-1.dsh022` + dsh `0.2.2-rc.5`）。本 phase 把 patch 的 hooks 行改为指向**本包自己的导出**，使闸门读到的是本包自有 `engines.dsh`，从而由本包按实测矩阵声明覆盖范围。
+
+**Depends on**: Phase 8
+**Requirements**: PKG-01, PKG-02, PKG-03
+**Success Criteria** (what must be TRUE):
+  1. `cordis.patch.yml` 的 hooks 行指向本包导出（如 `dsh-gsd/bridge`），`bridge.js` re-export 上游插件的 `Config` / `apply` / `inject` / `name`；`npm pack` 产物含该文件，`exports` 与 `files` 同步
+  2. 兼容判定改由本包 `engines.dsh` 单独决定：在测量点上 `evaluatePluginCompatibility` 对 patch 行给出的结果是本包 manifest，且该结果在声明范围内为 `undefined`
+  3. `engines.dsh` 放宽为回归矩阵实际覆盖的范围，未实测 rc 不写入；`pins.json` 的 `dshRange` / `matrix` 同步，`check-pins --offline` 与全量测试全绿
+  4. 一次性 `mkdtemp` home 的新 profile 里 `dsh plugin add dsh-gsd` 一次成功、无需 `allow-version`，且启动日志无 `disabling profile plugin` 行
+  5. README 双语给出 dsh ↔ dsh-gsd 对照表；旧版本在 registry 的 `deprecate` 消息指向正确版本（registry 拒绝时以等价的 npm description + README 指引替代并在 SUMMARY 记明）
+
+**Why here（插在 Phase 9 之前的理由）**:
+- 本 phase 改变的是**发布物形态**（patch 行名、`exports`/`files`、`engines.dsh`、矩阵格数），必须进入发布候选；放在 Phase 9 之前，Phase 9 的回归门才能一次验完，且 Phase 9 保持「纯验证者」角色（生产者与判定者分离，与 `06-CONTEXT.md` D-03 同一条轴）。
+- 不阻塞旗舰功能：Phase 7 的工具由 `gsd` 行注册，与 hooks 行互不影响；Phase 7 已 research/patterns/validation 三件齐备、可立即规划，本 phase 不插在它前面。
+- 与 Phase 8 的 README 改动不冲突：Phase 8 写「双层分工」叙事，本 phase 写「版本对照表」；顺序上让文档 phase 先落，本 phase 再补安装契约，避免同一段重复改写。
+- 与 Phase 9 的版本/CHANGELOG/pins 收尾天然衔接：本 phase 产出改动，Phase 9 只做版本号、发布候选与提交。
+
+**Plans**: 0 plans
+
 ### Phase 9: 真实验证与发布
 
 **Goal**: 在 3091 验证实例上做真实会话 UAT 并出 `1.23.0-1.dsh022` 发布候选（rev 按 `(gsd-ver, 行)` 计数——`BUILD.md` § 版本方案 ⑤；1.23.0 首发即 rev 1，见 `phases/06-gsd-1-23-0/06-CONTEXT.md` D-06）。
-**Depends on**: Phase 6, Phase 7, Phase 8
+**Depends on**: Phase 6, Phase 7, Phase 8, Phase 8.1
 **Requirements**: VER-02, VER-03
 **Success Criteria** (what must be TRUE):
   1. 真实会话调用读数与宿主同源（同 session / 同 `contextWindow`），灌入大内容跨过 50% 后 skill 在下一检查点给出腾挪 advisory
-  2. 回归门全绿：测试、4 格矩阵、72 skills、hooks 两行、`row-probe`、`check-pins`
+  2. 回归门全绿：测试、回归矩阵全格（格数以 Phase 8.1 的 `pins.matrix` 为准）、72 skills、hooks 两行、`row-probe`、`check-pins`
   3. 版本、CHANGELOG、README、pins 同步到发布候选并提交
 
 **Plans**: 0 plans

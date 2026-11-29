@@ -27,7 +27,13 @@
 
 - [ ] **VER-01**: 纯函数单测覆盖：`usedPct` 计算与四舍五入、`level` 四档边界（49.9/50/65/75）、缺失字段降级、阈值入参覆盖
 - [ ] **VER-02**: 真实会话 UAT：在 3091 验证实例里调用 `read_context_budget`，读数与宿主报告同源（同 session、同 `contextWindow`）；灌入大内容跨过 50% 后，skill 在下一个检查点给出腾挪 advisory
-- [ ] **VER-03**: 回归门不破：52+ 项测试全绿、矩阵 4 格、72 skills、hooks 两行、`row-probe` 通过、`check-pins --offline` 全绿
+- [ ] **VER-03**: 回归门不破：52+ 项测试全绿、回归矩阵全格、72 skills、hooks 两行、`row-probe` 通过、`check-pins --offline` 全绿
+
+### 打包与安装（PKG）
+
+- [ ] **PKG-01**: bundle patch 的 hooks 行改指**本包导出**（如 `dsh-gsd/bridge`，由 `bridge.js` re-export 上游 `Config` / `apply` / `inject` / `name`），使兼容判定读的是本包自有 manifest 的 `engines.dsh`，而非上游桥接包的精确 pin peer；`package.json` 的 `exports` / `files` 同步，`npm pack` 产物含 `bridge.js`。依据：上游桥接包无 `engines.dsh`、8 条 dsh peer 全为精确 pin，任何 rc 前进都会让旧版 `dsh plugin add dsh-gsd` 在安装后扫描阶段回滚
+- [ ] **PKG-02**: `engines.dsh` 由精确值放宽到**回归矩阵实际覆盖**的范围（未实测的 rc 不写入范围），`pins.json` 的 `dshRange` / `matrix` 与之同步，`check-pins --offline` 与全量测试全绿
+- [ ] **PKG-03**: 第三方安装路径可复核：一次性 `mkdtemp` home（真实 `~/.dsh` 只读）的新 profile 里 `dsh plugin add dsh-gsd` 一次成功、无需 `allow-version`，启动日志无 `disabling profile plugin` 行；README 双语给出 dsh ↔ dsh-gsd 对照表，旧版本 `deprecate` 消息指向正确版本
 
 ## Out of Scope
 
@@ -51,15 +57,18 @@
 | CTX-04 | Phase 8 | Pending |
 | CTX-05 | Phase 8 | Pending |
 | CTX-06 | Phase 8 | Pending |
+| PKG-01 | Phase 8.1 | Pending |
+| PKG-02 | Phase 8.1 | Pending |
+| PKG-03 | Phase 8.1 | Pending |
 | VER-01 | Phase 7 | Pending |
 | VER-02 | Phase 9 | Pending |
 | VER-03 | Phase 9 | Pending |
 
 **Coverage:**
-- v2 requirements: 11 total
-- Mapped to phases: 11
+- v2 requirements: 14 total
+- Mapped to phases: 14
 - Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-11-27*
-*Last updated: 2026-11-27 after initial definition*
+*Last updated: 2026-11-29 after inserting Phase 8.1 (PKG-01..03)*

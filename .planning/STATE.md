@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v2.0
 milestone_name: 上下文预算
-current_phase: 7
+current_phase: 07
 current_phase_name: 上下文读数工具
-status: planning
-stopped_at: Phase 7 context gathered
-last_updated: "2026-11-28T03:01:30.425Z"
-last_activity: 2026-11-28
-last_activity_desc: Phase 06 complete, transitioned to Phase 7
-state_head: caab92494f4133b20200014e37f43b2fe75159a1
+status: executing
+stopped_at: Completed 07-01-PLAN.md
+last_updated: "2026-11-29T04:16:02.029Z"
+last_activity: 2026-11-29
+last_activity_desc: Phase 07 execution started
+state_head: 10c8851748ecef3ce2126f4ca175908b7b877666
 progress:
-  total_phases: 4
+  total_phases: 5
   completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
-  percent: 25
+  total_plans: 7
+  completed_plans: 5
+  percent: 20
 ---
 
 # STATE: dsh-gsd
@@ -23,19 +23,19 @@ progress:
 ## Current Position
 
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
-Phase: 7 — 上下文读数工具
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-11-28 — Phase 06 complete, transitioned to Phase 7
+Phase: 07 (上下文读数工具) — EXECUTING
+Plan: 2 of 3
+Status: Ready to execute
+Last activity: 2026-11-29 — Phase 07 execution started
 
-Progress: [███░░░░░░░] 25% — Phase 6 的 4 个计划全部完成（06-04：plans 4/4，判定 6/6 + 映射 10 行；v2.0 共 4 个 phase，已收官 0 个）
+Progress: [██░░░░░░░░] 20% — Phase 6 的 4 个计划全部完成（06-04：plans 4/4，判定 6/6 + 映射 10 行；v2.0 共 5 个 phase，已收官 0 个）
 
 ## Project Reference
 
 See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演进复核）
 
 **Core value:** 一条命令装好、声明式可回滚的 GSD —— 如果其他都失败，`dsh plugin add dsh-gsd` → 重启 → `/gsd-health` 可用这条链路必须成立。
-**Current focus:** Phase 06 — GSD 1.23.0 基线迁移
+**Current focus:** Phase 07 — 上下文读数工具
 
 ## Artifacts
 
@@ -71,9 +71,9 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演�
 
 ## Session
 
-**Last session:** 2026-11-28T03:01:30.368Z
-**Stopped at:** Phase 7 context gathered
-**Resume file:** .planning/phases/07-context-budget-tool/07-CONTEXT.md
+**Last session:** 2026-11-29T04:16:01.748Z
+**Stopped at:** Completed 07-01-PLAN.md
+**Resume file:** None
 
 ## Performance Metrics
 
@@ -83,6 +83,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演�
 | Phase 06 P02 | 14 min | 3 tasks | 4 files |
 | Phase 06 P03 | 13 min | 3 tasks | 2 files |
 | Phase 06 P04 | 14 min | 2 tasks | 3 files |
+| Phase 07 P01 | 9 min | 2 tasks | 5 files |
 
 ## Decisions
 
@@ -104,3 +105,12 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-27 v1.0 收官后的完整演�
 - [Phase 06]: identity 披露取 self-verified：判定计划的执行者与判定者是同一 agent；D-03 要防的波 1–3 执行者自证这条轴仍成立
 - [Phase 06]: 06-VALIDATION.md 的生命周期字段与 sign-off 一律不翻转，归 /gsd-validate-phase 独立复核
 - [Phase 06]: 06-VERIFICATION.md 的 status 归一为引擎闭集 passed（ADR-5057），判定词仍是 satisfied；roadmap update-plan-progress 才能消费
+- [Phase 07]: 可用分支 source 取值三段式：入参严格等于 tokenMeter/both 时采用；未传时按 projectedTokens 到场与否派生（D-03 归因）；任何其它值 fail-closed 到 none——工具永不宣称自己不能承保的来源
+- [Phase 07]: probe-disposition 两条 flagged assumption 显式记录、不宣称解决：幂等/单调（同 step 内相等，断言由 07-02 ⑩ 与 07-03 A3/A3b 承接）；并发无锁是阅读结论，本 phase 不构造并发测试
+- [Phase 07]: BUILD.md:16 本地 pass/skip 子句按 S-3 实测写入（全套件 tests 59 / pass 50 / skipped 9 / fail 0 ⇒ 50/9），CI 按算术 53/7，总数恒为注册行 59
+
+## Accumulated Context
+
+### Roadmap Evolution
+
+- Phase 8.1 inserted after Phase 8: 桥接层兼容自持（PKG-01..03）：把 hooks 行的兼容声明权收回本包，第三方向安装一次成功；排期在 Phase 9 发布之前、Phase 8 之后，非紧急
