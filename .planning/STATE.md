@@ -4,16 +4,16 @@ milestone: v2.0
 milestone_name: 上下文预算
 current_phase: 8
 current_phase_name: skill 接线与分层文档
-status: planning
+status: executing
 stopped_at: Phase 8 context gathered
-last_updated: "2026-11-29T16:30:40.473Z"
+last_updated: "2026-11-29T17:28:44.515Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 07 complete, transitioned to Phase 8
-state_head: 2454fbb7ef1304cd8e23f8edf7fe6525e0b931b4
+state_head: 364b6861730e8e50e7c22c68b518f6c4caeb06cc
 progress:
   total_phases: 5
   completed_phases: 2
-  total_plans: 7
+  total_plans: 10
   completed_plans: 7
   percent: 40
 ---
@@ -23,9 +23,9 @@ progress:
 ## Current Position
 
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
-Phase: 8 — skill 接线与分层文档
+Phase: 8 (skill 接线与分层文档) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-11-29 — Phase 07 complete, transitioned to Phase 8
 
 Progress: [████████████████████] 7/7 plans ([████░░░░░░] 40%) — Phase 6 的 4 个计划 + Phase 7 的 3 个计划全部完成；Phase 7 verifier `passed` 14/14（2026-11-29）。v2.0 共 5 个 phase，已收官 2 个（6、7），下一步 Phase 8。
