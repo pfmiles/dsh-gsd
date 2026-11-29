@@ -3,14 +3,14 @@
 // node_modules 的本地 checkout）只能安全地 import 纯函数模块。
 import { defineTool } from '@deepseek-ai/dsh-tools'
 
-import { budgetReport, HARNESS_COMPACTION_RATIO, LEVELS, normalizeThresholds, round1 } from './context-budget.js'
+import { budgetReport, HARNESS_COMPACTION_RATIO, LEVELS, normalizeThresholds, round1, SOURCES } from './context-budget.js'
 
 const fmtTokens = (n) => (n >= 1_000_000 ? `${round1(n / 1_000_000)}M` : n >= 1000 ? `${round1(n / 1000)}k` : `${n}`)
 
-function render({ available, level, usedPct, pressureTokens, contextWindow, projectedTokens, reason, remainingToCompactionPct }) {
+function render({ available, level, usedPct, pressureTokens, contextWindow, projectedTokens, reason, remainingToCompactionPct, source }) {
   if (!available) return [{ type: 'text', text: `context budget unavailable: ${reason ?? 'unknown reason'}` }]
   const parts = [
-    `context: ${usedPct}% used (${fmtTokens(pressureTokens)}/${fmtTokens(contextWindow)} tokens, level ${level})`,
+    `context: ${usedPct}% used (${fmtTokens(pressureTokens)}/${fmtTokens(contextWindow)} tokens, level ${level}, via ${source})`,
     `${remainingToCompactionPct}pp to the ~${Math.round(HARNESS_COMPACTION_RATIO * 100)}% harness compaction`,
   ]
   if (projectedTokens !== undefined) parts.push(`next request ≈ ${fmtTokens(projectedTokens)} tokens`)
@@ -23,6 +23,7 @@ const OUTPUT_SCHEMA = {
   properties: {
     available: { type: 'boolean', required: true },
     level: { type: 'string', required: true, enum: [...LEVELS] },
+    source: { type: 'string', required: true, enum: [...SOURCES] },
     usedPct: { type: 'number' },
     pressureTokens: { type: 'integer' },
     projectedTokens: { type: 'integer' },
@@ -97,6 +98,7 @@ export function registerContextBudgetTool(ctx, config = {}) {
       projectedTokens,
       contextWindow: pressure.contextWindow,
       thresholds,
+      source: projectedTokens === undefined ? 'tokenMeter' : 'both',
     })
   },
 }))

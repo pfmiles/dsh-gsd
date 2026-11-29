@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 import {
   DEFAULT_THRESHOLDS,
   HARNESS_COMPACTION_RATIO,
+  SOURCES,
   budgetReport,
   levelOf,
   normalizeThresholds,
@@ -38,12 +39,15 @@ test('② budgetReport：usedPct 一位小数、窗口比值、剩余到压缩�
   assert.equal(r.contextWindow, 1_048_576)
   assert.equal(r.compactionRatio, HARNESS_COMPACTION_RATIO)
   assert.equal(r.remainingToCompactionPct, 30) // 80 - 50
+  assert.equal(r.source, 'tokenMeter') // 没传 source 时按 D-03 归因：投影没给 projectedTokens ⇒ tokenMeter
+  assert.ok(SOURCES.includes(r.source), `source must stay inside the SOURCES domain, got ${r.source}`)
   // 无 projectedTokens 时不出现该键（而不是塞 null/0）
   assert.ok(!('projectedTokens' in r), 'projectedTokens must be omitted when the projection is unavailable')
   const withProjection = budgetReport({ pressureTokens: 300_000, contextWindow: 1_000_000, projectedTokens: 310_400 })
   assert.equal(withProjection.usedPct, 30)
   assert.equal(withProjection.level, 'ok')
   assert.equal(withProjection.projectedTokens, 310_400)
+  assert.equal(withProjection.source, 'both') // 投影补上了 projectedTokens ⇒ tokenMeter + 投影 = both
   assert.equal(round1(1.234), 1.2)
   // 超过压缩线时剩余百分点钳到 0，不出现负数
   assert.equal(budgetReport({ pressureTokens: 990_000, contextWindow: 1_000_000 }).remainingToCompactionPct, 0)
@@ -55,13 +59,20 @@ test('③ budgetReport：窗口/读数缺失时降级为 available:false + 原�
   assert.equal(noWindow.level, 'unavailable')
   assert.match(noWindow.reason, /contextWindow/)
   assert.equal(noWindow.noticePct, DEFAULT_THRESHOLDS.notice)
+  assert.equal(noWindow.source, 'none')
 
   const noPressure = budgetReport({ contextWindow: 1_000_000 })
   assert.equal(noPressure.available, false)
   assert.match(noPressure.reason, /pressureTokens/)
+  assert.equal(noPressure.source, 'none')
 
   const zeroWindow = budgetReport({ pressureTokens: 1, contextWindow: 0 })
   assert.equal(zeroWindow.available, false, 'a zero window must not divide by zero')
+  assert.equal(zeroWindow.source, 'none')
+
+  // 反向断言：调用方显式传了 'both'，但降级 floor 必须把它压回 'none'（D-04 / F-06）
+  const forcedFloor = budgetReport({ pressureTokens: 123, source: 'both' })
+  assert.equal(forcedFloor.source, 'none', 'a caller-supplied source must not survive the degradation floor')
 })
 
 test('④ normalizeThresholds：越界回落默认值，顺序颠倒抛 RangeError', () => {

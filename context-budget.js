@@ -24,6 +24,13 @@ export const HARNESS_COMPACTION_RATIO = 0.8
 
 export const LEVELS = Object.freeze(['ok', 'notice', 'warn', 'critical', 'unavailable'])
 
+/**
+ * `source` 的三值闭集（D-14）：`tokenMeter` 缺席即降级，因此投影不得单独充当来源，
+ * `sessionProjections` **不是**合法取值；`both` 表示 tokenMeter 给了 pressure/window、
+ * 投影补上了 projectedTokens。schema 的 `enum` 复用本数组，不写第二份字面量。
+ */
+export const SOURCES = Object.freeze(['tokenMeter', 'both', 'none'])
+
 const num = (value, fallback) =>
   typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 100 ? value : fallback
 
@@ -50,7 +57,7 @@ export function levelOf(usedPct, thresholds = DEFAULT_THRESHOLDS) {
 export const round1 = (n) => Math.round(n * 10) / 10
 
 /** 纯函数：把宿主读数折算成工具返回值（不含任何 I/O，单测直接覆盖）。 */
-export function budgetReport({ pressureTokens, projectedTokens, contextWindow, thresholds } = {}) {
+export function budgetReport({ pressureTokens, projectedTokens, contextWindow, source, thresholds } = {}) {
   const t = normalizeThresholds(thresholds)
   const floor = {
     available: false,
@@ -58,6 +65,7 @@ export function budgetReport({ pressureTokens, projectedTokens, contextWindow, t
     noticePct: t.notice,
     warnPct: t.warn,
     criticalPct: t.critical,
+    source: 'none',
   }
   if (typeof contextWindow !== 'number' || !Number.isFinite(contextWindow) || contextWindow <= 0) {
     return { ...floor, reason: 'contextWindow is unavailable for this session' }
@@ -69,6 +77,11 @@ export function budgetReport({ pressureTokens, projectedTokens, contextWindow, t
   const report = {
     available: true,
     level: levelOf(usedPct, t),
+    source: source === 'tokenMeter' || source === 'both'
+      ? source
+      : source === undefined
+        ? (typeof projectedTokens === 'number' && Number.isFinite(projectedTokens) ? 'both' : 'tokenMeter')
+        : 'none',
     usedPct,
     pressureTokens: Math.round(pressureTokens),
     contextWindow: Math.round(contextWindow),
