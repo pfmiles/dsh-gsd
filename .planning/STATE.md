@@ -5,16 +5,16 @@ milestone_name: 上下文预算
 current_phase: 08
 current_phase_name: skill 接线与分层文档
 status: executing
-stopped_at: Completed 08-01-PLAN.md
-last_updated: "2026-11-29T18:00:38.558Z"
+stopped_at: Completed 08-02-PLAN.md
+last_updated: "2026-11-29T18:15:46.827Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 08 execution started
-state_head: 0a8096fc54d886b369228658b0b173ec9f004a4d
+state_head: e3b54f97ec20074cdb8348c178d5ba79a14320f4
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 10
-  completed_plans: 8
+  completed_plans: 9
   percent: 40
 ---
 
@@ -24,7 +24,7 @@ progress:
 
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
 Phase: 08 (skill 接线与分层文档) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 08 execution started
 
@@ -71,8 +71,8 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-29 after Phase 7 — 工具本
 
 ## Session
 
-**Last session:** 2026-11-29T18:00:37.883Z
-**Stopped at:** Completed 08-01-PLAN.md
+**Last session:** 2026-11-29T18:15:46.069Z
+**Stopped at:** Completed 08-02-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -87,6 +87,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-29 after Phase 7 — 工具本
 | Phase 07 P02 | 11 min | 3 tasks | 4 files |
 | Phase 07 P03 | 20 min | 3 tasks | 3 files |
 | Phase 08 P01 | 10 min | 2 tasks | 3 files |
+| Phase 08-skill P02 | 4 min | 2 tasks | 3 files |
 
 ## Decisions
 
@@ -123,6 +124,9 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-29 after Phase 7 — 工具本
 - [Phase 08]: ⑱ notice 行措辞裁定（Rule 1）：§B notice 行「由用户在下一个波界开新会话继续」不含连续锚串「由用户开新会话继续」，verbatim 落地时⑱恰-2/truth#2/注入 gate 全红；取保留 §B 全部词、仅换词序为「告知用户，下一个波界由用户开新会话继续」，D-01 档位语义零丢失 — §B 内部自相矛盾（⑱ 断言要求 notice、warn 两行各含该锚恰 2 处），唯一兼顾解是词序置换
 - [Phase 08]: BUILD.md:16 计数走预测→实跑→回填：预测 69 形态先落行，全文实跑 tests 69 / pass 60 / skip 9 / fail 0 与预测一致无需回填；CI 62 pass / 7 skip（预测型）为本地+2 算术延续 — Phase 7 D-11 活体计数纪律 + plan truth #5 的实测回填条款
 - [Phase 08]: requirements 收口走 shared-ID gate（#2388）：CTX-06 与 08-03 共声明且 08-03 无 SUMMARY → 本 plan 不勾选，待 08-03 落地后续 plan 勾选；CTX-04 仅 08-01 声明已 mark-complete — execute-plan requirements.ready-ids 门控输出
+- [Phase 08-skill]: §C verbatim 行缺 compactionRatio 锚而本 plan 自己的 Task-1 行级 grep 门要求它在场（08-01 notice 行同类矛盾，Rule 1）：保留 §C 全部词，仅在 defaults 括号内补「compactionRatio 默认 0.8 / defaults to 0.8」——0.8 与 README JSON 示例、CTX-05 compaction-basic .8、Phase 7 实测 RATIO host 0.8 三处一致
+- [Phase 08-skill]: BUILD.md:16 走预测→实测→回填：先落预测终态 70 形态，全量实测 tests 70 / pass 61 / skip 9 / fail 0 与预测一致无需回填；CI 63 pass / 7 skip 为本地+2 算术延续保留预测型字样
+- [Phase 08-skill]: CTX-05 经 ready-ids 门 #2388：08-03 只声明 CTX-06，CTX-05 仅本 plan 声明 → mark-complete
 
 ## Accumulated Context
 
