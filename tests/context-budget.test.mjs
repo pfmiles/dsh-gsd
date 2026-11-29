@@ -172,3 +172,19 @@ test('⑪ budgetReport：compactionRatio 显式传入用显式值（0.7 → 剩�
   assert.equal(budgetReport({ pressureTokens: 500_000, contextWindow: 1_000_000, compactionRatio: 1.5 }).compactionRatio, HARNESS_COMPACTION_RATIO)
   assert.equal(budgetReport({ pressureTokens: 500_000, contextWindow: 1_000_000, compactionRatio: 'x' }).compactionRatio, HARNESS_COMPACTION_RATIO)
 })
+
+test('⑫ resolveReading：矛盾阈值与 session 缺席同时发生时按「阈值优先」固定顺序结构化降级、绝不抛（D-08 优先序 + CTX-02 永不抛的组合守卫）', () => {
+  // 两个降级条件同时成立：normalizeThresholds 必须先于 session 判定执行。
+  // 若将来把 session 判定挪到 try/catch 之前（全走降级时最容易发生），矛盾阈值
+  // 会以未接住的 RangeError 打穿 resolveReading —— 工具调用直接失败（CTX-02/CTX-03
+  // 的原始失效模式），而既有 ⑧ 与 ⑨ 单独用例全都还是绿的：本条就是那个静默回归的守卫。
+  const r = resolveReading({ session: undefined, thresholds: { notice: 90, warn: 65, critical: 10 } })
+  assert.equal(r.available, false)
+  assert.equal(r.level, 'unavailable')
+  assert.equal(r.source, 'none')
+  assert.ok(r.reason.startsWith('thresholds must satisfy notice <= warn <= critical'), `thresholds must win over the session check, got: ${r.reason}`)
+  // 空参折算的证据（F-02）：阈值回落到 DEFAULT_THRESHOLDS，而不是保留矛盾值。
+  assert.equal(r.noticePct, DEFAULT_THRESHOLDS.notice)
+  assert.equal(r.warnPct, DEFAULT_THRESHOLDS.warn)
+  assert.equal(r.criticalPct, DEFAULT_THRESHOLDS.critical)
+})
