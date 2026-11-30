@@ -568,9 +568,10 @@ test('⑱ build.mjs 注入文案锚：三级表/用户主体/理由句/health �
   assert.ok(buildMjs.includes('floor(min(contextWindow*ratio'), 'build.mjs 缺真实触发点公式（D-09）')
   assert.ok(buildMjs.includes('`headroomTokens` 默认 65536'), 'build.mjs 公式句缺 headroomTokens 默认值 65536（D-09）')
   assert.ok(buildMjs.includes('只作参考'), 'build.mjs 注入文案缺 ratio 空间限定（D-08）')
-  // D-12 三子项 + D-13 固定小节
+  // D-12 三子项 + D-13 固定小节（三子项全锁——08-IN-02 收口：第三子项「当前会话读数」
+  // 之前无独立锚，整行被删测试仍绿）
   assert.ok(buildMjs.includes('## Context self-check'), 'health 注入缺固定小节标题（D-13）')
-  for (const k of ['read_context_budget 未注册', 'tokenMeter']) {
+  for (const k of ['read_context_budget 未注册', 'tokenMeter', '当前会话读数']) {
     assert.ok(buildMjs.includes(k), `health 注入缺三子项关键词: ${k}（D-12）`)
   }
   // D-05 marker 结构 + D-07 报警行仍在
@@ -604,4 +605,23 @@ test('⑰ README 双语双层分工锚：双层分工段 + ratio 空间限定 + 
   assert.ok(readmeEn.includes('re-check after every host upgrade'), 'README 英文段缺宿主升级复核纪律句（D-10 时效兜底）')
   assert.ok(readmeZh.includes('告知用户换会话'), 'README 中文段缺 D-03 换会话主体镜像句')
   assert.ok(readmeEn.includes('tell the user to open a fresh session'), 'README 英文段缺 D-03 换会话主体镜像句')
+  // ⑰ 白盒残边收口（verify-work deferral 附带处置）：README 自述的 42% 例证必须与其自带公式
+  //   floor(min(contextWindow*ratio, contextWindow - reservedOutput - headroomTokens))
+  // 及自述默认参数（ratio 0.8 / headroomTokens 65536 / 128k窗口=131072）算术相容：
+  //   ratio 项 = 131072*0.8 = 104857.6 > 65536 ≥ (131072 - reservedOutput - 65536)，R≥0 时 min 恒取第二项；
+  //   42% ± 1pp ⇔ reservedOutput ∈ [9193, 11777] ⊂ 合理窗口 [9000, 12000]。
+  // 白盒只锁「自述算术不与自身参数矛盾」；reservedOutput 是宿主 routed-model 常数（不 import 进插件仓），
+  // 时效性仍由 D-10 双语复核纪律句 + Phase 9 VER-02 实测兜底——本断言不冒充宿主事实。
+  const winTokens = 131072
+  const ratioTermFloor = winTokens * 0.8
+  const headroomTermFloor = winTokens - 65536
+  assert.ok(
+    ratioTermFloor > headroomTermFloor,
+    '128k 例证前提「headroom 项胜出」不成立：自述参数下令取 ratio 项，42% 推导即失效（D-10）',
+  )
+  const neededReserved = headroomTermFloor - winTokens * 0.42
+  assert.ok(
+    neededReserved >= 9000 && neededReserved <= 12000,
+    `42% 例证反推 reservedOutput=${neededReserved.toFixed(1)}，超出宿主合理区间 [9000, 12000]——README 例证与公式自述参数不自洽（D-10）`,
+  )
 })
