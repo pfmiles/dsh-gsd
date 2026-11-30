@@ -90,7 +90,7 @@ v2.0 起插件注册一个 agent 可调用的工具 **`read_context_budget`**：
 
 ## 当前状态
 
-当前版本 **`1.23.0-1.dsh022`**：包内引擎 `@opengsd/gsd-core@1.23.0`，面向 DSH `0.2.2-rc.5`（hooks 桥与 protocol 同钉 `0.2.2-rc.5`，安装后由行级探针校验每个注册行）。`1.20.1-2.dsh022` 引入了 pin-per-rc 与行级探针；首个正式版本 `1.20.1-1.dsh022` 的 8 项 UAT 已在干净机器（一次性 `/tmp` 新 `DSH_HOME`，零 GSD 残留）全部通过。变更见 [`CHANGELOG.md`](./CHANGELOG.md) 的对应条目。
+当前版本 **`1.23.0-1.dsh022`**：v2.0 上下文预算已发布——包内引擎 `@opengsd/gsd-core@1.23.0`，`read_context_budget` 上下文读数工具随本版本发布（把宿主 `ctx.tokenMeter` 的真实读数交给 agent），面向 DSH `0.2.2-rc.5`（hooks 桥与 protocol 同钉 `0.2.2-rc.5`，安装后由行级探针校验每个注册行），安装对照表各行以 `1.23.0-1.dsh022` 先导。`1.20.1-2.dsh022` 引入了 pin-per-rc 与行级探针；首个正式版本 `1.20.1-1.dsh022` 的 8 项 UAT 已在干净机器（一次性 `/tmp` 新 `DSH_HOME`，零 GSD 残留）全部通过。变更见 [`CHANGELOG.md`](./CHANGELOG.md) 的对应条目。
 
 ## 启动开销
 
@@ -206,7 +206,7 @@ Disable it with a row config override (`id: gsd` → `config: { contextBudget: f
 
 ## Status
 
-The current release is **`1.23.0-1.dsh022`**: the bundled engine is `@opengsd/gsd-core@1.23.0`, targeting DSH `0.2.2-rc.5` (hooks bridge and protocol pinned to `0.2.2-rc.5`, installation verified row-by-row by the row-level probe). `1.20.1-2.dsh022` introduced the pin-per-rc policy and the row-level probe; the first public release `1.20.1-1.dsh022` passed all 8 UAT items on a clean machine (a throwaway `/tmp` `DSH_HOME` with zero GSD residue). What changed is in the matching [`CHANGELOG.md`](./CHANGELOG.md) entry.
+The current release is **`1.23.0-1.dsh022`**: v2.0 context budget is published — the bundled engine is `@opengsd/gsd-core@1.23.0`, and the `read_context_budget` tool ships with this release (handing the agent the host `ctx.tokenMeter`'s real readings), targeting DSH `0.2.2-rc.5` (hooks bridge and protocol pinned to `0.2.2-rc.5`, installation verified row-by-row by the row-level probe), with the tested-versions table rows led by `1.23.0-1.dsh022`. `1.20.1-2.dsh022` introduced the pin-per-rc policy and the row-level probe; the first public release `1.20.1-1.dsh022` passed all 8 UAT items on a clean machine (a throwaway `/tmp` `DSH_HOME` with zero GSD residue). What changed is in the matching [`CHANGELOG.md`](./CHANGELOG.md) entry.
 
 ## Startup overhead
 

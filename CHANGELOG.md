@@ -6,13 +6,7 @@
 
 ## [Unreleased]
 
-### Changed
-- 桥接层兼容自持（Phase 8.1）：`cordis.patch.yml` 的 hooks 行改指本包导出 `dsh-gsd/bridge`（`bridge.js` 纯 re-export 上游桥），`engines.dsh` 定为 `"*"` 全量放行——任何 DSH 版本安装零拦截、零豁免，宿主 `allow-version` 不再需要。
-- CI 矩阵改为七格阳性实测备忘（6 个实测 dsh 版本格 + 构建管线回归档格），全部 `expect: install-ok`、零 reject 格；轴值单一真源为 `pins.json` 的 `tested` / `matrix`，负向对照由 `tests/bridge-gate.test.mjs` 的 doctored fixture 机制回归承担（无 `engines.dsh` 的行仍会被宿主判定不兼容）。
-- README 双语新增「实测建议表 + 无闸声明」（未实测版本不保证 hooks/工具行为）与 `0.0.0-stage` 占位版本警示句。
-- 退役指引（D-05）：`0.0.0-stage` 占位版本的 deprecate 已在本 phase 取证人检查点（Task 3）授权后执行一次，重试仍被 registry 拒（404，`npm error 404 Not Found - PUT https://registry.npmjs.org/dsh-gsd`，真实回执原文已记录在案）→ 按 SC5 以 npm description + README 指引等价回退。`1.20.1-1.dsh022` 的 deprecate 只登记为 Phase 9 与发布同刻的步骤（消息指向当刻真实存在的 `1.23.0-1.dsh022`），本 phase 不执行。
-
-## [1.23.0-1.dsh022] - 2026-11-27
+## [1.23.0-1.dsh022] - 2026-12-01
 
 ### Added
 - `read_context_budget` 工具（CTX-01..03）：把宿主 `ctx.tokenMeter` 的**真**读数交给 agent —— `contextPressure(session)` 给 `pressureTokens` / `contextWindow`，会话投影给 `projectedTokens`；输出 `usedPct`（一位小数）、四档 `level`（默认 50/65/75，可入参覆盖）、距 ~80% 压缩线的百分点。
@@ -26,6 +20,10 @@
 - 新增 `tests/plugin-boot.test.mjs`：用 cordis 的 effect 契约镜像在测试期复现 `Invalid effect` 规则（生成器里 yield Promise 即失败），守住"单测绿但启动挂"的缺口。
 
 ### Changed
+- 桥接层兼容自持（Phase 8.1）：`cordis.patch.yml` 的 hooks 行改指本包导出 `dsh-gsd/bridge`（`bridge.js` 纯 re-export 上游桥），`engines.dsh` 定为 `"*"` 全量放行——任何 DSH 版本安装零拦截、零豁免，宿主 `allow-version` 不再需要。
+- CI 矩阵改为七格阳性实测备忘（6 个实测 dsh 版本格 + 构建管线回归档格），全部 `expect: install-ok`、零 reject 格；轴值单一真源为 `pins.json` 的 `tested` / `matrix`，负向对照由 `tests/bridge-gate.test.mjs` 的 doctored fixture 机制回归承担（无 `engines.dsh` 的行仍会被宿主判定不兼容）。
+- README 双语新增「实测建议表 + 无闸声明」（未实测版本不保证 hooks/工具行为）与 `0.0.0-stage` 占位版本警示句。
+- 退役指引（D-05）：`0.0.0-stage` 占位版本的 deprecate 已在取证人检查点（Task 3）授权后执行一次，重试仍被 registry 拒（404，`npm error 404 Not Found - PUT https://registry.npmjs.org/dsh-gsd`，真实回执原文已记录在案）→ 按 SC5 以 npm description + README 指引等价回退。`1.20.1-1.dsh022` 的 deprecate 已随 `1.23.0-1.dsh022` 发布同刻执行——先证新版本可读再 deprecate，消息指向当刻真实存在的 `1.23.0-1.dsh022`。
 - README 双语新增「上下文预算 / Context budget」章节：返回值字段、四档阈值、双层分工（skill 主动 50% / harness 兜底 ~80%）、关闭与改阈值方式。
 - 包内引擎升级到 `@opengsd/gsd-core@1.23.0`（skills 仍 72 个；路径改写面 286 → 295 个文件），`build.mjs` 默认 `GSD_VERSION` 1.20.1 → 1.23.0。
 - `THIRD-PARTY-NOTICES.md` 新增 1.23.0 的 canonical `dist.shasum` / `dist.integrity`（registry.npmjs.org 与 registry.npmmirror.com 双源核对一致）。
