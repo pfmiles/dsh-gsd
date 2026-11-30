@@ -28,14 +28,14 @@ Plan: Not started
 Status: Ready to plan
 Last activity: 2026-11-30 — Phase 08.1 complete, transitioned to Phase 9
 
-Progress: [████████████████████] 10/10 plans ([████░░░░░░] 40%) — Phase 6 的 4 个计划 + Phase 7 的 3 个计划 + Phase 8 的 3 个计划全部完成；v2.0 共 5 个 phase，已收官 3 个（6、7、8），下一步 Phase 08.1。
+Progress: [████████████████████] 14/14 plans (100%) — Phase 6/7/8/8.1 全部完成（4+3+3+4 plans，含 08.1 gap-closure 波）；v2.0 共 5 个 phase，已收官 4 个（6、7、8、8.1），下一步 Phase 9（真实验证与发布）。
 
 ## Project Reference
 
-See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 8 — skill 接线与分层文档收官）
+See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 08.1 — 桥接层兼容自持收官）
 
 **Core value:** 一条命令装好、声明式可回滚的 GSD —— 如果其他都失败，`dsh plugin add dsh-gsd` → 重启 → `/gsd-health` 可用这条链路必须成立。
-**Current focus:** Phase 08.1 — 桥接层兼容自持
+**Current focus:** Phase 9 — 真实验证与发布
 
 ## Artifacts
 
@@ -71,7 +71,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 8 — skill 接
 
 ## Session
 
-**Last session:** 2026-11-30T14:32:12.166Z
+**Last session:** 2026-11-30T15:28:38Z
 **Stopped at:** Phase 08.1 complete, ready to plan Phase 9
 **Resume file:** None
 
@@ -141,12 +141,14 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 8 — skill 接
 - [Phase 08.1]: D-04 收口：README 只动双语环境要求两段（禁改面 zh :56-71 / en :163-178 零触碰），无闸声明（engines.dsh "*" 全量放行）+ 六行实测建议表（值逐字回读 pins.tested）+ 0.0.0-stage 占位警示双语成对；MIGRATION ③′ 行改「守卫可能静默失效」静默风险叙事；docs-consistency ② 重写 + 新锚 ⑲⑳ 与旧锚替代同一任务同波落地；BUILD.md:16 预测 75 → 实跑 tests 75/66/9/0 零修正 — D-04 既定裁定（08.1-CONTEXT）：手写双语对照表与无闸声明并入 docs-consistency 锚钉死防漂；Pitfall 5 要求旧锚与替代锚同任务
 - [Phase 08.1]: D-01 措辞同步 + ROADMAP :135 R6 事实修正：REQUIREMENTS PKG-02 改 "engines.dsh 定为 \"*\" 全量放行 + 实测记入备忘、不实测不拦" 新口径、PKG-01「8 条→7 条」；ROADMAP :53/:56/:142 与两处 Goal 同口径改写、Plans: 3；continuation 决策点 1 单短语原子提交 :135「8 条精确 pin」→「7 条」（闸门过滤器跳过 @deepseek-ai/cordis，实际比对 7 条） — R6 源码核实：上游桥包 peer 8 键中 1 条 cordis 被 plugin-compatibility.ts 过滤器跳过；照抄 8 会留下与 REQUIREMENTS PKG-01 矛盾的事实错误
 - [Phase 08.1]: D-05 收口（authorize 回执）：用户 authorize 后执行唯一一次预期被拒的 deprecate——真实回执 npm error E404（404 Not Found - PUT https://registry.npmjs.org/dsh-gsd - Not found，exit 1）；npm view 对照：版本 doc 可读（0.0.0-stage / Temporary package placeholder for staged publishing）而 PUT 404 ⇒ staged-publishing 只读 stub 现场确证；无 E401/otp 挑战故无二次 checkpoint；未重发、未换 spec — R5 结构预期：stub 版本 doc 无 _rev 可写，registry 拒绝写是 404 直接原因；取证目的 = 留回归录而非写成功
+- [Phase 08.1]: gap-closure 波（08.1-04）收口：en 半 T-1..T-4 镜像 zh D-04 + ㉑ 双语守卫（code-review WR-05/06 后为按半本字面分扫的防空扫形态）+ BUILD.md:16 76→77（预测==实测）；verifier passed 28/28，gap #1 closed；08.1-04-SUMMARY 由编排器按 #2648 完成闸补写（plan 无 SUMMARY 契约与 phase.complete 闸的冲突就此对账，fingerprint 28 项再生成）；CI 七格 first-green 待首次 push 复核（Phase 9）；IN-01/02/03 open advisory
 - [Phase 08.1]: SC5 等价回退 + Phase-9 登记：E404 确证 → 按 SC5 以 npm description + README 指引等价回退（stub description 是固定历史，换 description 只对新发布有意义，Phase 9 发布 1.23.0-1.dsh022 时携带）；1.20.1-1.dsh022 的 deprecate 登记为 Phase 9 与发布同刻步骤（先 npm view 1.23.0-1.dsh022 可读，首查 404 按 7 分钟传播窗口重试，再 deprecate 消息指向当刻版本）——本 phase 零执行，dist-tags.latest 仍为 1.20.1-1.dsh022 — D-05 既定拆分：现在执行 1.20.1-1.dsh022 deprecate 会把用户导向不存在的版本且它仍是 latest
 
 ## Accumulated Context
 
 ### Roadmap Evolution
 
+- Phase 8.1 complete (2026-11-30): 桥接层兼容自持收官 —— 4 plans / 4 waves + gap-closure 波（08.1-04：MIGRATION en 半 D-04 镜像 + ㉑ 双语守卫 + BUILD.md:16 76→77）。verifier `passed` 28/28（gap #1 closed；fingerprint 28 项，08.1-04-SUMMARY 由编排器按 #2648 完成闸补写）；code review 0 crit / 0 warn / 3 info（WR-05/06 已修，IN-01..03 open advisory）；security 10/10 closed；nyquist round-2 0 new gaps；CI 七格 first-green 待首次 push 复核（Phase 9）
 - Phase 8.1 inserted after Phase 8: 桥接层兼容自持（PKG-01..03）：把 hooks 行的兼容声明权收回本包，第三方向安装一次成功；排期在 Phase 9 发布之前、Phase 8 之后，非紧急
 - Phase 8 complete (2026-11-30): 3 plans / 3 waves，verifier `passed` 19/22；3 条 must_haves backstop 行为级真理经 UAT 显式移交 Phase 9 VER-02（08-UAT.md Deferred Follow-Ups 在册）；Nyquist validated（3 gaps filled）；code review 0 crit / 0 warn / 2 info（IN-02 已修；IN-01 措辞差 open advisory）；SECURITY threats_open 0；全量 70/61/9/0
 - Phase 7 complete (2026-11-29): 3 plans / 8 tasks，verifier `passed` 14/14；Nyquist validated（8 行任务映射 + 对抗新增 ⑫，活体计数 67）；UI audit frontend:false；code review 0 critical / 1 warning / 3 info（`07-REVIEW-DISPOSITION.md` open:4，WR-01 即 source 归因谓词不一致，已被 verifier 现场复现、advisory open）

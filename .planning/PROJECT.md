@@ -6,7 +6,7 @@
 
 **v1.0 已发布（2026-11-27）**：npm `dsh-gsd@1.20.1-1.dsh022`（`dist-tags.latest`）+ GitHub Release `1.20.1-1.dsh022` + dshmarket 目录收录（[PR #18793](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/18793) 已合并）。完整里程碑记录见 `MILESTONES.md`。
 
-**v2.0 进行中（2026-11-27 起）—— 上下文预算**：基线抬到 DSH `0.2.2-rc.5` + GSD `1.23.0`；插件首次把 DSH 的**真**上下文占用（`ctx.tokenMeter`）交给 agent（`read_context_budget` 工具），并由 GSD skill 在波界按 50% advisory 腾挪，宿主 `compaction-basic` 的 ~80% lossy 压缩只作兜底。需求见 [`REQUIREMENTS.md`](REQUIREMENTS.md)，阶段见 [`ROADMAP.md`](ROADMAP.md)。**进度（2026-11-29）**：Phase 6（1.23.0 基线迁移）与 Phase 7（`read_context_budget` 工具本体 + 一次性 profile 现场证据）已收官，Phase 7 verifier `passed` 14/14；下一步 Phase 8（skill 接线与分层文档）。
+**v2.0 进行中（2026-11-27 起）—— 上下文预算**：基线抬到 DSH `0.2.2-rc.5` + GSD `1.23.0`；插件首次把 DSH 的**真**上下文占用（`ctx.tokenMeter`）交给 agent（`read_context_budget` 工具），并由 GSD skill 在波界按 50% advisory 腾挪，宿主 `compaction-basic` 的 ~80% lossy 压缩只作兜底。需求见 [`REQUIREMENTS.md`](REQUIREMENTS.md)，阶段见 [`ROADMAP.md`](ROADMAP.md)。**进度（2026-11-30）**：Phase 6（1.23.0 基线迁移）、Phase 7（`read_context_budget` 工具本体）、Phase 8（skill 接线与分层文档）、Phase 8.1（桥接层兼容自持，verifier `passed` 28/28）已收官；下一步 Phase 9（真实验证与发布，`1.23.0-1.dsh022` 发布候选）。
 
 ## Core Value
 
@@ -36,7 +36,7 @@
 ### Active（v2.0 上下文预算）
 
 - ✓ **CTX-04/05/06 — Phase 8**：GSD skill 波界接线（gsd-execute-phase / gsd-progress / gsd-health 三份注入文案定稿：三级 50/65/75 advisory、D-03 用户主体句、公式/42%/65536 诚实口径、health 固定小节 + 三子项）+ README 双语双层分工成文（ratio 空间限定、42% 例证、升级复核纪律句）。证据三面：⑰⑱ 静态锚 18/18 + build-smoke ⑤′ 真实构建 2/2 + 一次性 `ctx8probe` 安装字节 diff -q IDENTICAL 3/3 与探针 CTX7 DONE=1/ERROR=0；全量 70/61/9/0 绿；Nyquist validated、SECURITY threats_open 0、verifier `passed` 19/22（3 条 backstop 行为级真理经 UAT 显式移交 Phase 9 VER-02，见 08-UAT.md Deferred Follow-Ups）
-- **PKG-01..03**：hooks 行改指本包导出（`dsh-gsd/bridge`）收回兼容声明权、`engines.dsh` 放宽到回归矩阵实覆范围、一次性安装证据 + README 对照表 + 旧版 `deprecate`（Phase 8.1）
+- ✓ **PKG-01..03 — Phase 08.1**：hooks 行改指本包导出（`dsh-gsd/bridge`）收回兼容声明权、`engines.dsh` 放宽到 `"*"` 全量放行（未实测不拦，安装成功率优先）、阳性备忘矩阵七格 install-ok + row-probe 两行真宿主 + compat-probe install-ok + README 双语对照表 + ㉑ 双语回归守卫；verifier `passed` 28/28（gap #1 closed）；`0.0.0-stage` E404 取证入册、`1.20.1-1.dsh022` deprecate 登记 Phase 9（Phase 8.1）
 - **VER-02..03**：3091 真实会话 UAT、回归门（全量测试 / 回归矩阵全格 / 72 skills / 两行 hooks / `row-probe`，格数以 Phase 8.1 的 `pins.matrix` 为准）（Phase 9）
 
 完整定义见 [`REQUIREMENTS.md`](REQUIREMENTS.md)。
@@ -57,7 +57,7 @@
 
 - **当前版本**：`dsh-gsd@1.20.1-2.dsh022`（源码，未发布；包内引擎 `@opengsd/gsd-core` 1.20.1，v2.0 迁到 1.23.0）
 - **栈**：Node ≥ 24、ESM plugin + cordis patch 层、pnpm（DSH 转发）、bash 构建脚本（`build.mjs`）
-- **宿主契约（pin-per-rc）**：一个插件 `rev` 只服务一个宿主 rc —— `engines.dsh` 精确 `0.2.2-rc.5`，`dsh-gsd` 与 hooks 桥（`@deepseek-ai/dsh-hooks-claude-code`）、`dsh-hook-protocol` 钉同一版本；`pins.json` 的 `dshRc` 是单一真值，`check-pins` 三条 fail-closed 断言守护；宿主升级即发新 rev（不匹配在安装期拒绝，而不是"装上了但 hooks 静默失效"）；`FileSystemSkillProvider` 由宿主安装闭包供给（`dsh-skill-filesystem@0.2.2-rc.5`）
+- **宿主契约（自 Phase 08.1 起：安装成功率优先）**：`engines.dsh` 放宽为 `"*"` 全量放行（D-01）——安装不再因宿主 rc 拒绝，未实测组合可安装但不保证 hooks/tool 行为，已实测组合由 `pins.json` 的 `pins.tested`/`matrix` 阳性备忘矩阵声明（D-03 七格）；`dshRc` 仍是发布组合单一真值，`check-pins` 三条 fail-closed 断言守护发布组合确定性（D-06）；宿主升级仍发新 rev（按 `(gsd-ver, 行)` 计数），旧 rev 不再在安装期拒绝新 rc；`FileSystemSkillProvider` 由宿主安装闭包供给（`dsh-skill-filesystem@0.2.2-rc.5`）
 - **资产源**：`@opengsd/gsd-core@<GSD_VERSION>`（默认 1.20.1）npm tarball → 官方安装器 `--claude` staging → staging 根相对改写 + runtime_note 注入 + gates A/B/C（`build.mjs` 已换源生产化，离线三档回退）
 - **路径契约**：skills/hooks/引擎包内自定位（`!!js createRequire(baseUrl)`）；运行时引用 `$DSH_PROFILE_DIR/node_modules/dsh-gsd`；任务目录 `$DSH_HOME/tasks`
 - **已知宿主限制**：无 PreCompact/FileChanged/statusline 事件、无 agents 注册、无 `@`-include 展开（与 GSD on Codex 同状态）
@@ -93,4 +93,4 @@
 - **registry 纪律**：本机默认 registry 是只读滞后的镜像 `registry.npmmirror.com`，每次读写都要显式 `--registry https://registry.npmjs.org/`
 
 ---
-*Last updated: 2026-11-30 after Phase 8 — skill 接线与分层文档收官（3 plans / 3 waves，verifier passed；3 条行为级 backstop 经 UAT 显式移交 Phase 9 VER-02）。历史注记（2026-11-29 after Phase 7）：工具本体与现场证据收官；quarry（2026-11-27 after v1.0 milestone）：v1.0 归档（5 phases / 18 plans / 48 tasks / 132 must-haves passed），npm + GitHub Release + dshmarket 三处对外动作全部落地；两件不抹掉的事：10 个需求 ID 从未被任何 phase 承保（能力有证据、ID 无判定，见 MILESTONES.md § Known gaps）；5 份 VERIFICATION 的 `covered_digest` 在收官时全部过期（不是判定被推翻，是共享文件被后续 phase 合法修改；本次未重跑 verifier，也未重算 digest 去「刷新」报告 —— 见 MILESTONES.md § Known verification overrides）。*
+*Last updated: 2026-11-30 after Phase 08.1 — 桥接层兼容自持收官（4 plans / 3 waves + gap-closure 波；`engines.dsh "*"` + 桥行改指本包导出 + 七格阳性备忘矩阵 + 双语 D-04 文档；verifier `passed` 28/28；CI 七格 first-green 待首次 push 复核、1.20.1-1.dsh022 deprecate 登记 Phase 9）。历史注记（2026-11-30 after Phase 8）：skill 接线与分层文档收官（3 plans / 3 waves，verifier passed；3 条行为级 backstop 经 UAT 显式移交 Phase 9 VER-02）。历史注记（2026-11-29 after Phase 7）：工具本体与现场证据收官；quarry（2026-11-27 after v1.0 milestone）：v1.0 归档（5 phases / 18 plans / 48 tasks / 132 must-haves passed），npm + GitHub Release + dshmarket 三处对外动作全部落地；两件不抹掉的事：10 个需求 ID 从未被任何 phase 承保（能力有证据、ID 无判定，见 MILESTONES.md § Known gaps）；5 份 VERIFICATION 的 `covered_digest` 在收官时全部过期（不是判定被推翻，是共享文件被后续 phase 合法修改；本次未重跑 verifier，也未重算 digest 去「刷新」报告 —— 见 MILESTONES.md § Known verification overrides）。*

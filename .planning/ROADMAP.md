@@ -149,7 +149,7 @@ Plans:
 - 与 Phase 8 的 README 改动不冲突：Phase 8 写「双层分工」叙事，本 phase 写「版本对照表」；顺序上让文档 phase 先落，本 phase 再补安装契约，避免同一段重复改写。
 - 与 Phase 9 的版本/CHANGELOG/pins 收尾天然衔接：本 phase 产出改动，Phase 9 只做版本号、发布候选与提交。
 
-**Plans**: 5/4 plans complete
+**Plans**: 4/4 plans complete
 - [x] 08.1-04-PLAN.md
 **Wave 1**
 - [x] 08.1-01-PLAN.md — hooks 行改指本包导出 + `"*"` 声明权收回
