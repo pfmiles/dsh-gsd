@@ -4,7 +4,7 @@
 // 选项 A 路径哨兵 ④ / 编排哨兵 ⑤ / check-pins --offline 消费 ⑥ /
 // workflow_dispatch inputs 消费面哨兵 ⑦ / 隔离宿主安装与双探针接线守卫 ⑧
 // （原 G-1 门句式随 (j) 解析树断言一起退场）/ 行级探针接线 ⑨ /
-// WR-06 幽灵轴负向自测 ⑩。
+// WR-06 幽灵轴负向自测 ⑩ / WR-04 同树 tarball 安装形态守卫 ⑪（负向自测内置）。
 // 零 YAML 依赖——全字符串/JSON 断言。
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -236,4 +236,59 @@ test('⑩ WR-06 幽灵轴负向自测（matrixTraceability 回显 ghost；本仓
   const r = matrixTraceability(ghosted)
   assert.equal(r.ok, false, `注入幽灵轴后应判 ok:false，实际 ${JSON.stringify(r)}`)
   assert.deepEqual(r.ghosts, ['0.9.9-dsh099'], 'ghosts 必须回显未回溯的幽灵轴值')
+})
+
+// ⑪ WR-04 同树 tarball 安装形态守卫（WR-03 修复机制此前零机器断言，删一个词组即
+//    无红回归）：(i) 宿主 install 行必须含 "$GSD_TGZ" 实参——本包 tarball 与宿主进
+//    同一次 npm install、共一棵 node_modules（丢这个词 = 回到 WR-03 原缺口态：
+//    plugin-boot ①③ 在 CI 静默 skip、套件逐字全绿，skip ≠ fail）；(ii) 全文必须含
+//    pack 步 `npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"`（防
+//    prepack 递归重跑整套测试；产物供 (i) 消费）；(iii) 探针步必须把隔离宿主目录经
+//    $GITHUB_ENV 接线为 DSH_INSTALL_DIR（全量测试步 host-gated 用例据此取真身）。
+//    守卫本体是纯函数，负向自测按 ⑩ 纪律内置：三种 doctored 工作流文本（丢 tarball
+//    实参 / 丢 pack 步 / 丢 DSH_INSTALL_DIR 接线）逐一判红——守卫自身不可退化。
+const sameTreeTarballGuard = (y) => {
+  const hostInstalls = y.split('\n')
+    .filter((l) => /npm\s+install\b/.test(l) && l.includes('@deepseek-ai/dsh'))
+  if (hostInstalls.length !== 1) {
+    return { ok: false, why: `宿主 install 行应恰 1 条（共树安装唯一入口），实际 ${hostInstalls.length} 条` }
+  }
+  if (!hostInstalls[0].includes('"$GSD_TGZ"')) {
+    return { ok: false, why: '宿主 install 行缺 "$GSD_TGZ" 实参（本包 tarball 未与宿主同一次 install 共树）' }
+  }
+  if (!y.includes('npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"')) {
+    return { ok: false, why: '缺 pack 步 npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"' }
+  }
+  if (!y.includes('echo "DSH_INSTALL_DIR=$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}" >> "$GITHUB_ENV"')) {
+    return { ok: false, why: '缺 DSH_INSTALL_DIR 接线行（echo … >> "$GITHUB_ENV"）——全量测试步取不到隔离宿主真身' }
+  }
+  return { ok: true }
+}
+
+test('⑪ WR-04 同树 tarball 安装形态守卫（共树 install + pack --ignore-scripts + DSH_INSTALL_DIR 接线；负向自测内建）', () => {
+  // 真文件必须全过：pack → tarball → 同一 install 行共树 → DSH_INSTALL_DIR 接线。
+  const real = sameTreeTarballGuard(readWF())
+  assert.equal(real.ok, true, `本仓真值 workflow 必须通过同树 tarball 守卫：${real.why}`)
+
+  // 负向 1（WR-04 点名的"无红回归"形态）：删 install 行的 "$GSD_TGZ" 实参 → 判红。
+  const noTarballArg = readWF().replace('"$GSD_TGZ"', '')
+  const r1 = sameTreeTarballGuard(noTarballArg)
+  assert.equal(r1.ok, false, 'doctored：宿主 install 行丢 "$GSD_TGZ" 实参仍须判红')
+  assert.match(r1.why, /GSD_TGZ/, `负向 1 文案须点名 GSD_TGZ：${r1.why}`)
+
+  // 负向 2：删 pack 步（--ignore-scripts 形态随之消失）→ 判红。
+  const noPack = readWF().split('\n')
+    .filter((l) => !/npm pack --ignore-scripts/.test(l))
+    .join('\n')
+  const r2 = sameTreeTarballGuard(noPack)
+  assert.equal(r2.ok, false, 'doctored：删 pack 步仍须判红')
+  assert.match(r2.why, /pack --ignore-scripts/, `负向 2 文案须点名 pack 步：${r2.why}`)
+
+  // 负向 3：删 DSH_INSTALL_DIR → $GITHUB_ENV 接线行 → 判红。
+  const noWiring = readWF().split('\n')
+    .filter((l) => !l.includes('>> "$GITHUB_ENV"'))
+    .join('\n')
+  const r3 = sameTreeTarballGuard(noWiring)
+  assert.equal(r3.ok, false, 'doctored：删 DSH_INSTALL_DIR 接线行仍须判红')
+  assert.match(r3.why, /DSH_INSTALL_DIR/, `负向 3 文案须点名 DSH_INSTALL_DIR：${r3.why}`)
 })

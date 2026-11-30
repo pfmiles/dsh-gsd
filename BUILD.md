@@ -13,7 +13,7 @@ node build.mjs
 # 显式版本 + 离线完整 tarball 档（解包前双重完整性校验）
 GSD_VERSION=1.23.0 GSD_TARBALL=$PWD/.gsd-build-tmp/opengsd-gsd-core-1.23.0.tgz node build.mjs
 
-# 每波可重跑测试（含真实构建 smoke）——预期 75（tests 总数；本地 66 pass / 9 skip（bridge-gate ①② 经 DSH_INSTALL_DIR 全局宿主实跑真值；无宿主 checkout 时 64 pass / 11 skip），CI 含宿主包 68 pass / 7 skip（预测型，待首次 push 后首次 CI 实测复核；CI 增量 = bridge-gate ①② 与 plugin-boot ①③ 共 4 条——本包 tarball 与宿主同树安装，均经 DSH_INSTALL_DIR 隔离宿主实跑；⑩ 纯函数用例本地即实跑、不构成 CI 增量），live 环境 75/75）
+# 每波可重跑测试（含真实构建 smoke）——预期 76（tests 总数；本地 67 pass / 9 skip（bridge-gate ①② 经 DSH_INSTALL_DIR 全局宿主实跑真值；无宿主 checkout 时 65 pass / 11 skip），CI 含宿主包 69 pass / 7 skip（预测型，待首次 push 后首次 CI 实测复核；CI 增量 = bridge-gate ①② 与 plugin-boot ①③ 共 4 条——本包 tarball 与宿主同树安装，均经 DSH_INSTALL_DIR 隔离宿主实跑；⑩⑪ 纯函数/静态守卫用例本地即实跑、不构成 CI 增量），live 环境 76/76）
 npm test
 
 # 发布前全链（gates 内嵌 build）——预期 exit 0
