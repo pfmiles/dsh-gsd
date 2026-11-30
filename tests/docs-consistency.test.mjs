@@ -16,6 +16,7 @@
 // ⑰⑱（08）：README 双语双层分工锚 + build.mjs 注入文案锚。
 // ⑲⑳（D-04，08.1-03）：README 双语无闸声明锚（engines.dsh "*" 全量放行）+ 实测建议表双语锚
 // （六值逐字等于 pins.tested、建议列等于 pins.version——README 表 ↔ pins.tested ↔ 本锚 ↔ compat-matrix 七格四向单真值）。
+// ㉑(08.1-04 gap-closure):MIGRATION ③′/fix-path 双语同口径守卫——两半零逐字禁用文案与 dshRange 匹配窗口句、双语各含静默失效正锚(08.1-03 T1 只落 zh 半的回归面,VERIFICATION gap #1)。
 // 版本号解析只消费 build/lib/check-pins.mjs 导出（单一真值，02-PATTERNS key_link）。
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -678,4 +679,60 @@ test('⑳ D-04 实测建议表双语锚：六值逐字等于 pins.tested、建�
   // 语言判别：表头双语各自在场。
   assert.ok(readmeZh.includes('DSH 版本（实测）'), 'README 中文段缺实测建议表表头')
   assert.ok(readmeEn.includes('Tested DSH version'), 'README 英文段缺实测建议表表头')
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ㉑（08.1-04 gap-closure）：MIGRATION ③′/fix-path 双语同口径守卫。
+// 08.1-03 T1 只落 zh 半的回归面（VERIFICATION gap #1）：⑭ 已守护结构（H1×2/##×3/围栏感知），
+// 本锚守护语义面——zh 与 en 两半都不得再出现逐字禁用文案（MEASURED 前缀机器串）或
+// dshRange 匹配窗口句，且两半各自带有「静默失效」正锚。按第二个 H1 切 zh/en 两半
+// （切分思路同 ⑭，不改 ⑭ 本体）。负向断言消息点名哪半残留了哪个字面。
+// ─────────────────────────────────────────────────────────────────────────────
+test('㉑ MIGRATION ③′/fix-path 双语同口径守卫:两半零逐字禁用文案、零 dshRange 匹配窗口句、双语正锚在场', () => {
+  const raw = read(MIGRATION_DOC).split('\n')
+  // 围栏感知定位 H1（与 ⑭ 同一算法，避免 bash 块里的行首 `# ` 注释被数成标题）。
+  let inFence = false
+  const h1Idx = []
+  raw.forEach((l, i) => {
+    if (/^\s*\x60{3}/.test(l)) { inFence = !inFence; return }
+    if (!inFence && /^# /.test(l)) h1Idx.push(i)
+  })
+  assert.equal(
+    h1Idx.length, 2,
+    `docs/MIGRATION.md 应恰有 2 个一级标题（⑭ 结构守卫已守护；本锚只复用切点）：实际 ${h1Idx.length}`,
+  )
+  const halves = {
+    zh: raw.slice(0, h1Idx[1]).join('\n'),
+    en: raw.slice(h1Idx[1]).join('\n'),
+  }
+
+  // (i) 负向双字面：两半全扫，任一残留即红（08.1-03 T1 只落 zh 半的回归面）。
+  const BANNED_MEASURED = 'MEASURED: dsh: disabling profile plugin'
+  const BANNED_RANGE = 'defined by `dshRange`'
+  for (const [name, half] of [['zh', halves.zh], ['en', halves.en]]) {
+    assert.ok(
+      !half.includes(BANNED_MEASURED),
+      `MIGRATION ${name} 半仍含逐字禁用文案 '${BANNED_MEASURED}'（VERIFICATION gap #1 回归面）`,
+    )
+    assert.ok(
+      !half.includes(BANNED_RANGE),
+      `MIGRATION ${name} 半仍含 dshRange 匹配窗口句 '${BANNED_RANGE}'`,
+    )
+  }
+
+  // (ii) en 半正锚：③′ 行静默风险告知 + Fix path 第 1 条 `"*"` 口径。
+  assert.ok(
+    halves.en.includes('the guard may silently fail'),
+    'MIGRATION en 半缺静默失效正锚 "the guard may silently fail"（③′ 行 Symptom 格）',
+  )
+  assert.ok(
+    halves.en.includes('no longer defines a matching window'),
+    'MIGRATION en 半缺 Fix path 正锚 "no longer defines a matching window"',
+  )
+
+  // (iii) zh 半正锚（08.1-03 已落地的镜像源）。
+  assert.ok(
+    halves.zh.includes('守卫可能静默失效'),
+    'MIGRATION zh 半缺静默失效正锚「守卫可能静默失效」',
+  )
 })
