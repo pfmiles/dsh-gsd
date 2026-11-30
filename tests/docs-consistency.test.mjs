@@ -16,7 +16,7 @@
 // ⑰⑱（08）：README 双语双层分工锚 + build.mjs 注入文案锚。
 // ⑲⑳（D-04，08.1-03）：README 双语无闸声明锚（engines.dsh "*" 全量放行）+ 实测建议表双语锚
 // （六值逐字等于 pins.tested、建议列等于 pins.version——README 表 ↔ pins.tested ↔ 本锚 ↔ compat-matrix 七格四向单真值）。
-// ㉑(08.1-04 gap-closure):MIGRATION ③′/fix-path 双语同口径守卫——两半零逐字禁用文案与 dshRange 匹配窗口句、双语各含静默失效正锚(08.1-03 T1 只落 zh 半的回归面,VERIFICATION gap #1)。
+// ㉑(08.1-04 gap-closure):MIGRATION ③′/fix-path 双语同口径守卫——MEASURED 机器串两半共扫、dshRange 匹配窗口句按半本旧措辞分扫、双语 ③′/fix-path 正锚成对、DRILL 证据指针钉归档路径(08.1-03 T1 只落 zh 半的回归面,VERIFICATION gap #1;WR-05/06 加固)。
 // 版本号解析只消费 build/lib/check-pins.mjs 导出（单一真值，02-PATTERNS key_link）。
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -684,9 +684,10 @@ test('⑳ D-04 实测建议表双语锚：六值逐字等于 pins.tested、建�
 // ─────────────────────────────────────────────────────────────────────────────
 // ㉑（08.1-04 gap-closure）：MIGRATION ③′/fix-path 双语同口径守卫。
 // 08.1-03 T1 只落 zh 半的回归面（VERIFICATION gap #1）：⑭ 已守护结构（H1×2/##×3/围栏感知），
-// 本锚守护语义面——zh 与 en 两半都不得再出现逐字禁用文案（MEASURED 前缀机器串）或
-// dshRange 匹配窗口句，且两半各自带有「静默失效」正锚。按第二个 H1 切 zh/en 两半
-// （切分思路同 ⑭，不改 ⑭ 本体）。负向断言消息点名哪半残留了哪个字面。
+// 本锚守护语义面——MEASURED 前缀机器串两半共扫；dshRange 匹配窗口句按半本旧措辞分扫
+// （zh 旧句与 en 旧句字面不同，单字面跨半扫必有一半是空扫）；双语 ③′/fix-path 正锚各自
+// 成对；DRILL 证据指针钉在归档路径（旧 .planning/phases/04-… 前缀即红）。按第二个 H1 切
+// zh/en 两半（切分思路同 ⑭，不改 ⑭ 本体）。负向断言消息点名哪半残留了哪个字面。
 // ─────────────────────────────────────────────────────────────────────────────
 test('㉑ MIGRATION ③′/fix-path 双语同口径守卫:两半零逐字禁用文案、零 dshRange 匹配窗口句、双语正锚在场', () => {
   const raw = read(MIGRATION_DOC).split('\n')
@@ -706,18 +707,27 @@ test('㉑ MIGRATION ③′/fix-path 双语同口径守卫:两半零逐字禁用�
     en: raw.slice(h1Idx[1]).join('\n'),
   }
 
-  // (i) 负向双字面：两半全扫，任一残留即红（08.1-03 T1 只落 zh 半的回归面）。
-  const BANNED_MEASURED = 'MEASURED: dsh: disabling profile plugin'
-  const BANNED_RANGE = 'defined by `dshRange`'
+  // (i) 负向按半本字面：MEASURED 机器串两半共扫（旧 ③′ 行两半同源）；
+  // dshRange 匹配窗口句按半本旧措辞分扫——zh 旧句「匹配窗口由 `build/assets/pins.json` 的
+  // `dshRange` 定义」与 en 旧句 'defined by `dshRange`' 字面不同、不可互相覆盖（仅用 en 字面
+  // 扫 zh 是空扫，zh 回归会假绿，WR-05）。任一残留即红（08.1-03 T1 只落 zh 半的回归面）。
+  const BANNED = {
+    zh: [
+      'MEASURED: dsh: disabling profile plugin',
+      '匹配窗口由 `build/assets/pins.json` 的 `dshRange` 定义',
+    ],
+    en: [
+      'MEASURED: dsh: disabling profile plugin',
+      'defined by `dshRange`',
+    ],
+  }
   for (const [name, half] of [['zh', halves.zh], ['en', halves.en]]) {
-    assert.ok(
-      !half.includes(BANNED_MEASURED),
-      `MIGRATION ${name} 半仍含逐字禁用文案 '${BANNED_MEASURED}'（VERIFICATION gap #1 回归面）`,
-    )
-    assert.ok(
-      !half.includes(BANNED_RANGE),
-      `MIGRATION ${name} 半仍含 dshRange 匹配窗口句 '${BANNED_RANGE}'`,
-    )
+    for (const lit of BANNED[name]) {
+      assert.ok(
+        !half.includes(lit),
+        `MIGRATION ${name} 半仍含禁用字面 '${lit}'（VERIFICATION gap #1 / WR-05 回归面）`,
+      )
+    }
   }
 
   // (ii) en 半正锚：③′ 行静默风险告知 + Fix path 第 1 条 `"*"` 口径。
@@ -730,9 +740,28 @@ test('㉑ MIGRATION ③′/fix-path 双语同口径守卫:两半零逐字禁用�
     'MIGRATION en 半缺 Fix path 正锚 "no longer defines a matching window"',
   )
 
-  // (iii) zh 半正锚（08.1-03 已落地的镜像源）。
+  // (iii) zh 半正锚（08.1-03 已落地的镜像源）：③′ 静默失效句 + Fix path 第 1 条与 en 成对。
   assert.ok(
     halves.zh.includes('守卫可能静默失效'),
     'MIGRATION zh 半缺静默失效正锚「守卫可能静默失效」',
   )
+  assert.ok(
+    halves.zh.includes('本包不再设匹配窗口'),
+    'MIGRATION zh 半缺 Fix path 正锚「本包不再设匹配窗口」（mirrors en "no longer defines a matching window"）',
+  )
+
+  // (iv) DRILL 证据指针防再断（WR-06）：phase 04 已归档至 .planning/milestones/v1.0-phases/，
+  // 两半都指向归档路径、都不含已失效的 phases/04 前缀。
+  const STALE_PHASE04 = '.planning/phases/04-migration-coexistence/'
+  const ARCHIVED_DRILL = '.planning/milestones/v1.0-phases/04-migration-coexistence/04-DRILL-EVIDENCE.md'
+  for (const [name, half] of [['zh', halves.zh], ['en', halves.en]]) {
+    assert.ok(
+      !half.includes(STALE_PHASE04),
+      `MIGRATION ${name} 半仍含已归档的旧相位路径前缀 '${STALE_PHASE04}'（WR-06 回归面）`,
+    )
+    assert.ok(
+      half.includes(ARCHIVED_DRILL),
+      `MIGRATION ${name} 半缺 DRILL 证据归档指针 '${ARCHIVED_DRILL}'`,
+    )
+  }
 })

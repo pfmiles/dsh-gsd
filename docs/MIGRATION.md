@@ -364,7 +364,7 @@ echo "DSH_HOME=$DSH_HOME"
 
 ### 本机实测值（示例，本机 2026-11-13）
 
-下表是演练场（20 字符 home + `@opengsd/gsd-core@1.16.0`）上的读数，逐字原文见 `.planning/phases/04-migration-coexistence/04-DRILL-EVIDENCE.md` 的 DRILL-1 段。**它们只是示例**：换 home 长度或换旧部署版本，**前三行**（第 1–3 行）就变（第 3 行 3195 按 `3195 - 7×(20-L)` 随 home 长度走）；**第 4–6 行**（3587 / 3856 / 72）是包内产物，与路径、版本都无关；**第 7 行**（`24 → 25`）既不随路径也不随版本变，它随 profile 的 bundle 组合变（见步骤 5）。
+下表是演练场（20 字符 home + `@opengsd/gsd-core@1.16.0`）上的读数，逐字原文见 `.planning/milestones/v1.0-phases/04-migration-coexistence/04-DRILL-EVIDENCE.md` 的 DRILL-1 段。**它们只是示例**：换 home 长度或换旧部署版本，**前三行**（第 1–3 行）就变（第 3 行 3195 按 `3195 - 7×(20-L)` 随 home 长度走）；**第 4–6 行**（3587 / 3856 / 72）是包内产物，与路径、版本都无关；**第 7 行**（`24 → 25`）既不随路径也不随版本变，它随 profile 的 bundle 组合变（见步骤 5）。
 
 | 项 | 读数 | 取法 |
 | ---- | ---- | ---- |
@@ -404,7 +404,7 @@ DSH 只支持五类 hook 事件：`SessionStart`、`PreToolUse`、`PostToolUse`�
 
 ## ③ DSH 升级 / 版本错配：症状 → 原因 → 修复
 
-DSH 的版本兼容判定在**四个不同时机**触发，四层的可观察后果完全不同——最危险的是第 ③ 层：**命令照常成功退出，坏掉的是那一层本身**。下表每一格都来自本仓 2026-11-13 的实测（逐字原文见 `.planning/phases/04-migration-coexistence/04-DRILL-EVIDENCE.md` 的 DRILL-2 段），不是对旧记录的转述。
+DSH 的版本兼容判定在**四个不同时机**触发，四层的可观察后果完全不同——最危险的是第 ③ 层：**命令照常成功退出，坏掉的是那一层本身**。下表每一格都来自本仓 2026-11-13 的实测（逐字原文见 `.planning/milestones/v1.0-phases/04-migration-coexistence/04-DRILL-EVIDENCE.md` 的 DRILL-2 段），不是对旧记录的转述。
 
 ### 四层门与逐字症状（来自实测）
 
@@ -798,7 +798,7 @@ echo "DSH_HOME=$DSH_HOME"
 
 ### Measured values on this machine (examples, measured 2026-11-13)
 
-The table below is what the drill box (20-character home + `@opengsd/gsd-core@1.16.0`) reported; the verbatim log lives in the DRILL-1 section of `.planning/phases/04-migration-coexistence/04-DRILL-EVIDENCE.md`. **They are only examples**: change the home length or the legacy deployment version and the first three rows (rows 1–3) move (row 3, 3195, follows `3195 - 7×(20-L)`); rows 4–6 (3587 / 3856 / 72) are in-package artifacts and are independent of both path and version; and row 7 (`24 → 25`) is independent of path and version as well — it follows the bundle composition of the profile (see step 5).
+The table below is what the drill box (20-character home + `@opengsd/gsd-core@1.16.0`) reported; the verbatim log lives in the DRILL-1 section of `.planning/milestones/v1.0-phases/04-migration-coexistence/04-DRILL-EVIDENCE.md`. **They are only examples**: change the home length or the legacy deployment version and the first three rows (rows 1–3) move (row 3, 3195, follows `3195 - 7×(20-L)`); rows 4–6 (3587 / 3856 / 72) are in-package artifacts and are independent of both path and version; and row 7 (`24 → 25`) is independent of path and version as well — it follows the bundle composition of the profile (see step 5).
 
 | Item | Reading | How it was taken |
 | ---- | ---- | ---- |
@@ -838,7 +838,7 @@ DSH supports only five hook events: `SessionStart`, `PreToolUse`, `PostToolUse`,
 
 ## ③ DSH upgrade / version mismatch: symptom to cause to fix
 
-DSH evaluates version compatibility at **four different moments**, and their observable consequences differ completely. The dangerous one is gate ③: **the command still succeeds and exits 0; what broke is the layer itself.** Every cell below comes from a drill run on this repository on 2026-11-13 (verbatim log in the DRILL-2 section of `.planning/phases/04-migration-coexistence/04-DRILL-EVIDENCE.md`), not from a "this is known to happen" retelling.
+DSH evaluates version compatibility at **four different moments**, and their observable consequences differ completely. The dangerous one is gate ③: **the command still succeeds and exits 0; what broke is the layer itself.** Every cell below comes from a drill run on this repository on 2026-11-13 (verbatim log in the DRILL-2 section of `.planning/milestones/v1.0-phases/04-migration-coexistence/04-DRILL-EVIDENCE.md`), not from a "this is known to happen" retelling.
 
 ### The four gates and their verbatim symptoms
 
