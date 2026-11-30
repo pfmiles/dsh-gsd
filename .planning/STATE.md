@@ -5,11 +5,11 @@ milestone_name: 上下文预算
 current_phase: "08.1"
 current_phase_name: 桥接层兼容自持
 status: planning
-stopped_at: Phase 8 complete, ready to plan Phase 08.1
-last_updated: "2026-11-30T03:19:00.557Z"
+stopped_at: Phase 08.1 context gathered
+last_updated: "2026-11-30T04:29:44.439Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 8 complete, transitioned to Phase 08.1
-state_head: 3d804a39847b9f903ee071c50fd27735e0b449fd
+state_head: aef34f5357b10ce8c15f501254da0da34410fd87
 progress:
   total_phases: 5
   completed_phases: 2
@@ -28,7 +28,7 @@ Plan: Not started
 Status: Ready to plan
 Last activity: 2026-11-30 — Phase 8 complete, transitioned to Phase 08.1
 
-Progress: [████████████████████] 10/10 plans (100%) — Phase 6 的 4 个计划 + Phase 7 的 3 个计划 + Phase 8 的 3 个计划全部完成；v2.0 共 5 个 phase，已收官 3 个（6、7、8），下一步 Phase 08.1。
+Progress: [████████████████████] 10/10 plans ([████░░░░░░] 40%) — Phase 6 的 4 个计划 + Phase 7 的 3 个计划 + Phase 8 的 3 个计划全部完成；v2.0 共 5 个 phase，已收官 3 个（6、7、8），下一步 Phase 08.1。
 
 ## Project Reference
 
@@ -71,9 +71,9 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 8 — skill 接
 
 ## Session
 
-**Last session:** 2026-11-30T03:19:00Z
-**Stopped at:** Phase 8 complete, ready to plan Phase 08.1
-**Resume file:** None
+**Last session:** 2026-11-30T04:29:43.223Z
+**Stopped at:** Phase 08.1 context gathered
+**Resume file:** .planning/phases/08.1-bridge-compat-ownership/08.1-CONTEXT.md
 
 ## Performance Metrics
 
