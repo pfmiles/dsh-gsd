@@ -7,9 +7,11 @@
 #
 #   1. `gsd` — this package's index.js registers the GSD skill provider over
 #      its own `skills/` directory.
-#   2. `gsd-hooks-bridge` — mounts `@deepseek-ai/dsh-hooks-claude-code` with
-#      configPath/pluginRoot computed from this package's own location
-#      (same `createRequire(baseUrl)` idiom the shipped default config uses).
+#   2. `gsd-hooks-bridge` — mounts `@deepseek-ai/dsh-hooks-claude-code` via
+#      this package's `dsh-gsd/bridge` re-export (so the preflight gate reads
+#      THIS package's manifest), with configPath/pluginRoot computed from this
+#      package's own location (same `createRequire(baseUrl)` idiom the shipped
+#      default config uses).
 #
 # DEV NOTE: `dsh plugin add file:<path>` installs a PACKED snapshot of the
 # package — after editing sources, re-run the add (or `pnpm add --force`)
@@ -18,7 +20,7 @@
     - id: gsd
       name: 'dsh-gsd'
     - id: gsd-hooks-bridge
-      name: '@deepseek-ai/dsh-hooks-claude-code'
+      name: 'dsh-gsd/bridge'
       config:
         configPath: !!js "process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-gsd/package.json')), 'config/gsd-hooks.json')"
         pluginRoot: !!js "process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-gsd/package.json'))"

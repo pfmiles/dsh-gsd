@@ -47,7 +47,7 @@ const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
 // package.json / README* / LICENSE* / main 指向文件。
 const ALLOWED_TOP_LEVEL = new Set([
   'package.json', 'README.md', 'LICENSE',
-  'index.js', 'context-budget.js', 'context-budget-tool.js', 'cordis.patch.yml', 'icon.svg', 'locale',
+  'index.js', 'bridge.js', 'context-budget.js', 'context-budget-tool.js', 'cordis.patch.yml', 'icon.svg', 'locale',
   'skills', 'gsd-core', 'hooks', 'config', 'scripts',
 ])
 

@@ -3,9 +3,10 @@
 // 解析规则（从 profile 目录解析包、读 manifest、用宿主的 evaluatePluginCompatibility
 // 求值）过一遍，回答"装完之后这些行会不会被宿主禁用"。
 //
-// 为什么需要它：bundle 自己的 engines.dsh 只覆盖 dsh-gsd 这一行；hooks 桥是另一个
-// 包，宿主比对的是桥包自己 manifest 里的 exact peer。插件"装得上"不等于"行活得
-// 下来"——2026-11-27 在 dsh 0.2.2-rc.5 上实测到桥行被 disable 就是这个缺口。
+// 为什么需要它：宿主兼容闸按行读"该行指向的包"的 manifest。行改指后
+// （gsd-hooks-bridge → dsh-gsd/bridge），两行指向的都是本包——engines.dsh:"*" 同时
+// 放行两行；若哪一行解析到别的包或别的版本（same-manifest 漂移），"装得上"不等于
+// "行活得下来"（2026-11-27 在 dsh 0.2.2-rc.5 上实测到桥行被 disable 就是该缺口）。
 // compat-probe 只看插件自己的 manifest，故补这一层。
 //
 // Usage: node build/lib/row-probe.mjs --profile <profile-dir> --dsh <runtime-version>
@@ -46,6 +47,12 @@ export function parseRows(text) {
   return rows
 }
 
+// 行名 → 裸包名。行名带 subpath（dsh-gsd/bridge）时先剥成裸名再拼 /package.json，
+// 复刻宿主 barePackageName（profile-resolution/resolver.ts:163-171）——直接拼
+// subpath 会撞 exports 墙（dsh-gsd/bridge/package.json 不是导出路径 →
+// ERR_PACKAGE_PATH_NOT_EXPORTED）。
+const bare = (name) => name.replace(/^@([^/]+)\/([^/]+)\/.*$/, '@$1/$2').replace(/^([^/@]+)\/.*$/, '$1')
+
 // 纯判定：给定行、manifest 解析器与宿主求值器，产出 findings。
 // 依赖注入是为了让 tests 不依赖已安装的宿主（本地仓库无 node_modules 也能跑）。
 export function evaluateRows({ rows, resolveManifest, evaluate, dshVersion, expected = {} }) {
@@ -81,14 +88,19 @@ export function evaluateRows({ rows, resolveManifest, evaluate, dshVersion, expe
         detail: `installed ${manifest.version} != repo ${expected.pluginVersion} (install a fresh build)`,
       })
     }
-    const pinned = expected.bridge && expected.bridge[row.name]
-    if (pinned !== undefined && manifest.version !== pinned) {
+    // same-manifest 判定（D-02 机制锚）：指向本包 subpath 的行（bare name === 本包名但
+    // 行名带 subpath），解析出的 manifest 必须就是本包自身且版本一致——解析到别的包
+    // （旧桥包 pin 形态，name 改指没跟上 profile 快照）或别的版本都算 pin-drift，
+    // 不再按键查桥包名。
+    const bareOf = bare(row.name)
+    if (bareOf !== row.name && bareOf === expected.pluginName &&
+        (manifest.name !== expected.pluginName || manifest.version !== expected.pluginVersion)) {
       findings.push({
         rowId: row.id,
         name: row.name,
         code: 'pin-drift',
         version: manifest.version,
-        detail: `resolved ${manifest.version} != pinned ${pinned}`,
+        detail: `resolved ${manifest.name}@${manifest.version} != repo ${expected.pluginName}@${expected.pluginVersion} (rows renamed to this package must resolve to its own manifest)`,
       })
     }
   }
@@ -151,16 +163,16 @@ async function main() {
   }
 
   const profileRequire = createRequire(join(profileDir, 'package.json'))
+  // 裸名化：subpath 行名先剥成裸包名再拼 /package.json（复用模块级 bare，对齐宿主
+  // barePackageName）——dsh-gsd/bridge 解析到的是本包 package.json，不是 bridge 子路径。
   const resolveManifest = (name) => {
     try {
-      return JSON.parse(readFileSync(profileRequire.resolve(`${name}/package.json`), 'utf8'))
+      return JSON.parse(readFileSync(profileRequire.resolve(`${bare(name)}/package.json`), 'utf8'))
     } catch {
       return null
     }
   }
 
-  const lineKey = parseLine(pkg.version)
-  const activeLine = pins.lines[lineKey]
   const rows = parseRows(patches)
   const result = evaluateRows({
     rows,
@@ -168,7 +180,6 @@ async function main() {
     evaluate: host.evaluatePluginCompatibility,
     dshVersion: values.dsh,
     expected: {
-      bridge: (activeLine && activeLine.bridge) || {},
       pluginName: pkg.name,
       pluginVersion: pins.version,
     },

@@ -146,11 +146,12 @@ async function main() {
     finish(2, `check-pins: dshRc mismatch — pins.json dsh${pv.line}.dshRc '${dshRc}' vs dsh${pv.line}.dsh '${line.dsh}' (两者必须同为该行服务的精确宿主版本)`)
   }
 
-  // (h3) 精确门禁：pin-per-rc 策略下 engines.dsh 必须恰好等于 dshRc。宽窗 + exact
-  // 桥钉会造出"装得上但 hooks 行被宿主禁用"的静默降级（宿主比对的是桥包的 exact
-  // peer，不是插件自己的窗口）→ 这里 fail-closed，改策略时先改本断言 → exit 2
-  if (line.dshRange !== '<unsupported>' && line.dshRange !== dshRc) {
-    finish(2, `check-pins: 精确门禁失效 — dsh${pv.line}.dshRange '${line.dshRange}' != dshRc '${dshRc}': pin-per-rc 发布要求 engines.dsh 与桥 pin 同精度 (宽窗会让旧宿主装上却在启动时丢失 hooks)`)
+  // (h3) D-01 全量放行门禁：行改指后闸门按行读本包 manifest，engines.dsh 的唯一合法
+  // 值是朴素 JSON 字符串 "*"（任何其它值——旧的精确窗、workspace 形态、非字符串
+  // 回缩——都是自相矛盾或语义回缩）→ 这里对 declared line 硬等 fail-closed，
+  // 改策略时先改本断言 → exit 2
+  if (line.dshRange !== '*') {
+    finish(2, `check-pins: dshRange 回缩 — dsh${pv.line}.dshRange '${line.dshRange}' vs '*' (D-01 全量放行后本仓唯一合法声明是 "*"，收窄声明需先改本断言)`)
   }
 
   // (i) dependency key set and values strictly equal pins.lines[line].bridge —

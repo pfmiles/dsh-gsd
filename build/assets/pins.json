@@ -5,7 +5,7 @@
     "022": {
       "dsh": "0.2.2-rc.5",
       "dshRc": "0.2.2-rc.5",
-      "dshRange": "0.2.2-rc.5",
+      "dshRange": "*",
       "bridge": {
         "@deepseek-ai/dsh-hooks-claude-code": "0.2.2-rc.5",
         "@deepseek-ai/dsh-hook-protocol": "0.2.2-rc.5"
