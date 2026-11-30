@@ -4,16 +4,16 @@ milestone: v2.0
 milestone_name: 上下文预算
 current_phase: "08.1"
 current_phase_name: 桥接层兼容自持
-status: verifying
+status: executing
 stopped_at: Completed 08.1-03-PLAN.md
-last_updated: "2026-11-30T08:11:12.119Z"
+last_updated: "2026-11-30T11:08:50.029Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 08.1 execution started
-state_head: 3b7395cad4e802f94ba27492e2a11a89b5ca77ac
+state_head: a002380e7035fc9a98c35b002d3da3b1c04f1ae5
 progress:
   total_phases: 5
   completed_phases: 2
-  total_plans: 13
+  total_plans: 14
   completed_plans: 13
   percent: 40
 ---
@@ -23,9 +23,9 @@ progress:
 ## Current Position
 
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
-Phase: 08.1 (桥接层兼容自持) — EXECUTING
+Phase: 08.1 (桥接层兼容自持) — READY TO EXECUTE
 Plan: 3 of 3
-Status: Phase complete — ready for verification
+Status: Ready to execute
 Last activity: 2026-11-30 — Phase 08.1 execution started
 
 Progress: [████████████████████] 10/10 plans ([████░░░░░░] 40%) — Phase 6 的 4 个计划 + Phase 7 的 3 个计划 + Phase 8 的 3 个计划全部完成；v2.0 共 5 个 phase，已收官 3 个（6、7、8），下一步 Phase 08.1。

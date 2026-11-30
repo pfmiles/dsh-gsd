@@ -150,8 +150,13 @@ Plans:
 - 与 Phase 9 的版本/CHANGELOG/pins 收尾天然衔接：本 phase 产出改动，Phase 9 只做版本号、发布候选与提交。
 
 **Plans**: 3/3 plans executed
+**Wave 1**
 - [x] 08.1-01-PLAN.md — hooks 行改指本包导出 + `"*"` 声明权收回
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [x] 08.1-02-PLAN.md — pins/矩阵阳性实测备忘化 + 负向 fixture 机制回归
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [x] 08.1-03-PLAN.md — 文档（README/REQUIREMENTS/ROADMAP/CHANGELOG）与 registry 收口
 
 ### Phase 9: 真实验证与发布
