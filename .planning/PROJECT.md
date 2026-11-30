@@ -35,7 +35,7 @@
 
 ### Active（v2.0 上下文预算）
 
-- **CTX-04..06**：GSD skill 波界接线与 50/65/75 advisory、双层分工成文、`/gsd-health` 自检项（Phase 8）
+- ✓ **CTX-04/05/06 — Phase 8**：GSD skill 波界接线（gsd-execute-phase / gsd-progress / gsd-health 三份注入文案定稿：三级 50/65/75 advisory、D-03 用户主体句、公式/42%/65536 诚实口径、health 固定小节 + 三子项）+ README 双语双层分工成文（ratio 空间限定、42% 例证、升级复核纪律句）。证据三面：⑰⑱ 静态锚 18/18 + build-smoke ⑤′ 真实构建 2/2 + 一次性 `ctx8probe` 安装字节 diff -q IDENTICAL 3/3 与探针 CTX7 DONE=1/ERROR=0；全量 70/61/9/0 绿；Nyquist validated、SECURITY threats_open 0、verifier `passed` 19/22（3 条 backstop 行为级真理经 UAT 显式移交 Phase 9 VER-02，见 08-UAT.md Deferred Follow-Ups）
 - **PKG-01..03**：hooks 行改指本包导出（`dsh-gsd/bridge`）收回兼容声明权、`engines.dsh` 放宽到回归矩阵实覆范围、一次性安装证据 + README 对照表 + 旧版 `deprecate`（Phase 8.1）
 - **VER-02..03**：3091 真实会话 UAT、回归门（全量测试 / 回归矩阵全格 / 72 skills / 两行 hooks / `row-probe`，格数以 Phase 8.1 的 `pins.matrix` 为准）（Phase 9）
 
@@ -93,4 +93,4 @@
 - **registry 纪律**：本机默认 registry 是只读滞后的镜像 `registry.npmmirror.com`，每次读写都要显式 `--registry https://registry.npmjs.org/`
 
 ---
-*Last updated: 2026-11-29 after Phase 7 — `read_context_budget` 工具本体与现场证据收官（verifier passed 14/14）。历史注记（2026-11-27 after v1.0 milestone）：v1.0 归档（5 phases / 18 plans / 48 tasks / 132 must-haves passed），npm + GitHub Release + dshmarket 三处对外动作全部落地；两件不抹掉的事：10 个需求 ID 从未被任何 phase 承保（能力有证据、ID 无判定，见 MILESTONES.md § Known gaps）；5 份 VERIFICATION 的 `covered_digest` 在收官时全部过期（不是判定被推翻，是共享文件被后续 phase 合法修改；本次未重跑 verifier，也未重算 digest 去「刷新」报告 —— 见 MILESTONES.md § Known verification overrides）。*
+*Last updated: 2026-11-30 after Phase 8 — skill 接线与分层文档收官（3 plans / 3 waves，verifier passed；3 条行为级 backstop 经 UAT 显式移交 Phase 9 VER-02）。历史注记（2026-11-29 after Phase 7）：工具本体与现场证据收官；quarry（2026-11-27 after v1.0 milestone）：v1.0 归档（5 phases / 18 plans / 48 tasks / 132 must-haves passed），npm + GitHub Release + dshmarket 三处对外动作全部落地；两件不抹掉的事：10 个需求 ID 从未被任何 phase 承保（能力有证据、ID 无判定，见 MILESTONES.md § Known gaps）；5 份 VERIFICATION 的 `covered_digest` 在收官时全部过期（不是判定被推翻，是共享文件被后续 phase 合法修改；本次未重跑 verifier，也未重算 digest 去「刷新」报告 —— 见 MILESTONES.md § Known verification overrides）。*

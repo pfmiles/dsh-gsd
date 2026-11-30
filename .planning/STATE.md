@@ -2,14 +2,14 @@
 gsd_state_version: "1.0"
 milestone: v2.0
 milestone_name: 上下文预算
-current_phase: 08
-current_phase_name: skill 接线与分层文档
-status: verifying
-stopped_at: Completed 08-03-PLAN.md
-last_updated: "2026-11-29T18:34:33.540Z"
+current_phase: "08.1"
+current_phase_name: 桥接层兼容自持
+status: planning
+stopped_at: Phase 8 complete, ready to plan Phase 08.1
+last_updated: "2026-11-30T03:19:00.557Z"
 last_activity: 2026-11-30
-last_activity_desc: Phase 08 execution started
-state_head: 511de0ffee5afb62c7ddea683f3e82ef90cc0283
+last_activity_desc: Phase 8 complete, transitioned to Phase 08.1
+state_head: 3d804a39847b9f903ee071c50fd27735e0b449fd
 progress:
   total_phases: 5
   completed_phases: 2
@@ -23,19 +23,19 @@ progress:
 ## Current Position
 
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
-Phase: 08 (skill 接线与分层文档) — EXECUTING
-Plan: 3 of 3
-Status: Phase complete — ready for verification
-Last activity: 2026-11-30 — Phase 08 execution started
+Phase: 08.1 — 桥接层兼容自持
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-11-30 — Phase 8 complete, transitioned to Phase 08.1
 
-Progress: [████████████████████] 7/7 plans ([████░░░░░░] 40%) — Phase 6 的 4 个计划 + Phase 7 的 3 个计划全部完成；Phase 7 verifier `passed` 14/14（2026-11-29）。v2.0 共 5 个 phase，已收官 2 个（6、7），下一步 Phase 8。
+Progress: [████████████████████] 10/10 plans (100%) — Phase 6 的 4 个计划 + Phase 7 的 3 个计划 + Phase 8 的 3 个计划全部完成；v2.0 共 5 个 phase，已收官 3 个（6、7、8），下一步 Phase 08.1。
 
 ## Project Reference
 
-See: [.planning/PROJECT.md](PROJECT.md)（2026-11-29 after Phase 7 — 工具本体与现场证据收官）
+See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 8 — skill 接线与分层文档收官）
 
 **Core value:** 一条命令装好、声明式可回滚的 GSD —— 如果其他都失败，`dsh plugin add dsh-gsd` → 重启 → `/gsd-health` 可用这条链路必须成立。
-**Current focus:** Phase 08 — skill 接线与分层文档
+**Current focus:** Phase 08.1 — 桥接层兼容自持
 
 ## Artifacts
 
@@ -71,8 +71,8 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-29 after Phase 7 — 工具本
 
 ## Session
 
-**Last session:** 2026-11-29T18:33:51.853Z
-**Stopped at:** Completed 08-03-PLAN.md
+**Last session:** 2026-11-30T03:19:00Z
+**Stopped at:** Phase 8 complete, ready to plan Phase 08.1
 **Resume file:** None
 
 ## Performance Metrics
@@ -137,5 +137,6 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-29 after Phase 7 — 工具本
 ### Roadmap Evolution
 
 - Phase 8.1 inserted after Phase 8: 桥接层兼容自持（PKG-01..03）：把 hooks 行的兼容声明权收回本包，第三方向安装一次成功；排期在 Phase 9 发布之前、Phase 8 之后，非紧急
+- Phase 8 complete (2026-11-30): 3 plans / 3 waves，verifier `passed` 19/22；3 条 must_haves backstop 行为级真理经 UAT 显式移交 Phase 9 VER-02（08-UAT.md Deferred Follow-Ups 在册）；Nyquist validated（3 gaps filled）；code review 0 crit / 0 warn / 2 info（IN-02 已修；IN-01 措辞差 open advisory）；SECURITY threats_open 0；全量 70/61/9/0
 - Phase 7 complete (2026-11-29): 3 plans / 8 tasks，verifier `passed` 14/14；Nyquist validated（8 行任务映射 + 对抗新增 ⑫，活体计数 67）；UI audit frontend:false；code review 0 critical / 1 warning / 3 info（`07-REVIEW-DISPOSITION.md` open:4，WR-01 即 source 归因谓词不一致，已被 verifier 现场复现、advisory open）
 - Phase 7 悬置项移交：SECURITY.md 缺失（`/gsd-secure-phase 7` 未跑，security_enforcement=true，verify:post 只路由不阻塞，#4972）；07-SUMMARY 计数算术注记已滞后一代（66 代 vs 现 67，IN-01）；tests/context-budget.test.mjs:4 的 `ENOTFOUND` 注释手误（IN-02）；探针 `CTX7 DONE` 后立即 exit 的管道缓冲理论截断（IN-03，可检测）
