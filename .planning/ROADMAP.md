@@ -132,7 +132,7 @@ Plans:
 
 ### Phase 8.1: 桥接层兼容自持
 
-**Goal**: 把桥接层的兼容性声明权从上游桥接包收回到本包。上游 `@deepseek-ai/dsh-hooks-claude-code` 没有 `engines.dsh`，只有 8 条**精确 pin** 的 `@deepseek-ai/dsh-*` peer；而 DSH 的兼容闸（`evaluatePluginCompatibility`）对「无 `engines.dsh`」的包逐条比对 peer，精确 pin 在任何一个新 rc 下必然不满足。于是每当 dsh rc 前进一步，旧桥接版本就使整个 `dsh plugin add dsh-gsd` 在**安装后扫描**阶段被回滚——报错还指向 hooks 包而非本插件（依据：`2026-11-28` 实测 `dsh-gsd@1.20.1-1.dsh022` + dsh `0.2.2-rc.5`）。本 phase 把 patch 的 hooks 行改为指向**本包自己的导出**，使闸门读到的是本包自有 `engines.dsh`，从而由本包以 `"*"` 全放行 `engines.dsh` + 实测备忘矩阵声明。
+**Goal**: 把桥接层的兼容性声明权从上游桥接包收回到本包。上游 `@deepseek-ai/dsh-hooks-claude-code` 没有 `engines.dsh`，只有 7 条**精确 pin** 的 `@deepseek-ai/dsh-*` peer；而 DSH 的兼容闸（`evaluatePluginCompatibility`）对「无 `engines.dsh`」的包逐条比对 peer，精确 pin 在任何一个新 rc 下必然不满足。于是每当 dsh rc 前进一步，旧桥接版本就使整个 `dsh plugin add dsh-gsd` 在**安装后扫描**阶段被回滚——报错还指向 hooks 包而非本插件（依据：`2026-11-28` 实测 `dsh-gsd@1.20.1-1.dsh022` + dsh `0.2.2-rc.5`）。本 phase 把 patch 的 hooks 行改为指向**本包自己的导出**，使闸门读到的是本包自有 `engines.dsh`，从而由本包以 `"*"` 全放行 `engines.dsh` + 实测备忘矩阵声明。
 
 **Depends on**: Phase 8
 **Requirements**: PKG-01, PKG-02, PKG-03
