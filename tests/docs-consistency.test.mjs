@@ -597,6 +597,12 @@ test('⑰ README 双语双层分工锚：双层分工段 + ratio 空间限定 + 
     assert.ok(half.includes('双层分工') || half.includes('Two layers'), `README ${name} 段缺双层分工段`)
     assert.ok(half.includes('42%'), `README ${name} 段缺 42% 例证句（D-10）`)
     assert.ok(half.includes('65536'), `README ${name} 段缺 headroomTokens 默认值（D-08/D-09）`)
+    // 08-IN-03 收口：42% 例证的窗口参数（128k/131072）必须双语在场——下方算术锚硬编码
+    // 131072，若 README 窗口漂走而断言仍绿，42% 倒推就失去被锚对象。
+    assert.ok(
+      half.includes('128k') && half.includes('131072'),
+      `README ${name} 段缺 128k/131072 窗口例证字面（D-10 42% 算术锚的窗口参数）`,
+    )
   }
   assert.ok(readmeZh.includes('只作参考'), 'README 中文段缺 ratio 空间限定词')
   assert.ok(readmeEn.includes('reference-only'), 'README 英文段缺 ratio 空间限定词')
