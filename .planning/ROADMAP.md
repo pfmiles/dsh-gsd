@@ -149,10 +149,10 @@ Plans:
 - 与 Phase 8 的 README 改动不冲突：Phase 8 写「双层分工」叙事，本 phase 写「版本对照表」；顺序上让文档 phase 先落，本 phase 再补安装契约，避免同一段重复改写。
 - 与 Phase 9 的版本/CHANGELOG/pins 收尾天然衔接：本 phase 产出改动，Phase 9 只做版本号、发布候选与提交。
 
-**Plans**: 3 plans
+**Plans**: 3/3 plans executed
 - [x] 08.1-01-PLAN.md — hooks 行改指本包导出 + `"*"` 声明权收回
 - [x] 08.1-02-PLAN.md — pins/矩阵阳性实测备忘化 + 负向 fixture 机制回归
-- [ ] 08.1-03-PLAN.md — 文档（README/REQUIREMENTS/ROADMAP/CHANGELOG）与 registry 收口
+- [x] 08.1-03-PLAN.md — 文档（README/REQUIREMENTS/ROADMAP/CHANGELOG）与 registry 收口
 
 ### Phase 9: 真实验证与发布
 

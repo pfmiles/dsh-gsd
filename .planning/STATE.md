@@ -4,17 +4,17 @@ milestone: v2.0
 milestone_name: 上下文预算
 current_phase: "08.1"
 current_phase_name: 桥接层兼容自持
-status: executing
-stopped_at: Completed 08.1-02-PLAN.md
-last_updated: "2026-11-30T07:24:57.321Z"
+status: verifying
+stopped_at: Completed 08.1-03-PLAN.md
+last_updated: "2026-11-30T08:11:12.119Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 08.1 execution started
-state_head: 6e0e75ee3dd0ae304f9191b6e1c44c74a2ee38ba
+state_head: 3b7395cad4e802f94ba27492e2a11a89b5ca77ac
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 13
-  completed_plans: 12
+  completed_plans: 13
   percent: 40
 ---
 
@@ -25,7 +25,7 @@ progress:
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
 Phase: 08.1 (桥接层兼容自持) — EXECUTING
 Plan: 3 of 3
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-30 — Phase 08.1 execution started
 
 Progress: [████████████████████] 10/10 plans ([████░░░░░░] 40%) — Phase 6 的 4 个计划 + Phase 7 的 3 个计划 + Phase 8 的 3 个计划全部完成；v2.0 共 5 个 phase，已收官 3 个（6、7、8），下一步 Phase 08.1。
@@ -71,8 +71,8 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 8 — skill 接
 
 ## Session
 
-**Last session:** 2026-11-30T07:24:01.415Z
-**Stopped at:** Completed 08.1-02-PLAN.md
+**Last session:** 2026-11-30T08:11:10.033Z
+**Stopped at:** Completed 08.1-03-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -91,6 +91,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 8 — skill 接
 | Phase 08 P03 | 9min | 3 tasks | 2 files |
 | Phase 08.1 P01 | 37 min | 2 tasks | 8 files |
 | Phase 08.1 P08.1-02 | 32 min | 2 tasks | 8 files |
+| Phase 08.1 P08.1-03 | 10min | 3 tasks | 9 files |
 
 ## Decisions
 
@@ -136,6 +137,10 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 8 — skill 接
 - [Phase 08.1]: D-01 检查点回答 proceed：engines.dsh 写朴素 JSON 字符串 "*" 全量放行（one-way，用户既定裁定「以安装的成功率、便利性为主要目标…并不保证一定最新」）；Task 1 零写入零提交，Task 2 与行改指同波落地 — 检查点自带 auto_select=proceed 且用户手动选定 proceed；one-way 面已由 /gsd-discuss-phase 裁定覆盖，写码前确认按协议执行
 - [Phase 08.1]: D-02 机制锚落地：桥行 name 改指 dsh-gsd/bridge（id 与 !!js 零改动），row-probe 裸名解析 + same-manifest 判定取代 expected.bridge 键查；PKG-01 仅本 plan 声明已 mark-complete，PKG-02 因与 08.1-02 共声明且其无 SUMMARY 被 #2388 门暂不勾选（承保面证据已齐） — 闸门按行读该行指向的包 manifest（Research R1/R2 源码级核实）；same-manifest 是两行同 manifest 的机制判据；需求勾选走 requirements.ready-ids shared-ID gate
 - [Phase 08.1]: D-03 矩阵实测备忘化落地：pins.tested 六值 × gsd 1.23.0 + rc.5 × 1.20.1 回归档格 = 七格全 install-ok；零 reject 格，负向对照只由 tests/bridge-gate.test.mjs doctored fixture 承担（断 finding code + peer 键，不断 ok 布尔）。 — 按 08.1-CONTEXT D-03 与计划 must_haves：<unsupported> 概念全仓退役、WR-06 (Phase 02 code review) 由 matrixTraceability 导出纯函数 fail-closed 收口、宿主安装隔离目录（--prefix RUNNER_TEMP）+ 双探针 --host + hostVersion === --dsh 守卫承接原 (j) 语义。
+- [Phase 08.1]: D-04 收口：README 只动双语环境要求两段（禁改面 zh :56-71 / en :163-178 零触碰），无闸声明（engines.dsh "*" 全量放行）+ 六行实测建议表（值逐字回读 pins.tested）+ 0.0.0-stage 占位警示双语成对；MIGRATION ③′ 行改「守卫可能静默失效」静默风险叙事；docs-consistency ② 重写 + 新锚 ⑲⑳ 与旧锚替代同一任务同波落地；BUILD.md:16 预测 75 → 实跑 tests 75/66/9/0 零修正 — D-04 既定裁定（08.1-CONTEXT）：手写双语对照表与无闸声明并入 docs-consistency 锚钉死防漂；Pitfall 5 要求旧锚与替代锚同任务
+- [Phase 08.1]: D-01 措辞同步 + ROADMAP :135 R6 事实修正：REQUIREMENTS PKG-02 改 "engines.dsh 定为 \"*\" 全量放行 + 实测记入备忘、不实测不拦" 新口径、PKG-01「8 条→7 条」；ROADMAP :53/:56/:142 与两处 Goal 同口径改写、Plans: 3；continuation 决策点 1 单短语原子提交 :135「8 条精确 pin」→「7 条」（闸门过滤器跳过 @deepseek-ai/cordis，实际比对 7 条） — R6 源码核实：上游桥包 peer 8 键中 1 条 cordis 被 plugin-compatibility.ts 过滤器跳过；照抄 8 会留下与 REQUIREMENTS PKG-01 矛盾的事实错误
+- [Phase 08.1]: D-05 收口（authorize 回执）：用户 authorize 后执行唯一一次预期被拒的 deprecate——真实回执 npm error E404（404 Not Found - PUT https://registry.npmjs.org/dsh-gsd - Not found，exit 1）；npm view 对照：版本 doc 可读（0.0.0-stage / Temporary package placeholder for staged publishing）而 PUT 404 ⇒ staged-publishing 只读 stub 现场确证；无 E401/otp 挑战故无二次 checkpoint；未重发、未换 spec — R5 结构预期：stub 版本 doc 无 _rev 可写，registry 拒绝写是 404 直接原因；取证目的 = 留回归录而非写成功
+- [Phase 08.1]: SC5 等价回退 + Phase-9 登记：E404 确证 → 按 SC5 以 npm description + README 指引等价回退（stub description 是固定历史，换 description 只对新发布有意义，Phase 9 发布 1.23.0-1.dsh022 时携带）；1.20.1-1.dsh022 的 deprecate 登记为 Phase 9 与发布同刻步骤（先 npm view 1.23.0-1.dsh022 可读，首查 404 按 7 分钟传播窗口重试，再 deprecate 消息指向当刻版本）——本 phase 零执行，dist-tags.latest 仍为 1.20.1-1.dsh022 — D-05 既定拆分：现在执行 1.20.1-1.dsh022 deprecate 会把用户导向不存在的版本且它仍是 latest
 
 ## Accumulated Context
 

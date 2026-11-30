@@ -34,7 +34,7 @@
 
 - [x] **PKG-01**: bundle patch 的 hooks 行改指**本包导出**（如 `dsh-gsd/bridge`，由 `bridge.js` re-export 上游 `Config` / `apply` / `inject` / `name`），使兼容判定读的是本包自有 manifest 的 `engines.dsh`，而非上游桥接包的精确 pin peer；`package.json` 的 `exports` / `files` 同步，`npm pack` 产物含 `bridge.js`。依据：上游桥接包无 `engines.dsh`、7 条 dsh peer 全为精确 pin（闸门过滤器跳过 `@deepseek-ai/cordis`，实际比对 7 条），任何 rc 前进都会让旧版 `dsh plugin add dsh-gsd` 在安装后扫描阶段回滚
 - [x] **PKG-02**: `engines.dsh` 定为 `"*"` 全量放行（用户裁定 D-01：任何 dsh 安装零拦截、零豁免；已实测 dsh 版本记入 `pins.json` `tested` 备忘与 README 对照表，不实测不拦），`pins.json` 的 `dshRange:"*"` / `matrix`（6 实测备忘格 + gsd 回归档格）与之同步，`check-pins --offline` 与全量测试全绿
-- [ ] **PKG-03**: 第三方安装路径可复核：一次性 `mkdtemp` home（真实 `~/.dsh` 只读）的新 profile 里 `dsh plugin add dsh-gsd` 一次成功、无需 `allow-version`，启动日志无 `disabling profile plugin` 行；README 双语给出 dsh ↔ dsh-gsd 对照表，旧版本 `deprecate` 消息指向正确版本
+- [x] **PKG-03**: 第三方安装路径可复核：一次性 `mkdtemp` home（真实 `~/.dsh` 只读）的新 profile 里 `dsh plugin add dsh-gsd` 一次成功、无需 `allow-version`，启动日志无 `disabling profile plugin` 行；README 双语给出 dsh ↔ dsh-gsd 对照表，旧版本 `deprecate` 消息指向正确版本
 
 ## Out of Scope
 
@@ -60,7 +60,7 @@
 | CTX-06 | Phase 8 | Complete |
 | PKG-01 | Phase 8.1 | Complete |
 | PKG-02 | Phase 8.1 | Complete |
-| PKG-03 | Phase 8.1 | Pending |
+| PKG-03 | Phase 8.1 | Complete |
 | VER-01 | Phase 7 | Complete |
 | VER-02 | Phase 9 | Pending |
 | VER-03 | Phase 9 | Pending |
