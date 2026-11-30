@@ -48,8 +48,15 @@ jobs:
         run: |
           # 宿主一律装进 RUNNER_TEMP 隔离目录（--prefix）：repo 根零宿主安装、零
           # --force / 零 --legacy-peer-deps；exact peer 只在隔离目录内解析，不抢本仓根。
+          # 本包同样 pack 成 tarball（file: 快照语义）后与宿主放进同一次 npm install——
+          # 宿主与本包共一棵 node_modules，本包依赖与两条 peer 都在该树上解析，全量测试
+          # 步的 plugin-boot ①③ 因此能从 DSH_INSTALL_DIR 取到可直装的本包真身（WR-03）。
+          # pack 必须带 --ignore-scripts：prepack = node build.mjs && node --test，七格
+          # 逐格递归重跑整套测试会拖死管线。
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP" >/dev/null
+          GSD_TGZ="$(ls "$RUNNER_TEMP"/dsh-gsd-*.tgz | head -n 1)"
           mkdir -p "$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}"
-          npm install --prefix "$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}" --no-save --ignore-scripts --no-package-lock @deepseek-ai/dsh@${{ matrix.dsh }} --registry=https://registry.npmjs.org/
+          npm install --prefix "$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}" --no-save --ignore-scripts --no-package-lock "@deepseek-ai/dsh@${{ matrix.dsh }}" "$GSD_TGZ" --registry=https://registry.npmjs.org/
           # compat-probe：宿主求值探针，hostVersion === --dsh 守卫承接原 (j) 解析树断言
           # 的「安装树必须是被测格版本」语义（探针内 fail-closed，非解析树字符串比对）。
           node build/lib/compat-probe.mjs --dsh ${{ matrix.dsh }} --expect ${{ matrix.expect }} --host "$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}"
@@ -63,8 +70,11 @@ jobs:
           CI_HOME="$(mktemp -d)"
           DSH_HOME="$CI_HOME" dsh plugin --profile rowprobe add "file:$PWD" >/dev/null
           node build/lib/row-probe.mjs --profile "$CI_HOME/profiles/rowprobe" --dsh ${{ matrix.dsh }} --host "$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}"
-          # 隔离宿主目录传给后续步骤：全量测试步里 host-gated 用例（bridge-gate/…）
-          # 经 DSH_INSTALL_DIR 定位真实宿主并实跑（不是 repo node_modules）。
+          # 隔离宿主目录传给后续步骤：全量测试步里 host-gated 用例经 DSH_INSTALL_DIR
+          # 定位真实宿主并实跑（不是 repo node_modules）——bridge-gate ①② 读宿主启动
+          # 模块（dsh-app-boot），plugin-boot ①③ 读同树已装本包真身（index.js /
+          # context-budget-tool.js），两条真实宿主契约用例（cordis effect 契约、
+          # OUTPUT_SCHEMA 宿主方言编译）从此在 CI 真跑。
           echo "DSH_INSTALL_DIR=$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}" >> "$GITHUB_ENV"
       - name: build + gates（GSD 轴，gate A/B/C 内嵌）
         if: ${{ (!inputs.dsh || inputs.dsh == matrix.dsh) && (!inputs.gsd || inputs.gsd == matrix.gsd) }}

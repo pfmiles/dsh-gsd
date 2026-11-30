@@ -7,12 +7,67 @@
 //   · 返回 Promise → Invalid effect
 //   · 返回 iterator 时，yield 的每个值必须 function / null
 //
-// 依赖宿主包（@deepseek-ai/dsh-skill-filesystem）：本地无 node_modules 的 checkout
-// 会 skip，CI（npm install dsh 之后）会真跑。
+// 依赖宿主包（@deepseek-ai/dsh-skill-filesystem / @deepseek-ai/dsh-tools）：宿主
+// 候选与 tests/bridge-gate.test.mjs 的 loadHost 同形（08.1-REVIEW WR-03）——优先
+// DSH_INSTALL_DIR 里的已装本包真身（CI 隔离目录里本包以 pack tarball 与宿主同一
+// 次 npm install，依赖与两条 peer 同树解析），回退仓库检出形态（仓库 node_modules
+// 装有宿主包时可用）；全部候选都解析不到宿主才 skip，其余错误必须 rethrow
+// （PATTERNS §2 Analog A 纪律）。
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { budgetReport, SOURCES } from '../context-budget.js'
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+
+// 本包真身候选（与 tests/bridge-gate.test.mjs loadHost 同形态）：CI 里本包以 pack
+// tarball 与宿主同一次 npm install（compat-matrix.yml 探针步），DSH_INSTALL_DIR/
+// node_modules/dsh-gsd/<file> 就是可直装真身——其 import 的宿主包在同一棵树上
+// 解析；回退仓库检出形态（repo node_modules 装有宿主包时可用，无则同样以
+// ERR_MODULE_NOT_FOUND 落空）。全部候选落空才 skip，其余错误（宿主存在但损坏）
+// 一律 rethrow，不静默装绿。
+async function importPluginEntry(t, relative) {
+  const installed = (process.env.DSH_INSTALL_DIR || '').trim()
+  const entries = [
+    ...(installed !== '' ? [join(installed, 'node_modules', 'dsh-gsd', relative)] : []),
+    join(ROOT, relative),
+  ]
+  for (const entry of entries) {
+    try {
+      return await import(pathToFileURL(entry).href)
+    } catch (error) {
+      const absent = error && error.code === 'ERR_MODULE_NOT_FOUND'
+      if (!absent) throw error
+    }
+  }
+  return t.skip('host packages (@deepseek-ai/dsh-*) are not installed — neither via DSH_INSTALL_DIR nor in this checkout')
+}
+
+// 宿主 tools 候选：先按 DSH_INSTALL_DIR 里已装本包的解析树取 @deepseek-ai/dsh-tools
+// （resolve 从该树向上走，CI 形态即隔离宿主树），resolve 不到落空后回退仓库裸名
+// import（仓库 node_modules 装有宿主包时的本地形态）。
+async function importHostTools(t) {
+  const installed = (process.env.DSH_INSTALL_DIR || '').trim()
+  if (installed !== '') {
+    const req = createRequire(join(installed, 'node_modules', 'dsh-gsd', 'package.json'))
+    try {
+      return await import(pathToFileURL(req.resolve('@deepseek-ai/dsh-tools')).href)
+    } catch (error) {
+      if (!(error && error.code === 'ERR_MODULE_NOT_FOUND')) throw error
+    }
+  }
+  try {
+    return await import('@deepseek-ai/dsh-tools')
+  } catch (error) {
+    if (error && error.code === 'ERR_MODULE_NOT_FOUND') {
+      return t.skip('host packages (@deepseek-ai/dsh-*) are not installed — neither via DSH_INSTALL_DIR nor in this checkout')
+    }
+    throw error
+  }
+}
 
 function cordisEffect(fn, label) {
   const effect = fn()
@@ -32,15 +87,8 @@ function cordisEffect(fn, label) {
 }
 
 test('① index.js apply 在 cordis effect 契约下不抛（skills 与 tool 两处 effect 都合规）', async (t) => {
-  let mod
-  try {
-    mod = await import('../index.js')
-  } catch (error) {
-    if (error && error.code === 'ERR_MODULE_NOT_FOUND') {
-      return t.skip('host packages (@deepseek-ai/dsh-*) are not installed in this checkout')
-    }
-    throw error
-  }
+  const mod = await importPluginEntry(t, 'index.js')
+  if (!mod) return
 
   const registered = []
   const warnings = []
@@ -68,18 +116,11 @@ test('② 契约镜像自身可判定（防止本文件的守卫退化成永真�
 })
 
 test('③ OUTPUT_SCHEMA 经宿主方言编译：真实降级/可用返回值过 validateJsonSchemaValue，漏 source 负向对照被拒', async (t) => {
-  let valueSchemaSpecToJsonSchema
-  let validateJsonSchemaValue
-  let OUTPUT_SCHEMA
-  try {
-    ({ valueSchemaSpecToJsonSchema, validateJsonSchemaValue } = await import('@deepseek-ai/dsh-tools'))
-    ;({ OUTPUT_SCHEMA } = await import('../context-budget-tool.js'))
-  } catch (error) {
-    if (error && error.code === 'ERR_MODULE_NOT_FOUND') {
-      return t.skip('host packages (@deepseek-ai/dsh-*) are not installed in this checkout')
-    }
-    throw error
-  }
+  const toolsMod = await importHostTools(t)
+  const schemaMod = await importPluginEntry(t, 'context-budget-tool.js')
+  if (!toolsMod || !schemaMod) return
+  const { valueSchemaSpecToJsonSchema, validateJsonSchemaValue } = toolsMod
+  const { OUTPUT_SCHEMA } = schemaMod
 
   // (b) 方言正例：required: true 写在属性对象里 → 编译成顶层 required 数组；
   //     enum 逐字等于 SOURCES（单一真源，不写第二份字面量）。
