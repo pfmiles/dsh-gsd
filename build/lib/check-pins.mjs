@@ -8,7 +8,8 @@
 //
 // Exit codes: 0 ok / 1 IO·parse failure / 2 validation failure (gate — blocks
 // the matrix: version format, dsh<line> existence, package version, engines.dsh
-// window string, engines.node, three-pin equality, registry drift).
+// === pins dshRange ("*" 全量放行口径), engines.node, three-pin equality, dshRc
+// 对标实测备忘一致性, WR-06 matrix.dsh 回溯, registry drift).
 import { readFile } from 'node:fs/promises'
 import { spawnSync } from 'node:child_process'
 import { dirname, join, resolve } from 'node:path'
@@ -32,15 +33,35 @@ export function parseVersion(v) {
 }
 
 // True when v names a published-supportable pair: parseable, its DSH line
-// exists in pins, that line is not '<unsupported>', and its gsd-ver sits on the
-// matrix GSD axis. Pure string/table judgment — never local semver math.
+// exists in pins, and its gsd-ver sits on the matrix GSD axis. Pure
+// string/table judgment — never local semver math.
 export function validateVersion(v, pins) {
   const p = parseVersion(v)
   if (!p) return false
   const line = pins && pins.lines && typeof pins.lines === 'object' ? pins.lines[p.line] : undefined
   if (!line || typeof line !== 'object') return false
-  if (line.dshRange === '<unsupported>') return false
   return Boolean(pins && pins.matrix && Array.isArray(pins.matrix.gsd) && pins.matrix.gsd.includes(p.gsd))
+}
+
+// WR-06(Phase 02 code review 遗留)矩阵轴回溯判定(导出纯函数,不 finish):
+// pins.matrix.dsh 每个轴值必须回溯 pins.lines.*.dsh ∪ pins.tested[@deepseek-ai/dsh]
+// (D-03 实测备忘全覆盖)——幽灵轴值(多写了/少写了/改名了)在调用方 fail-closed。
+// 纯数据判定、与 main()/finish 解耦,单测可注入幽灵轴 pins 负向自测(plugin-boot ② 纪律)。
+export function matrixTraceability(pins) {
+  const lines = pins && typeof pins === 'object' && pins.lines && typeof pins.lines === 'object' ? pins.lines : {}
+  const tested = pins && typeof pins === 'object' && pins.tested &&
+    typeof pins.tested === 'object' && Array.isArray(pins.tested['@deepseek-ai/dsh'])
+    ? pins.tested['@deepseek-ai/dsh'] : []
+  const known = new Set()
+  for (const line of Object.values(lines)) {
+    if (line && typeof line === 'object' && typeof line.dsh === 'string') known.add(line.dsh)
+  }
+  for (const v of tested) {
+    if (typeof v === 'string') known.add(v)
+  }
+  const axis = pins && pins.matrix && Array.isArray(pins.matrix.dsh) ? pins.matrix.dsh : []
+  const ghosts = axis.filter((v) => !known.has(v))
+  return { ok: ghosts.length === 0, ghosts }
 }
 
 async function main() {
@@ -70,6 +91,15 @@ async function main() {
     Array.isArray(pins.matrix.gsd) && pins.matrix.gsd.length > 0
   if (!linesOk || !matrixOk) {
     finish(2, 'check-pins: pins.json schema invalid — need non-empty lines and matrix.dsh / matrix.gsd arrays')
+  }
+
+  // WR-06 回溯(矩阵轴 ↔ 实测备忘单真值链):matrix.dsh 任一值未出现在
+  // pins.lines.*.dsh ∪ pins.tested(@deepseek-ai/dsh) ⇒ 幽灵轴 fail-closed exit 2。
+  const trace = matrixTraceability(pins)
+  if (!trace.ok) {
+    for (const ghost of trace.ghosts) {
+      finish(2, `check-pins: matrix.dsh 幽灵轴 — ${ghost} 未回溯 pins.lines.*.dsh 或 pins.tested(@deepseek-ai/dsh)（WR-06）`)
+    }
   }
 
   // package.json (execution truth) — load failure → exit 1 (IO·parse)
@@ -118,11 +148,6 @@ async function main() {
   }
   const bridge = line.bridge
 
-  // (f) declared line must not be '<unsupported>' → exit 2
-  if (line.dshRange === '<unsupported>') {
-    finish(2, `check-pins: line dsh${pv.line} is '<unsupported>' — package version '${pkg.version}' declares an unsupported DSH line`)
-  }
-
   const engines = pkg.engines && typeof pkg.engines === 'object' ? pkg.engines : {}
 
   // (g) engines.dsh strictly equals pins.lines[line].dshRange → exit 2
@@ -135,15 +160,15 @@ async function main() {
     finish(2, `check-pins: engines.node mismatch — package.json '${engines.node ?? '<missing>'}' vs pins.json node '${pins.node}'`)
   }
 
-  // (h2) dshRc：该行声明的精确宿主版本，必须与 line.dsh 同值。发布策略是
-  // pin-per-rc —— 一个插件版本只服务一个宿主版本，桥的 exact 钉法就是它的承诺；
-  // 两者漂移时"这版到底配哪个 dsh"就没有单一真值了 → exit 2
+  // (h2) dshRc:该行「对标实测宿主版本」备忘锚,D-01 全量放行后 lines.*.dshRc 仍是
+  // 该 rev 对标实测的单值真值(矩阵备忘格回溯 anchor 之一),必须与 line.dsh 同值;
+  // 两者漂移时"这版实测对标哪个 dsh"就没有单一真值了 → exit 2
   const dshRc = line.dshRc
   if (typeof dshRc !== 'string' || dshRc.trim() === '') {
-    finish(2, `check-pins: pins.json dsh${pv.line}.dshRc missing or not a non-empty string (精确宿主版本，pin-per-rc 的单一真值)`)
+    finish(2, `check-pins: pins.json dsh${pv.line}.dshRc missing or not a non-empty string (对标实测宿主版本备忘,单一真值)`)
   }
   if (dshRc !== line.dsh) {
-    finish(2, `check-pins: dshRc mismatch — pins.json dsh${pv.line}.dshRc '${dshRc}' vs dsh${pv.line}.dsh '${line.dsh}' (两者必须同为该行服务的精确宿主版本)`)
+    finish(2, `check-pins: dshRc mismatch — pins.json dsh${pv.line}.dshRc '${dshRc}' vs dsh${pv.line}.dsh '${line.dsh}' (两者必须同为该行对标实测的宿主版本)`)
   }
 
   // (h3) D-01 全量放行门禁：行改指后闸门按行读本包 manifest，engines.dsh 的唯一合法
@@ -168,11 +193,12 @@ async function main() {
     }
   }
 
-  // (i2) 桥 pin 必须等于 dshRc —— 桥包按宿主版本发布（自身 exact peer 指向该宿主），
-  // 钉到别的版本时宿主会在启动时禁用 hooks 行，而插件自己的 engines.dsh 看不出来
+  // (i2) 桥 pin 必须等于 dshRc —— 发布组合确定性(D-06):每个发布的 rev 携带
+  // 发布时实测的精确依赖组合,桥依赖必须钉发布时实测的宿主版本;钉到别的版本时
+  // 运行时组合与实测组合漂移,而 engines.dsh "*" 看不出这种漂移
   for (const [name, pin] of Object.entries(bridge)) {
     if (pin !== dshRc) {
-      finish(2, `check-pins: bridge pin ${name} '${pin}' != dshRc '${dshRc}' (pin-per-rc: bridge 必须钉宿主版本，否则启动时 hooks 行被宿主禁用)`)
+      finish(2, `check-pins: bridge pin ${name} '${pin}' != dshRc '${dshRc}' (发布组合确定性:桥依赖必须钉发布时实测宿主版本)`)
     }
   }
 

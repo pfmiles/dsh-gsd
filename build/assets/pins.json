@@ -11,20 +11,24 @@
         "@deepseek-ai/dsh-hook-protocol": "0.2.2-rc.5"
       },
       "peer": "@deepseek-ai/dsh-skill-filesystem 0.2.2-rc.5"
-    },
-    "021": {
-      "dsh": "0.2.1-rc.5",
-      "dshRc": "0.2.1-rc.5",
-      "dshRange": "<unsupported>",
-      "bridge": {
-        "@deepseek-ai/dsh-hooks-claude-code": "0.2.1-rc.5",
-        "@deepseek-ai/dsh-hook-protocol": "0.2.1-rc.5"
-      },
-      "peer": "@deepseek-ai/dsh-skill-filesystem >=0.2.1-rc.5 <0.2.2-0"
     }
+  },
+  "tested": {
+    "@deepseek-ai/dsh": [
+      "0.2.2-rc.1",
+      "0.2.2-rc.2",
+      "0.2.2-rc.3",
+      "0.2.2-rc.4",
+      "0.2.2-rc.5",
+      "0.2.1-rc.5"
+    ]
   },
   "matrix": {
     "dsh": [
+      "0.2.2-rc.1",
+      "0.2.2-rc.2",
+      "0.2.2-rc.3",
+      "0.2.2-rc.4",
       "0.2.2-rc.5",
       "0.2.1-rc.5"
     ],

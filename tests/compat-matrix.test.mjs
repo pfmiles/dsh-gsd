@@ -1,16 +1,19 @@
 // tests/compat-matrix.test.mjs — 02-01 Task 2 静态防线（VER-03 静态面 + VER-02
-// pin 对齐面）：workflow 存在性 ① / 矩阵格集合恰等于 pins.json 笛卡尔积 ② /
-// expect 列与支持窗一致 ③ / 选项 A 路径哨兵 ④ / 编排哨兵 ⑤ /
-// check-pins --offline 消费 ⑥ / workflow_dispatch inputs 消费面哨兵 ⑦ /
-// 门控形态守卫 ⑧（G-1，03-VALIDATION 的 Nyquist 缺口）。
-// 零 YAML 依赖——全字符串/JSON 断言（断言面按 02-01-PLAN Task 2 action ①-⑦，
-// ⑧ 按 03-VALIDATION G-1 补测）。
+// pin 对齐面），08.1-02 整体重写为 D-03 七格 install-ok 形态：workflow 存在性 ① /
+// 矩阵格集合恰为 D-03 七格形态 ② / 每格 install-ok 且 tested 值全有格 ③ /
+// 选项 A 路径哨兵 ④ / 编排哨兵 ⑤ / check-pins --offline 消费 ⑥ /
+// workflow_dispatch inputs 消费面哨兵 ⑦ / 隔离宿主安装与双探针接线守卫 ⑧
+// （原 G-1 门句式随 (j) 解析树断言一起退场）/ 行级探针接线 ⑨ /
+// WR-06 幽灵轴负向自测 ⑩。
+// 零 YAML 依赖——全字符串/JSON 断言。
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { matrixTraceability } from '../build/lib/check-pins.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const WF = join(ROOT, '.github', 'workflows', 'compat-matrix.yml')
@@ -19,8 +22,10 @@ const PIN = join(ROOT, 'build', 'assets', 'pins.json')
 const readWF = () => readFileSync(WF, 'utf8')
 
 // 格行解析（②③ 共用单一真值，不重复扫描）：整行正则抽取
-// - { dsh: "...", gsd: "...", expect: install-ok|reject } 三元组。
-const CELL_RE = /^\s*-\s*\{\s*dsh:\s*"([^"]+)"\s*,\s*gsd:\s*"([^"]+)"\s*,\s*expect:\s*(install-ok|reject)\s*\}\s*$/
+// - { dsh: "...", gsd: "...", expect: install-ok } 严格三元组。expect 只接受
+// install-ok——D-03 后矩阵零 reject 格，写回 reject 的格行不匹配本正则 → 不进
+// cells → ② 的格数/等值断言红（fail-closed，不是静默放行）。
+const CELL_RE = /^\s*-\s*\{\s*dsh:\s*"([^"]+)"\s*,\s*gsd:\s*"([^"]+)"\s*,\s*expect:\s*(install-ok)\s*\}\s*$/
 const parseCells = (y) => y.split('\n')
   .map((l) => CELL_RE.exec(l))
   .filter(Boolean)
@@ -35,43 +40,56 @@ test('① workflow 存在性与关键引用（compat-matrix / checkout@v7 / setu
   assert.ok(y.includes('actions/setup-node@v7'), 'actions/setup-node@v7 missing')
 })
 
-// ② 矩阵格集合 = pins.json 笛卡尔积（双向精确等值）：整行解析格为 (dsh,gsd,
-//    expect) 三元组，dsh×gsd 有序对集合 deepEqual 恰等于 pins.matrix 两轴
-//    笛卡尔积——幽灵格（pins 未声明的实验格）、冗余格（轴移除后残留）、重复格、
-//    1.20.1 vs 1.20.10 子串假匹配均在此失败（Anti-Pattern 4：轴值唯一来源
-//    = pins.json，双向、计数唯一）。
-test('② 矩阵格集合恰等于 pins.json 笛卡尔积（双向精确等值）', () => {
+// ② 矩阵格集合恰为 D-03 七格形态：cells ⊆ pins.matrix 轴乘 ∧ 无重复格 ∧ 序对
+//    等值于从 pins 单一真值推导的期望（六个 tested 实测备忘 dsh 值 × matrix.gsd[0]
+//    + lines.022.dsh × matrix.gsd[1] 构建管线回归档格）。幽灵格（pins 未声明的
+//    实验格）、冗余格（备忘/轴移除后残留）、重复格、1.20.1 vs 1.20.10 子串假匹配
+//    均在此失败（Anti-Pattern 4：轴值唯一来源 = pins.json；序对拼接 + 精确等值，
+//    不做子串扫描）。
+test('② 矩阵格集合恰为 D-03 七格形态（⊆ pins 轴乘、无重复、无幽灵格）', () => {
   const y = readWF()
   const pins = JSON.parse(readFileSync(PIN, 'utf8'))
   const cells = parseCells(y)
-  const expectedPairs = pins.matrix.dsh
-    .flatMap((d) => pins.matrix.gsd.map((g) => `${d}\u0000${g}`))
-    .sort()
+  assert.ok(
+    Array.isArray(pins.tested) === false && Array.isArray(pins.tested['@deepseek-ai/dsh']) &&
+    pins.tested['@deepseek-ai/dsh'].length === 6,
+    'pins.tested 实测备忘块缺失或非 6 值（D-03 备忘 schema）',
+  )
+  const expectedPairs = [
+    ...pins.tested['@deepseek-ai/dsh'].map((d) => `${d}\u0000${pins.matrix.gsd[0]}`),
+    `${pins.lines['022'].dsh}\u0000${pins.matrix.gsd[1]}`,
+  ].sort()
+  const actual = cells.map((c) => `${c.dsh}\u0000${c.gsd}`)
+  assert.equal(actual.length, 7, `D-03 七格形态失守：解析到 ${actual.length} 格（reject 格行会被 CELL_RE 拒收）`)
+  assert.equal(new Set(actual).size, actual.length, `矩阵格出现重复：${JSON.stringify(cells)}`)
+  for (const pair of actual) {
+    const [d, g] = pair.split('\u0000')
+    assert.ok(pins.matrix.dsh.includes(d), `幽灵 dsh 轴值 ${d} 不在 pins.matrix.dsh`)
+    assert.ok(pins.matrix.gsd.includes(g), `幽灵 gsd 轴值 ${g} 不在 pins.matrix.gsd`)
+  }
   assert.deepEqual(
-    cells.map((c) => `${c.dsh}\u0000${c.gsd}`).sort(),
+    actual.sort(),
     expectedPairs,
-    `matrix cells must equal exactly pins.matrix.dsh × pins.matrix.gsd (got ${cells.length} cells)`,
+    `matrix cells 必须恰等于 D-03 七格形态（6 个 tested 值 × ${pins.matrix.gsd[0]} + ${pins.lines['022'].dsh} × ${pins.matrix.gsd[1]} 回归档）——got ${JSON.stringify(cells)}`,
   )
 })
 
-// ③ expect 列与支持窗一致（复用 ② 的格解析结果）：对 pins.lines 每行，凡含该
-//    行 dsh 的格全部与该行窗口一致的 expect（<unsupported> → reject，否则
-//    install-ok）；格存在性由 ② 的精确等值保证，此处不做子串扫描。
-test('③ expect 列与支持窗一致（unsupported 行 → reject，支持行 → install-ok）', () => {
+// ③ D-03 口径：每格 expect === install-ok（零 reject 格；负向对照只由
+//    tests/bridge-gate.test.mjs 的 doctored fixture 承担），且 pins.tested 每个
+//    实测备忘 dsh 值恰有对应格（格存在性另由 ② 的精确等值保证，此处做语义双保）。
+test('③ 每格 expect === install-ok 且每个 tested dsh 值恰有对应格（D-03 零 reject 格）', () => {
   const y = readWF()
   const pins = JSON.parse(readFileSync(PIN, 'utf8'))
   const cells = parseCells(y)
-  for (const lineKey of Object.keys(pins.lines)) {
-    const line = pins.lines[lineKey]
-    const v = line.dsh
-    const expected = line.dshRange === '<unsupported>' ? 'reject' : 'install-ok'
+  assert.ok(cells.length > 0, 'no matrix cells parsed（CELL_RE 拒收非 install-ok 格）')
+  for (const c of cells) {
+    assert.equal(c.expect, 'install-ok', `cell dsh=${c.dsh} gsd=${c.gsd} 的 expect=${c.expect}（D-03 零 reject 格）`)
+  }
+  for (const v of pins.tested['@deepseek-ai/dsh']) {
     const matching = cells.filter((c) => c.dsh === v)
-    assert.ok(matching.length > 0, `no matrix cell for dsh ${v}`)
+    assert.ok(matching.length >= 1, `tested dsh ${v} 无对应矩阵格`)
     for (const c of matching) {
-      assert.equal(
-        c.expect, expected,
-        `cell dsh=${c.dsh} gsd=${c.gsd} has expect ${c.expect}, expected ${expected} (line dsh${lineKey} dshRange=${line.dshRange})`,
-      )
+      assert.equal(c.expect, 'install-ok', `tested dsh ${v} 的格 expect=${c.expect}，应为 install-ok`)
     }
   }
 })
@@ -87,8 +105,8 @@ test('④ 选项 A 路径哨兵（build/lib 引用存在，scripts/ 反漂移）
   assert.ok(!y.includes('scripts/compat-probe'), 'scripts/compat-probe leaked into workflow (D-R6)')
 })
 
-// ⑤ 编排哨兵：workflow 内不得出现 dsh plugin add（Anti-Pattern 3——profile
-//    bootstrap 归 DEV-03/P5，矩阵格只做宿主求值探针）。
+// ⑤ 编排哨兵：workflow 内不得出现无隔离的 dsh plugin add（Anti-Pattern 3——
+//    profile bootstrap 归 DEV-03/P5，矩阵格只做宿主求值探针）。
 test('⑤ 编排哨兵：workflow 内的 dsh plugin add 只允许出现在一次性 DSH_HOME 里（Anti-Pattern 3）', () => {
   // 原意是"矩阵格只做宿主求值探针、不往被测 profile 里装东西"。行级探针需要真装一次，
   // 但必须落在 mktemp 出来的一次性 DSH_HOME（CI_HOME）里——真实 profile 一次都不许碰。
@@ -135,10 +153,11 @@ test('⑦ workflow_dispatch inputs 消费面哨兵（inputs ∩ matrix 条件门
   }
 })
 
-// ⑨ 行级探针接线（2026-11-27 缺口）：workflow 必须调用 build/lib/row-probe.mjs，
-//    且调用落在 install-ok 门内（reject 格不做真实安装，跑它只会误红）。探针本体
+// ⑨ 行级探针接线（2026-11-27 缺口）：workflow 必须调用 build/lib/row-probe.mjs
+//    恰 1 条，且调用落在 file:$PWD 真装之后（七格全部 install-ok，旧「install-ok
+//    门内」判据随 canonical 门行退场，新判据 = 调用行号 > add 行号）。探针本体
 //    单测在 tests/row-probe.test.mjs。
-test('⑨ 行级探针接线（build/lib/row-probe.mjs 调用落在 install-ok 门内）', () => {
+test('⑨ 行级探针接线（build/lib/row-probe.mjs 恰 1 条、file:$PWD 哨兵、调用在 add 之后）', () => {
   const y = readWF()
   const lines = y.split('\n')
   // 安装 spec 必须是 file:（裸目录会走 pnpm 的 link:，不装依赖 → 探针必红）
@@ -148,105 +167,73 @@ test('⑨ 行级探针接线（build/lib/row-probe.mjs 调用落在 install-ok �
     .map((l, i) => ({ l, i }))
     .filter(({ l }) => l.includes('node build/lib/row-probe.mjs'))
   assert.equal(call.length, 1, `row-probe 调用应恰 1 条，实际 ${call.length} 条`)
-  const m = GATE_RE.exec(y)
-  assert.ok(m, 'canonical 门行缺失，无法判定 row-probe 是否在门内')
-  const gateIdx = y.slice(0, m.index).split('\n').length - 1
-  assert.ok(call[0].i > gateIdx, `row-probe 调用在门行之前（L${call[0].i + 1} <= L${gateIdx + 1}）`)
+  const addIdx = lines.findIndex((l) => l.includes('add "file:$PWD"'))
+  assert.ok(addIdx >= 0, 'file:$PWD add 行缺失')
+  assert.ok(call[0].i > addIdx, `row-probe 调用必须落在 file:$PWD add 之后（L${call[0].i + 1} <= L${addIdx + 1}）`)
 })
 
-// ⑧ 门控形态守卫（G-1）：探针 `run: |` 块内「解析树 == matrix.dsh」断言必须被
-//    canonical 门行 `if [ "${{ matrix.expect }}" = "install-ok" ]; then` 门控。
-//    理由是实测的：reject 两格根解析到 manifest exact peer 占位的 0.2.2-rc.1，
-//    无条件断言 ⇒ 首跑即红（直违 SC-5 无红跑历史）。本仓史里「证明断言存在」的
-//    检查被 4 个连续变异（|| 形 / != 反写 / && 形 / brace 形 `[ … ] && { …; exit 2; }`）
-//    逐一绕过，直到门行被整行锚定才收敛——故此处：(1) 端到端锚定 canonical 门行
-//    （不接受任何尾随内容）；(2) `matrix.expect` 在**非注释行**里恰 2 次（门 + 探针调用），
-//    杜绝第二处未门控用法；(3) 解析断言与 `exit 2` 各恰 1 条且都落在（门, 收口 fi）
-//    之间；(4) 逐个拒绝已知退化形态（含「门只在注释里」）。
-const GATE_RE = /^\s+if \[ "\$\{\{ matrix\.expect \}\}" = "install-ok" \]; then$/m
-const GATE_LINE_RE = /^\s+if \[ "\$\{\{ matrix\.expect \}\}" = "install-ok" \]; then$/
-
-test('⑧ G-1 门控形态守卫（canonical gate 端到端锚定，解析断言与 exit 2 在门内）', () => {
+// ⑧ 隔离宿主安装与探针接线守卫（D-03 七格 install-ok 形态；G-1 旧门句式随
+//    (j) 解析树断言一起退场）：(i) 宿主安装只允许 --prefix "$RUNNER_TEMP/dsh-host-…"
+//    隔离目录（无裸 repo 根 npm install … @deepseek-ai/dsh 行）；(ii) 全文零
+//    --force 与 --legacy-peer-deps（Pitfall 4 根治：exact peer 只在隔离目录内解析，
+//    不抢本仓根）；(iii) compat-probe 与 row-probe 调用各恰 1 条且都带
+//    --host "$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}"；(iv) 非注释行 matrix.expect
+//    恰出现 1 次（compat-probe --expect 调用行；include 格用字面 expect: install-ok
+//    不再走变量）。旧 G-1 守卫防的「未门控 exit 2 弄红 reject 格」在零 reject 格矩阵
+//    下不存在，其语义由探针内 hostVersion === --dsh 守卫承接（T-2-03/Pitfall 4）。
+test('⑧ 隔离宿主安装与探针接线守卫（零 repo 根安装 / 零 --force / 双 --host / matrix.expect 恰 1）', () => {
   const y = readWF()
   const lines = y.split('\n')
-
-  // (1) canonical 门行存在，且整行锚定——尾随 junk、`||`/`!=`/`&&`/brace 形均在此红。
-  const m = GATE_RE.exec(y)
-  assert.ok(
-    m,
-    'canonical 门行缺失或非整行锚定：期望 /^\\s+if \\[ "${{ matrix.expect }}" = "install-ok" \\]; then$/m '
-      + '（`||` / `!=` / `&&` / `[ … ] && { … }` 等退化形态一律不接受）',
-  )
-  const gateIdx = y.slice(0, m.index).split('\n').length - 1
-  const gateLine = lines[gateIdx]
-
-  // 唯一性：全文件只允许一行「if [ … matrix.expect …」形态，防止旁路门。
-  const gateish = lines
-    .map((l, i) => ({ l, i }))
-    .filter(({ l }) => /^\s*if\s+\[/.test(l) && l.includes('matrix.expect'))
-  assert.equal(
-    gateish.length, 1,
-    `matrix.expect 门行应恰 1 行，实际 ${gateish.length} 行（L${gateish.map((g) => g.i + 1).join('/L')}）`,
-  )
-  assert.equal(gateish[0].i, gateIdx, '命中的 canonical 门行不是唯一的 matrix.expect 门行')
-
-  // (2) 全文件 `matrix.expect` 恰 2 次（门 + 探针调用），无第二处未门控用法。
-  //     注释行不计：未来某条 `# … matrix.expect …` 说明不该让本断言误红。
   const codeText = lines.filter((l) => !/^\s*#/.test(l)).join('\n')
+
+  // (i) 宿主安装行必须落在 RUNNER_TEMP 隔离目录（--prefix 前缀锚定），无裸 repo 根安装
+  const hostInstalls = lines.filter((l) => /npm\s+install\b/.test(l) && l.includes('@deepseek-ai/dsh'))
+  assert.equal(hostInstalls.length, 1, `宿主安装行应恰 1 条，实际 ${hostInstalls.length} 条`)
+  for (const l of hostInstalls) {
+    assert.ok(
+      l.includes('--prefix "$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}"'),
+      '宿主安装行必须带 --prefix "$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}" 隔离目录：' + l.trim(),
+    )
+  }
+
+  // (ii) 全文零 --force / --legacy-peer-deps（Pitfall 4 已由隔离目录安装根治，不得回退）
+  assert.ok(!codeText.includes('--force'), 'workflow 出现 --force（Pitfall 4 已由隔离目录安装根治，不得回退）')
+  assert.ok(!codeText.includes('--legacy-peer-deps'), 'workflow 出现 --legacy-peer-deps（实测会跳过 host peer 使探测缺件）')
+
+  // (iii) 双探针各恰 1 条，均指向隔离宿主目录
+  const compatCalls = lines.filter((l) => l.includes('node build/lib/compat-probe.mjs'))
+  assert.equal(compatCalls.length, 1, `compat-probe 调用应恰 1 条，实际 ${compatCalls.length} 条`)
+  assert.ok(
+    compatCalls[0].includes('--host "$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}"'),
+    'compat-probe 调用缺 --host 隔离目录：' + compatCalls[0].trim(),
+  )
+  const rowCalls = lines.filter((l) => l.includes('node build/lib/row-probe.mjs'))
+  assert.equal(rowCalls.length, 1, `row-probe 调用应恰 1 条，实际 ${rowCalls.length} 条`)
+  assert.ok(
+    rowCalls[0].includes('--host "$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}"'),
+    'row-probe 调用缺 --host 隔离目录：' + rowCalls[0].trim(),
+  )
+
+  // (iv) 非注释行 matrix.expect 恰 1 次（compat-probe --expect 调用行；include 格用字面 expect: install-ok）
   const expectUses = [...codeText.matchAll(/matrix\.expect/g)].length
   assert.equal(
-    expectUses, 2,
-    `非注释行里 matrix.expect 应恰出现 2 次（门 + 探针调用），实际 ${expectUses} 次`
-      + `${expectUses > 2 ? '——疑似新增未门控用法' : ''}`,
+    expectUses, 1,
+    `非注释行里 matrix.expect 应恰出现 1 次（compat-probe --expect 调用行），实际 ${expectUses} 次`,
   )
+})
 
-  // (3) 解析断言 + exit 2 各恰 1 条，且都在（门行, 收口 fi）之间。
-  const gateIndent = gateLine.match(/^\s*/)[0].length
-  const closingFi = lines.findIndex(
-    (l, i) => i > gateIdx && l.trim() === 'fi' && (l.match(/^\s*/)[0].length <= gateIndent),
-  )
-  assert.ok(
-    closingFi > gateIdx,
-    `门行 L${gateIdx + 1}（indent ${gateIndent}）之后找不到同层收口 fi`,
-  )
+// ⑩ WR-06 矩阵轴回溯的负向自测（plugin-boot ② 纪律：新守卫必须自带负向对照，
+//    防止守卫退化成永真）：导出纯函数 matrixTraceability 对注入幽灵轴的 pins
+//    判 ok:false 且 ghosts 回显该值；本仓真值 pins 全回溯（ok:true、ghosts 空）。
+test('⑩ WR-06 幽灵轴负向自测（matrixTraceability 回显 ghost；本仓真值全回溯）', () => {
+  const pins = JSON.parse(readFileSync(PIN, 'utf8'))
+  assert.deepEqual(matrixTraceability(pins), { ok: true, ghosts: [] }, '本仓真值 pins 必须全回溯')
 
-  const resolveHits = lines
-    .map((l, i) => ({ l, i }))
-    .filter(({ l }) => l.includes("require.resolve('@deepseek-ai/dsh-skill-filesystem/package.json')"))
-  assert.equal(resolveHits.length, 1, `解析断言（require.resolve … package.json）应恰 1 条，实际 ${resolveHits.length} 条`)
-  assert.ok(
-    resolveHits[0].l.includes('RESOLVED'),
-    `解析断言行未绑定到 RESOLVED：'${resolveHits[0].l.trim()}'`,
-  )
-  assert.ok(
-    resolveHits[0].i > gateIdx && resolveHits[0].i < closingFi,
-    `解析断言在门控区外：L${resolveHits[0].i + 1} 不落在（L${gateIdx + 1}, L${closingFi + 1}）内`,
-  )
-
-  const exitHits = lines
-    .map((l, i) => ({ l, i }))
-    .filter(({ l }) => /^\s*exit 2\s*$/.test(l))
-  assert.equal(exitHits.length, 1, `exit 2 应恰 1 条（未门控的 exit 2 会让 reject 格红），实际 ${exitHits.length} 条`)
-  assert.ok(
-    exitHits[0].i > gateIdx && exitHits[0].i < closingFi,
-    `exit 2 被挪到门控区外：L${exitHits[0].i + 1} 不落在（L${gateIdx + 1}, L${closingFi + 1}）内`
-      + '——reject 格会解析失败并 exit 2，首跑即红',
-  )
-
-  // (4) 逐个拒绝已知退化形态（每个都给可区分的红消息）。
-  assert.ok(!gateLine.includes('||'), `门行含 '||'（fail-open 形态）：'${gateLine.trim()}'`)
-  assert.ok(!gateLine.includes('!='), `门行含 '!='（条件反写形态）：'${gateLine.trim()}'`)
-  assert.ok(!gateLine.includes('&&'), `门行含 '&&'（组合条件形态）：'${gateLine.trim()}'`)
-  assert.equal(
-    GATE_LINE_RE.exec(gateLine)?.[0], gateLine,
-    `门行未整行匹配 canonical 形态（尾随 junk）：'${gateLine}'`,
-  )
-  const braceForm = lines
-    .map((l, i) => ({ l, i }))
-    .filter(({ l }) => /^\s*if\s+\[.*\]\s*&&\s*\{/.test(l))
-  assert.equal(
-    braceForm.length, 0,
-    `出现 brace 形门（\`[ … ] && { …; exit 2; }\`，曾在「证明断言存在」检查下漏过）：`
-      + `L${braceForm.map((b) => b.i + 1).join('/L')}`,
-  )
+  const ghosted = {
+    ...pins,
+    matrix: { ...pins.matrix, dsh: [...pins.matrix.dsh, '0.9.9-dsh099'] },
+  }
+  const r = matrixTraceability(ghosted)
+  assert.equal(r.ok, false, `注入幽灵轴后应判 ok:false，实际 ${JSON.stringify(r)}`)
+  assert.deepEqual(r.ghosts, ['0.9.9-dsh099'], 'ghosts 必须回显未回溯的幽灵轴值')
 })

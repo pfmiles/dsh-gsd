@@ -19,12 +19,18 @@ jobs:
       # build.mjs 与 gates A/B/C（回滚能力），不是支持声明：README 不得据此声称支持
       # 1.20.1 引擎。旁证：该格产物版本串是当前发布版本串而引擎是上一版，本就不可能是
       # 发布物；本地缓存只存当前引擎的 tgz，故该格在 CI 必然走在线取件档。
+      # dsh 轴六格是「阳性实测备忘格」（D-03）：逐值回溯 pins.tested 的 rc 级实测备忘，
+      # 全部 expect: install-ok（"*" 全量放行后矩阵不再有 reject 格）；负向对照由
+      # tests/bridge-gate.test.mjs 的 doctored fixture 承担机制回归，不进矩阵。
       matrix:
         include:
+          - { dsh: "0.2.2-rc.1", gsd: "1.23.0", expect: install-ok }
+          - { dsh: "0.2.2-rc.2", gsd: "1.23.0", expect: install-ok }
+          - { dsh: "0.2.2-rc.3", gsd: "1.23.0", expect: install-ok }
+          - { dsh: "0.2.2-rc.4", gsd: "1.23.0", expect: install-ok }
           - { dsh: "0.2.2-rc.5", gsd: "1.23.0", expect: install-ok }
+          - { dsh: "0.2.1-rc.5", gsd: "1.23.0", expect: install-ok }
           - { dsh: "0.2.2-rc.5", gsd: "1.20.1", expect: install-ok }
-          - { dsh: "0.2.1-rc.5", gsd: "1.23.0", expect: reject }
-          - { dsh: "0.2.1-rc.5", gsd: "1.20.1", expect: reject }
     steps:
       # steps 级条件门（job 级 if: 无 matrix context，GitHub 语义/actionlint 双确认）：
       # 空 inputs（push/PR 默认）→ 恒真全跑；手动 override 时定向跑匹配格，其余格跳过。
@@ -37,30 +43,29 @@ jobs:
       - name: pins 对齐校验（仓库侧静态）
         if: ${{ (!inputs.dsh || inputs.dsh == matrix.dsh) && (!inputs.gsd || inputs.gsd == matrix.gsd) }}
         run: node build/lib/check-pins.mjs --offline
-      - name: 宿主求值探针（install-ok/reject）
+      - name: 宿主求值探针（隔离宿主安装 + compat-probe + row-probe）
         if: ${{ (!inputs.dsh || inputs.dsh == matrix.dsh) && (!inputs.gsd || inputs.gsd == matrix.gsd) }}
         run: |
-          npm install --no-save --ignore-scripts --no-package-lock @deepseek-ai/dsh@${{ matrix.dsh }}
-          # (j) 的字符串预测 == 实际解析树。仅 install-ok 格：reject 格的根 peer 由 exact
-          # 声明占位，根层解析到的是宿主行之外的版本，属预期（详见 03-PATTERNS ⛔-B）。
-          if [ "${{ matrix.expect }}" = "install-ok" ]; then
-            RESOLVED="$(node -p "require(require.resolve('@deepseek-ai/dsh-skill-filesystem/package.json')).version" 2>/dev/null || true)"
-            if [ "$RESOLVED" != "${{ matrix.dsh }}" ]; then
-              echo "compat-matrix: resolved dsh-skill-filesystem '${RESOLVED:-<unresolvable>}' != matrix.dsh '${{ matrix.dsh }}' — install tree does not match the matrix cell" >&2
-              exit 2
-            fi
-            echo "compat-matrix: resolved peer ${RESOLVED} == matrix.dsh ${{ matrix.dsh }}"
-            # 行级探针：真装一次（一次性 DSH_HOME），再按宿主规则验 patch 两行会不会被禁用。
-            # compat-probe 只看插件自己的 manifest；hooks 桥是另一个包，宿主比对的是它的
-            # exact peer —— 2026-11-27 在 0.2.2-rc.5 上实测到"装得上但桥行被 disable"。
-            CI_HOME="$(mktemp -d)"
-            # 必须带 file: 前缀：`dsh plugin add <目录>` 在全新 DSH_HOME 里会走 pnpm 的
-            # link:（符号链接、**不装依赖**），桥包解析不到，行级探针必红。file: 才是
-            # 与 profile 安装一致的"复制 + 装依赖"语义（2026-11-27 实测）。
-            DSH_HOME="$CI_HOME" ./node_modules/.bin/dsh plugin --profile rowprobe add "file:$PWD" >/dev/null
-            node build/lib/row-probe.mjs --profile "$CI_HOME/profiles/rowprobe" --dsh ${{ matrix.dsh }}
-          fi
-          node build/lib/compat-probe.mjs --dsh ${{ matrix.dsh }} --expect ${{ matrix.expect }}
+          # 宿主一律装进 RUNNER_TEMP 隔离目录（--prefix）：repo 根零宿主安装、零
+          # --force / 零 --legacy-peer-deps；exact peer 只在隔离目录内解析，不抢本仓根。
+          mkdir -p "$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}"
+          npm install --prefix "$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}" --no-save --ignore-scripts --no-package-lock @deepseek-ai/dsh@${{ matrix.dsh }} --registry=https://registry.npmjs.org/
+          # compat-probe：宿主求值探针，hostVersion === --dsh 守卫承接原 (j) 解析树断言
+          # 的「安装树必须是被测格版本」语义（探针内 fail-closed，非解析树字符串比对）。
+          node build/lib/compat-probe.mjs --dsh ${{ matrix.dsh }} --expect ${{ matrix.expect }} --host "$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}"
+          # 行级探针：真装一次（一次性 DSH_HOME），再按宿主规则验 patch 两行会不会被禁用。
+          # compat-probe 只看插件自己的 manifest；hooks 桥是另一个包，2026-11-27 在
+          # 0.2.2-rc.5 上实测到"装得上但桥行被 disable"（行改指后由 same-manifest 判定守护）。
+          # 必须带 file: 前缀：`dsh plugin add <目录>` 在全新 DSH_HOME 里会走 pnpm 的
+          # link:（符号链接、**不装依赖**），桥包解析不到，行级探针必红。file: 才是
+          # 与 profile 安装一致的"复制 + 装依赖"语义（2026-11-27 实测）。
+          PATH="$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}/node_modules/.bin:$PATH"
+          CI_HOME="$(mktemp -d)"
+          DSH_HOME="$CI_HOME" dsh plugin --profile rowprobe add "file:$PWD" >/dev/null
+          node build/lib/row-probe.mjs --profile "$CI_HOME/profiles/rowprobe" --dsh ${{ matrix.dsh }} --host "$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}"
+          # 隔离宿主目录传给后续步骤：全量测试步里 host-gated 用例（bridge-gate/…）
+          # 经 DSH_INSTALL_DIR 定位真实宿主并实跑（不是 repo node_modules）。
+          echo "DSH_INSTALL_DIR=$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}" >> "$GITHUB_ENV"
       - name: build + gates（GSD 轴，gate A/B/C 内嵌）
         if: ${{ (!inputs.dsh || inputs.dsh == matrix.dsh) && (!inputs.gsd || inputs.gsd == matrix.gsd) }}
         run: GSD_VERSION=${{ matrix.gsd }} node build.mjs

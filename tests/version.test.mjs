@@ -4,7 +4,8 @@
 // 覆盖 plan 02-02 Task 1 的三组断言：① 合法拆解为 {gsd, rev, line}、② 非法形态
 // 判 null（带点线号/rev 混字母/两位线号/rev 非数字/纯 gsd/空 rev，另含 02-02 执行期
 // 从 README 快速开始安装示例现取的迁移前旧编码样本）、③ validateVersion 以
-// build/assets/pins.json 为真值（行存在且非 <unsupported>、gsd-ver 在 matrix.gsd 轴）。
+// build/assets/pins.json 为真值（行存在、gsd-ver 在 matrix.gsd 轴；08.1-02 起
+// 021 行已整体退役，pins.lines 只剩 022 发行行）。
 // 方案解析只有 build/lib/check-pins.mjs 一处实现——本测试只消费导出，不复刻正则
 // （02-PATTERNS key_link：共享解析真值）。
 import { test } from 'node:test'
@@ -47,12 +48,14 @@ test('② 非法形态判 null：排序病理编码 + 迁移前旧编码', () =>
   }
 })
 
-test('③ validateVersion 真值：pins.json 行存在 / 支持窗 / matrix.gsd 轴', () => {
+test('③ validateVersion 真值：pins.json 行存在 / matrix.gsd 轴', () => {
+  assert.equal(pins.lines['021'], undefined, '021 行已退役（build/assets/pins.json 不再含 021 行）')
   assert.equal(validateVersion('1.20.1-1.dsh022', pins), true, '当前行 + 轴内 gsd 应为 true')
+  assert.equal(validateVersion('1.23.0-1.dsh022', pins), true, '当前行 + 当前 gsd 轴值应为 true')
   assert.equal(
     validateVersion('1.20.1-1.dsh021', pins),
     false,
-    "021 行 dshRange === '<unsupported>'（前一行负向格）",
+    '021 行已退役（行不存在，pins.lines 只剩 022）',
   )
   assert.equal(validateVersion('1.16.0-1.dsh022', pins), false, 'gsd 1.16.0 不在 matrix.gsd 轴')
   assert.equal(validateVersion('0.1.0-gsd1.20.1', pins), false, '迁移前旧编码不可解析')
