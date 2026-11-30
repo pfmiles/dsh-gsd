@@ -72,12 +72,21 @@ v2.0 起插件注册一个 agent 可调用的工具 **`read_context_budget`**：
 
 ## 环境要求
 
-- DeepSeek Harness **`0.2.2-rc.5`**（`engines.dsh` 精确钉住，不满足会拒绝安装）
-- 兼容策略是 **pin-per-rc**：一个插件 `rev` 只服务一个宿主 rc，`dsh-gsd` 与 hooks 桥（`@deepseek-ai/dsh-hooks-claude-code`）钉同一个版本。宿主升级后先装对应 rev 的插件再开始工作；rev ↔ 宿主版本对应关系见上表与 `CHANGELOG.md`
+- **本插件不设版本闸**：`engines.dsh` 为 `"*"` 全量放行，任何 DSH 版本均可安装（宿主 `allow-version` 豁免从此不再需要）；下表只是实测备忘，未实测版本不保证 hooks/工具行为
+
+| DSH 版本（实测） | 建议的 dsh-gsd |
+| ---------------- | -------------- |
+| `0.2.2-rc.1` | `1.23.0-1.dsh022` |
+| `0.2.2-rc.2` | `1.23.0-1.dsh022` |
+| `0.2.2-rc.3` | `1.23.0-1.dsh022` |
+| `0.2.2-rc.4` | `1.23.0-1.dsh022` |
+| `0.2.2-rc.5` | `1.23.0-1.dsh022` |
+| `0.2.1-rc.5` | `1.23.0-1.dsh022` |
+
 - Node ≥ 24
 - macOS / Linux / WSL
 
-> 宿主与插件版本必须成对：宿主升级而插件未跟上时会被 `engines.dsh` 拒绝——这是刻意的 fail-closed，避免"技能在、守卫静默失效"。版本不匹配被 `engines.dsh` 拒绝时，宿主给出的 `allow-version` 是**显式风险豁免**（精确 name@version × 精确 DSH 版本 + acceptRisk）——本插件不推荐使用，也绝不会自动触发。
+> **占位版本警示**：`0.0.0-stage` 是发布占位版本、不含任何功能，请勿显式安装；始终使用裸名 `dsh plugin add dsh-gsd`（走 dist-tags latest）。
 
 ## 当前状态
 
@@ -179,12 +188,21 @@ Disable it with a row config override (`id: gsd` → `config: { contextBudget: f
 
 ## Requirements
 
-- DeepSeek Harness **`0.2.2-rc.5`** (`engines.dsh` pins it exactly; incompatible hosts are rejected)
-- The policy is **pin-per-rc**: one plugin `rev` serves exactly one host rc, and the hooks bridge (`@deepseek-ai/dsh-hooks-claude-code`) is pinned to that same version. After a host upgrade, install the plugin `rev` for that host before starting work; the rev ↔ host mapping lives in the table above and in `CHANGELOG.md`
+- **This plugin has no version gate**: `engines.dsh` is `"*"`, so any DSH version can install (the host `allow-version` exemption is no longer needed); the table below is a tested memo only — untested versions do not guarantee hooks/tool behaviour
+
+| Tested DSH version | Suggested dsh-gsd |
+| ------------------ | ----------------- |
+| `0.2.2-rc.1` | `1.23.0-1.dsh022` |
+| `0.2.2-rc.2` | `1.23.0-1.dsh022` |
+| `0.2.2-rc.3` | `1.23.0-1.dsh022` |
+| `0.2.2-rc.4` | `1.23.0-1.dsh022` |
+| `0.2.2-rc.5` | `1.23.0-1.dsh022` |
+| `0.2.1-rc.5` | `1.23.0-1.dsh022` |
+
 - Node ≥ 24
 - macOS / Linux / WSL
 
-> Host and plugin versions must move together: if the host upgrades ahead of the plugin, installation is rejected by `engines.dsh` — deliberate fail-closed behaviour that avoids "skills present, guards silently off". When a mismatch is rejected via `engines.dsh`, the host-offered `allow-version` is an **explicit risk exemption** (exact name@version × exact DSH version + acceptRisk) — this plugin does not recommend it and never triggers it automatically.
+> **Placeholder warning**: `0.0.0-stage` is a publishing placeholder with no functionality — never install it explicitly; always use the bare name `dsh plugin add dsh-gsd` (follows dist-tags latest).
 
 ## Status
 

@@ -1,7 +1,8 @@
 // tests/docs-consistency.test.mjs — 文档/清单一致性静态防线（per-commit 秒级反馈回路）。
 //
 // 覆盖 plan 02-02 Task 2 的①-⑦断言面：① VER-04 engines.node ↔ README 双语 Node ≥ 24；
-// ② VER-01 engines.dsh 窗口串双语声明且与 pins.json lines.022.dshRange 等值；
+// ② PKG-02 engines.dsh === "*" 且 README 双语含 D-04 无闸声明与实测建议表锚（值读自 pins.tested，
+// 08.1-03 重写——旧体 includes(range)/split(range) 在 "*" 下是假绿/荒谬锚，与替代锚同波落地，Pitfall 5）；
 // ③ README/BUILD 全部 dsh-gsd@ 示例 parseVersion 合法；④ 迁移前旧编码零出现；
 // ⑤ refuse-by-design：range/tag 安装规格零出现；⑥ Pitfall 7 哨兵（version 已迁新方案
 // 且 private 已移除——发布态哨兵，`private` 键必须整键删除）；⑦ allow-version 风险声明双语存在。
@@ -13,6 +14,8 @@
 // 顶层注册行（`test(` / `test.skip(` / `test.todo(` / `test.only(`）总数相等（该断言
 // **包含它自己**，见文件末尾注释；口径残差也在那里说明）。
 // ⑰⑱（08）：README 双语双层分工锚 + build.mjs 注入文案锚。
+// ⑲⑳（D-04，08.1-03）：README 双语无闸声明锚（engines.dsh "*" 全量放行）+ 实测建议表双语锚
+// （六值逐字等于 pins.tested、建议列等于 pins.version——README 表 ↔ pins.tested ↔ 本锚 ↔ compat-matrix 七格四向单真值）。
 // 版本号解析只消费 build/lib/check-pins.mjs 导出（单一真值，02-PATTERNS key_link）。
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -50,15 +53,21 @@ test('① VER-04：engines.node === ">=24" 且 README 双语两段各自声明 N
   assert.ok(readmeEn.includes('Node ≥ 24'), 'README 英文段缺 Node ≥ 24 声明')
 })
 
-test('② VER-01：engines.dsh 窗口串双语声明且与 pins.json lines.022.dshRange 等值', () => {
-  const range = pins.lines['022'].dshRange
-  assert.equal(pkg.engines.dsh, range, 'package.json engines.dsh 与 pins.json 漂移')
-  assert.ok(readmeZh.includes(range), 'README 中文段缺 engines.dsh 窗口串')
-  assert.ok(readmeEn.includes(range), 'README 英文段缺 engines.dsh 窗口串')
-  assert.ok(
-    readme.split(range).length - 1 >= 2,
-    '窗口串在 README 出现次数 <2（双语声明计数）',
-  )
+test('② PKG-02：engines.dsh === "*" 且 README 双语含 D-04 无闸声明与实测建议表锚（值读自 pins.tested）', () => {
+  assert.equal(pkg.engines.dsh, '*', 'package.json engines.dsh 不再是 "*"（D-01 全量放行）')
+  assert.equal(pins.lines['022'].dshRange, '*', 'pins.json lines.022.dshRange 与 engines.dsh 漂移')
+  for (const [name, half] of [['zh', readmeZh], ['en', readmeEn]]) {
+    assert.ok(
+      half.includes('不设版本闸') || half.includes('no version gate'),
+      `README ${name} 段缺 D-04 无闸声明句`,
+    )
+    for (const v of pins.tested['@deepseek-ai/dsh']) {
+      assert.ok(
+        half.includes(`| \`${v}\` | \`${pins.version}\` |`),
+        `README ${name} 段缺实测建议表行 | \`${v}\` | \`${pins.version}\` |（值须逐字读自 pins）`,
+      )
+    }
+  }
 })
 
 test('③ 示例方案合法性：README/BUILD 全部 dsh-gsd@ 示例可被 parseVersion 拆解', () => {
@@ -630,4 +639,43 @@ test('⑰ README 双语双层分工锚：双层分工段 + ratio 空间限定 + 
     neededReserved >= 9000 && neededReserved <= 12000,
     `42% 例证反推 reservedOutput=${neededReserved.toFixed(1)}，超出宿主合理区间 [9000, 12000]——README 例证与公式自述参数不自洽（D-10）`,
   )
+})
+
+// ⑲（D-04，08.1-03）：README 双语无闸声明锚——`engines.dsh` `"*"` 全量放行、
+// allow-version 不再需要、未实测不保证行为（双语双半循环 + 语言判别，样式同 ⑰）。
+test('⑲ D-04 无闸声明双语锚：engines.dsh "*" 全量放行 + 实测备忘口径', () => {
+  for (const [name, half] of [['zh', readmeZh], ['en', readmeEn]]) {
+    assert.ok(half.includes('`engines.dsh`'), `README ${name} 段缺 engines.dsh 声明（D-04）`)
+    assert.ok(half.includes('"*"'), `README ${name} 段缺 \`"*"\` 全量放行字面（D-01 朴素 JSON 字符串形态）`)
+    assert.ok(half.includes('allow-version'), `README ${name} 段缺 allow-version 豁免不再需要语句（与 ⑦ 同锚）`)
+    assert.ok(
+      half.includes('任何 DSH 版本') || half.includes('any DSH version'),
+      `README ${name} 段缺「任何 DSH 版本均可安装」全量放行句`,
+    )
+    assert.ok(
+      half.includes('未实测版本不保证') || half.includes('untested versions do not guarantee'),
+      `README ${name} 段缺「未实测版本不保证行为」诚实口径句`,
+    )
+  }
+  // 语言判别：两种语言各有自己的无闸声明字面（防「把 zh 半复制到 en 半」式假双语）。
+  assert.ok(readmeZh.includes('不设版本闸'), 'README 中文段缺「不设版本闸」字面（D-04）')
+  assert.ok(readmeEn.includes('no version gate'), 'README 英文段缺「no version gate」字面（D-04）')
+})
+
+// ⑳（D-04，08.1-03）：README 双语实测建议表锚——六行 dsh 版本逐字等于
+// pins.tested(@deepseek-ai/dsh) 六值、建议列逐字等于 pins.version；轴值零硬编码。
+test('⑳ D-04 实测建议表双语锚：六值逐字等于 pins.tested、建议列等于 pins.version', () => {
+  const tested = pins.tested['@deepseek-ai/dsh']
+  assert.ok(Array.isArray(tested) && tested.length === 6, 'pins.tested(@deepseek-ai/dsh) 应为 6 值备忘')
+  for (const [name, half] of [['zh', readmeZh], ['en', readmeEn]]) {
+    for (const v of tested) {
+      assert.ok(
+        half.includes(`| \`${v}\` | \`${pins.version}\` |`),
+        `README ${name} 段实测建议表缺行 | \`${v}\` | \`${pins.version}\` |（六值必须逐字等于 pins.tested）`,
+      )
+    }
+  }
+  // 语言判别：表头双语各自在场。
+  assert.ok(readmeZh.includes('DSH 版本（实测）'), 'README 中文段缺实测建议表表头')
+  assert.ok(readmeEn.includes('Tested DSH version'), 'README 英文段缺实测建议表表头')
 })

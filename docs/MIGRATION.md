@@ -413,19 +413,19 @@ DSH 的版本兼容判定在**四个不同时机**触发，四层的可观察后
 | ① preflight | `dsh: installation rejected:` … 紧跟 `dsh: nothing was installed.` | 目标是 registry / 目录形态的 spec，其 manifest 的 `engines.dsh` 不满足当前 DSH 版本，**装之前**就拒绝 | 见下面「修复路径」第 1 条 |
 | ② post-install | `dsh: installation rejected:`（warning 出现两次）紧跟 `dsh: restored package.json, pnpm-lock.yaml, and node_modules.` | 目标是本地 `.tgz`：pnpm 先真装、随后回滚；`node_modules` **会留在盘上** | 同上；别把回滚读成"装上了" |
 | ③ load | `dsh: skipping profile bundle "<name>": …`（**stderr**，整段只有一行） | 已装的 bundle 在加载 / `--dump-config` 时判定不满足，整个 bundle 被跳过；stdout 少若干行，`dsh.profile.bundles` 原样不动 | 同上；**退出码仍是 0**——判据只能是 stderr + 层数 + row 集合 |
-| ③′ load | MEASURED: dsh: disabling profile plugin row "gsd-hooks-bridge": Plugin @deepseek-ai/dsh-hooks-claude-code@0.2.2-rc.1 is incompatible with dsh 0.2.2-rc.1: requirements {"engines.dsh":">=9.0.0"}. Running it may cause crashes or data loss. Update the plugin or install a plugin version compatible with this dsh runtime. To accept this risk explicitly, grant the exact-version exemption for @deepseek-ai/dsh-hooks-claude-code@0.2.2-rc.1 on dsh 0.2.2-rc.1 with `dsh plugin allow-version` or the plugin manager, then retry the installation or restart dsh. Exact-version exemption: not active.（本机 boot 实测到的逐字原文） | 行被合成了，但它指向的包（这里是 bridge 包 `@deepseek-ai/dsh-hooks-claude-code`）manifest 不满足；该行被标 `disabled`，**不写回任何文件** | 同上；症状是"静默无守卫"，不是报错 |
+| ③′ load | 本机 boot 实测（2026-11-13 drill，桥行逐字禁用文案的原文见本节开头所指的 DRILL-2 段）：**旧形态**里 hooks 行被宿主禁用时会打出一条「插件不兼容 → row 被禁用」的 stderr 文案（桥包精确 pin peer 不满足）。桥行改指本包导出 + `engines.dsh` `"*"` 全放行之后，这一形态**不再由本包触发**——但代价反转成「**守卫可能静默失效**」的静默风险告知：装得上 ≠ 行为有保证（未实测组合下 hooks/工具行为没人测过） | 旧：行被合成，但它指向的包（桥包 `@deepseek-ai/dsh-hooks-claude-code`）manifest 不满足；该行被标 `disabled`，**不写回任何文件**。新：两行都读本包 manifest，`"*"` 恒过、无行会被禁用 | 旧：同 ③；症状是"静默无守卫"，不是报错。新：按 README 实测建议表选版本；未实测组合装得上但 hooks/工具行为不保证 |
 
-**为什么第 ③ 行要单独标"退出码仍是 0"**：`--dump-config` 与 boot 在 bundle 被跳过时依旧成功退出，`dsh --profile … --dump-config && echo ok` 这类判据会把坏状态判绿。本机实测这一形态是：`EXIT=0`、标头 25 → 24、stdout 1255 → 1243 行、`# == dsh-gsd` 标签消失、`- id: gsd` 行数为 0、stderr 恰一行。判据只能是这四个量（stderr 非空 / 标头 `H1 = H0 − 1` / 每个期望 bundle 的标签**出现** / row id 集合），且标头数只能与**同一个 home 自己的**基线比，不能与 `dsh.profile.bundles` 的长度比。
+**为什么第 ③ 行要单独标"退出码仍是 0"**：`--dump-config` 与 boot 在 bundle 被跳过时依旧成功退出，`dsh --profile … --dump-config && echo ok` 这类判据会把坏状态判绿。本机实测这一形态是：`EXIT=0`、标头 25 → 24、stdout 1255 → 1243 行、`# == dsh-gsd` 标签消失、`- id: gsd` 行数为 0、stderr 恰一行。判据只能是这四个量（stderr 非空 / 标头 `H1 = H0 − 1` / 每个期望 bundle 的标签**出现** / row id 集合），且标头数只能与**同一个 home 自己的**基线比，不能与 `dsh.profile.bundles` 的长度比。**③′ 是同一条纪律的另一面**：`"*"` 全放行之后，未实测组合的安装**必然** exit 0 且不再携带「行被禁用」的红旗——坏掉的只可能是守卫行为本身，而那是退出码看不见的一层；静默失效风险的唯一防线是 README 实测建议表 + CI 矩阵的全部实测格。
 
 ### pin 对齐策略与静态门的边界
 
 `build/assets/pins.json` 是**行 ↔ pin 的唯一真源**（`lines.<line>.bridge` / `lines.<line>.peer` / `lines.<line>.dshRange`），`package.json` 是执行真值，`node build/lib/check-pins.mjs --offline` 是两者之间的静态门。步骤 (j) 把 `package.json` 的 peer 拼成 `"<name> <range>"`，与 `lines.022.peer` **逐字**比较，不相等即 exit 2 并打印失配串；本机实测把该值注入成 `0.2.2-rc.2` 后得到 exit 2 与一行 `check-pins: peerDependencies @deepseek-ai/dsh-skill-filesystem mismatch — …`。
 
-**这条门有明确的边界**：该 peer 只被 `check-pins` 步骤 (j) 消费。DSH 的兼容判定在包自带 `engines.dsh` 时**直接返回、完全不读 `peerDependencies`**，所以改 `pins.json` / 改 peer **只会让 CI 变红，产不出任何运行时症状**。运行时症状只能从「已装包自己的 `engines.dsh`」或「bridge 包的 manifest」注入——上面四层门里的 ③ / ③′ 两行就是这么测出来的。把静态门当成运行时门，会得到一个"CI 全绿、装上却少一层"的发布。
+**这条门现在的边界**：本包 `engines.dsh` 为 `"*"`，兼容预检对它**恒过**——旧形态的「从已装包自己的 engines 或 bridge 包的 manifest 注入运行时症状」不再可能，上面四层门里 ③ / ③′ 两行的旧触发面全部退场（③′ 行上表的旧文案是 drill 当刻的历史症状，不是现状）。静态门（`check-pins` 的 peer/pins 对照）的职责随之收窄为「发布组合确定性」（D-06），不再决定安装成败；改 `pins.json` / 改 peer **只会让 CI 变红，产不出任何运行时症状**。剩下的唯一风险形态是**未实测组合下的守卫行为不保证**——装得上，但 hooks/工具行为没人测过。把静态门当成运行时门，会得到一个"CI 全绿、装上却少一层"的发布，这句话现在应读作：**全部矩阵格实测过，才叫有保证**。
 
 ### 修复路径（按推荐顺序）
 
-1. **装与 DSH 运行时匹配的版本**（首选）。匹配窗口由 `build/assets/pins.json` 的 `dshRange` 定义，运行时版本用 `dsh --version` 取；升级与回滚都只是换一个精确版本号。
+1. **按实测建议表选版本**（首选）。本包不再设匹配窗口：`engines.dsh` 为 `"*"` 全放行，任何 DSH 版本都装得上；README 的实测建议表给出「已实测 dsh 版本 → 建议 dsh-gsd 版本」，未实测组合装得上但 hooks/工具行为不保证。升级与回滚仍然是换一个精确版本号。
 2. **`allow-version`：显式承担风险的精确二元组豁免**（次选）。`dsh plugin --profile <p> allow-version <name>@<ver> --dsh-version <exact> --accept-risk` 会写进 `<profile>/compatibility.json`；它只对**这一个包版本 × 这一个 DSH 版本**生效，**升级任一版本即失效**，且宿主会明确警告可能崩溃或损坏数据。它不是让兼容门变绿的手段，是一次被记录下来的风险接受。
 3. **绝不 `--force`**。`--force` 是 pnpm 的解析开关，不改变 DSH 的判定；它只会让不兼容的包被装上，然后在 load 层被静默跳过——得到"装上了但没生效"的假象，比装不上更难排查。
 
