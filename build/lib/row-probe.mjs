@@ -8,6 +8,10 @@
 // 放行两行；若哪一行解析到别的包或别的版本（same-manifest 漂移），"装得上"不等于
 // "行活得下来"（2026-11-27 在 dsh 0.2.2-rc.5 上实测到桥行被 disable 就是该缺口）。
 // compat-probe 只看插件自己的 manifest，故补这一层。
+// WR-02（评审修复）：除 manifest 求值外，桥行模块本体（dsh-gsd/bridge）还要真
+// import 一次并断言四个 re-export 导出名在场——此前探针对行模块零装载，bridge.js
+// 一旦断（上游导出面变化 / registry 重发坏包）所有门仍全绿而用户 boot 静默失效。
+// 失败记 row-load finding、exit 2（fail-closed）。
 //
 // Usage: node build/lib/row-probe.mjs --profile <profile-dir> --dsh <runtime-version>
 //        [--host <dsh-install-dir>]   缺省从仓库 node_modules 或 DSH_INSTALL_DIR 找宿主
@@ -195,6 +199,63 @@ async function main() {
     })
     result.ok = false
   }
+
+  // 桥行模块本体的真装入（08.1-REVIEW WR-02）：行改指后所有探针只验 manifest
+  // 满足性、从不 import 行模块。bridge.js 的 re-export 一旦断——未来 pin 升级后
+  // 上游导出面变化、或 registry 在被测窗口内重发损坏包——所有门依旧全绿，只有
+  // 用户 boot 时 hooks 行静默失效。这里补上最后一块：真 import 已装 bridge.js 并
+  // 断言四个导出名（与 bridge.js:13 的 re-export 面逐字一致）在场。
+  //
+  // 候选序：profile 已装本包（finding 形态）→ --host/DSH_INSTALL_DIR 隔离树里的
+  // 本包真身（CI 形态；行模块的整条依赖链——含 @deepseek-ai/dsh-hooks-claude-code
+  // 传递需要的 dsh-llm——在宿主树上解析，而 file: 装出的 profile 不一定含全部
+  // 宿主传递依赖）。任一候选可装入且四导出在场即过；全部 ERR_MODULE_NOT_FOUND
+  // 或某候选以其它错误失败（文件在场但损坏/导出面断）→ row-load finding、exit 2。
+  const bridgeRow = rows.find((row) => row.name === 'dsh-gsd/bridge')
+  if (bridgeRow) {
+    const bridgeUrls = []
+    try {
+      bridgeUrls.push(profileRequire.resolve(bridgeRow.name))
+    } catch {
+      /* profile 解析不到 → 试宿主树 */
+    }
+    const hostRoot = values.host ? resolve(values.host) : (process.env.DSH_INSTALL_DIR || '').trim()
+    if (hostRoot !== '') bridgeUrls.push(join(hostRoot, 'node_modules', 'dsh-gsd', 'bridge.js'))
+
+    let bridgeMod = null
+    let loadError = null
+    for (const url of bridgeUrls) {
+      try {
+        bridgeMod = await import(pathToFileURL(url).href)
+        loadError = null
+        break
+      } catch (error) {
+        loadError = error
+        const absent = error && error.code === 'ERR_MODULE_NOT_FOUND'
+        if (!absent) break
+      }
+    }
+    if (bridgeMod) {
+      for (const key of ['Config', 'apply', 'inject', 'name']) {
+        if (typeof bridgeMod[key] === 'undefined') {
+          result.findings.push({
+            rowId: bridgeRow.id,
+            name: bridgeRow.name,
+            code: 'row-load',
+            detail: `installed ${bridgeRow.name} does not export ${key}`,
+          })
+        }
+      }
+    } else {
+      result.findings.push({
+        rowId: bridgeRow.id,
+        name: bridgeRow.name,
+        code: 'row-load',
+        detail: `cannot import ${bridgeRow.name} (tried ${bridgeUrls.join(', ') || 'no candidate'}): ${loadError && loadError.message ? loadError.message : loadError}`,
+      })
+    }
+  }
+  if (result.findings.some((f) => f.code === 'row-load')) result.ok = false
 
   for (const row of rows) {
     const manifest = resolveManifest(row.name)
