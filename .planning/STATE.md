@@ -2,14 +2,14 @@
 gsd_state_version: "1.0"
 milestone: v2.0
 milestone_name: 上下文预算
-current_phase: 9
+current_phase: 09
 current_phase_name: 真实验证与发布
 status: executing
-stopped_at: Phase 9 context gathered
-last_updated: "2026-11-30T19:16:20.446Z"
-last_activity: 2026-11-30
-last_activity_desc: Phase 08.1 complete, transitioned to Phase 9
-state_head: baa5050d3712366b5392ec93e22f5621a794697c
+stopped_at: Completed 09-01-PLAN.md
+last_updated: "2026-11-30T19:46:34.884Z"
+last_activity: 2026-12-01
+last_activity_desc: Phase 09 execution started
+state_head: 91f8bab7405ea1797cfb0fdda19212763567edbf
 progress:
   total_phases: 5
   completed_phases: 2
@@ -23,10 +23,10 @@ progress:
 ## Current Position
 
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
-Phase: 9 (真实验证与发布) — READY TO EXECUTE
-Plan: Not started
+Phase: 09 (真实验证与发布) — EXECUTING
+Plan: 2 of 4
 Status: Ready to execute
-Last activity: 2026-11-30 — Phase 08.1 complete, transitioned to Phase 9
+Last activity: 2026-12-01 — Phase 09 execution started
 
 Progress: [████████████████████] 14/14 plans ([████░░░░░░] 40%) — Phase 6/7/8/8.1 全部完成（4+3+3+4 plans，含 08.1 gap-closure 波）；v2.0 共 5 个 phase，已收官 4 个（6、7、8、8.1），下一步 Phase 9（真实验证与发布）。
 
@@ -35,7 +35,7 @@ Progress: [████████████████████] 14/14 p
 See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 08.1 — 桥接层兼容自持收官）
 
 **Core value:** 一条命令装好、声明式可回滚的 GSD —— 如果其他都失败，`dsh plugin add dsh-gsd` → 重启 → `/gsd-health` 可用这条链路必须成立。
-**Current focus:** Phase 9 — 真实验证与发布
+**Current focus:** Phase 09 — 真实验证与发布
 
 ## Artifacts
 
@@ -71,9 +71,9 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 08.1 — 桥接
 
 ## Session
 
-**Last session:** 2026-11-30T16:58:05.423Z
-**Stopped at:** Phase 9 context gathered
-**Resume file:** .planning/phases/09-real-uat/09-CONTEXT.md
+**Last session:** 2026-11-30T19:46:33.515Z
+**Stopped at:** Completed 09-01-PLAN.md
+**Resume file:** None
 
 ## Performance Metrics
 
@@ -93,6 +93,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 08.1 — 桥接
 | Phase 08.1 P08.1-02 | 32 min | 2 tasks | 8 files |
 | Phase 08.1 P08.1-03 | 10min | 3 tasks | 9 files |
 | Phase 08.1 P08.1-04 | 6 | 1 tasks | 3 files |
+| Phase 09 P09-01 | 10 min | 3 tasks | 5 files |
 
 ## Decisions
 
@@ -143,6 +144,8 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 08.1 — 桥接
 - [Phase 08.1]: D-05 收口（authorize 回执）：用户 authorize 后执行唯一一次预期被拒的 deprecate——真实回执 npm error E404（404 Not Found - PUT https://registry.npmjs.org/dsh-gsd - Not found，exit 1）；npm view 对照：版本 doc 可读（0.0.0-stage / Temporary package placeholder for staged publishing）而 PUT 404 ⇒ staged-publishing 只读 stub 现场确证；无 E401/otp 挑战故无二次 checkpoint；未重发、未换 spec — R5 结构预期：stub 版本 doc 无 _rev 可写，registry 拒绝写是 404 直接原因；取证目的 = 留回归录而非写成功
 - [Phase 08.1]: gap-closure 波（08.1-04）收口：en 半 T-1..T-4 镜像 zh D-04 + ㉑ 双语守卫（code-review WR-05/06 后为按半本字面分扫的防空扫形态）+ BUILD.md:16 76→77（预测==实测）；verifier passed 28/28，gap #1 closed；08.1-04-SUMMARY 由编排器按 #2648 完成闸补写（plan 无 SUMMARY 契约与 phase.complete 闸的冲突就此对账，fingerprint 28 项再生成）；CI 七格 first-green 待首次 push 复核（Phase 9）；IN-01/02/03 open advisory
 - [Phase 08.1]: SC5 等价回退 + Phase-9 登记：E404 确证 → 按 SC5 以 npm description + README 指引等价回退（stub description 是固定历史，换 description 只对新发布有意义，Phase 9 发布 1.23.0-1.dsh022 时携带）；1.20.1-1.dsh022 的 deprecate 登记为 Phase 9 与发布同刻步骤（先 npm view 1.23.0-1.dsh022 可读，首查 404 按 7 分钟传播窗口重试，再 deprecate 消息指向当刻版本）——本 phase 零执行，dist-tags.latest 仍为 1.20.1-1.dsh022 — D-05 既定拆分：现在执行 1.20.1-1.dsh022 deprecate 会把用户导向不存在的版本且它仍是 latest
+- [Phase 09]: CHANGELOG 发布条目折叠形态：`[Unreleased]` 四条 `### Changed` bullet 按 Keep a Changelog 新序并入 09-01 原子提交的 dated 首条目 `## [1.23.0-1.dsh022] - 2026-12-01`（发布日=执行日，不保留 2026-11-27），D-05 行改写为「已随 `1.23.0-1.dsh022` 发布同刻执行——先证新版本可读再 deprecate」现实叙事；[Unreleased] 头保留为零 bullet；package.json 零触碰 — docs-consistency ⑧ 日期 regex + pkg.version 等值 + 六类小节闭集（五件套 fail 0）；check-pins offline 全绿；两个行级 grep 门 PASS（2026-12-01 现场输出）
+- [Phase 09]: Task 3 mkdtemp 证据补齐（Rule 3 auto-fix）：plan 的 mkdtemp gate 块逐字跑通并打印 PASS，但其 row-probe 调用缺 --host 接线——profile-only `file:` 安装不含桥的宿主 peer（`@deepseek-ai/dsh-llm`），WR-02 真装入 fault；以 compat-matrix.yml:56-72 隔离宿主树形态补跑（host + 发布 tgz 同树安装 + 双探针 --host）取得 `row-probe: all 2 rows load` 零 finding 证据；源码零改动、真实 ~/.dsh 零触碰 — mkdtemp-evidence.txt 保留首跑真实 finding 行 + 补跑 all-2-rows-load 行；判据环境一次性 mktemp 已清理；repo 零 node_modules/零 tgz
 
 ## Accumulated Context
 

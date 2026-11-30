@@ -170,9 +170,9 @@ Plans:
   2. 回归门全绿：测试、回归矩阵全格（格数以 Phase 8.1 的 `pins.matrix` 为准）、72 skills、hooks 两行、`row-probe`、`check-pins`
   3. 版本、CHANGELOG、README、pins 同步到发布候选并提交
 
-**Plans**: 4 plans
+**Plans**: 1/4 plans executed
 **Wave 1**
-- [ ] 09-01-PLAN.md — 首发链 tracer 预飞:CHANGELOG dated 首条目 + README 双语状态句 + ROADMAP:64 七格口径改写 + 本地 VER-03 回归门与发布字节 tgz 双 hash 存档
+- [x] 09-01-PLAN.md — 首发链 tracer 预飞:CHANGELOG dated 首条目 + README 双语状态句 + ROADMAP:64 七格口径改写 + 本地 VER-03 回归门与发布字节 tgz 双 hash 存档
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 09-02-PLAN.md — push + GHA 七格 first-green 硬闸 + npm login checkpoint + 发布决策门 + publish/7min poll/deprecate 同刻
