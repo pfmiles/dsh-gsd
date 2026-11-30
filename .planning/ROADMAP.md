@@ -49,7 +49,7 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
     2. README 双语 + skill 文案成文双层分工，工具输出可读出 `compactionRatio`
     3. `/gsd-health` 输出 context 自检段（工具注册 / tokenMeter 可用 / 当前读数或 unavailable）
 
-- [ ] **Phase 8.1: 桥接层兼容自持** — `PKG-01, PKG-02, PKG-03`
+- [x] **Phase 8.1: 桥接层兼容自持** — `PKG-01, PKG-02, PKG-03` (completed 2026-11-30)
   - Goal: 把桥接层的兼容性声明权从上游 `@deepseek-ai/dsh-hooks-claude-code` 的精确 pin 收回到本包，使第三方在任何 dsh 版本上「一条命令装好」，不需要 `allow-version`。
   - Success criteria:
     1. patch 的 hooks 行不再以上游桥接包的名义被评估（行名指向本包导出），放行与否由本包自有 `engines.dsh` 单独决定
@@ -149,8 +149,8 @@ Plans:
 - 与 Phase 8 的 README 改动不冲突：Phase 8 写「双层分工」叙事，本 phase 写「版本对照表」；顺序上让文档 phase 先落，本 phase 再补安装契约，避免同一段重复改写。
 - 与 Phase 9 的版本/CHANGELOG/pins 收尾天然衔接：本 phase 产出改动，Phase 9 只做版本号、发布候选与提交。
 
-**Plans**: 3/4 plans executed
-- [ ] 08.1-04-PLAN.md
+**Plans**: 5/4 plans complete
+- [x] 08.1-04-PLAN.md
 **Wave 1**
 - [x] 08.1-01-PLAN.md — hooks 行改指本包导出 + `"*"` 声明权收回
 
