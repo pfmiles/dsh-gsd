@@ -6,6 +6,12 @@
 
 ## [Unreleased]
 
+### Changed
+- 桥接层兼容自持（Phase 8.1）：`cordis.patch.yml` 的 hooks 行改指本包导出 `dsh-gsd/bridge`（`bridge.js` 纯 re-export 上游桥），`engines.dsh` 定为 `"*"` 全量放行——任何 DSH 版本安装零拦截、零豁免，宿主 `allow-version` 不再需要。
+- CI 矩阵改为七格阳性实测备忘（6 个实测 dsh 版本格 + 构建管线回归档格），全部 `expect: install-ok`、零 reject 格；轴值单一真源为 `pins.json` 的 `tested` / `matrix`，负向对照由 `tests/bridge-gate.test.mjs` 的 doctored fixture 机制回归承担（无 `engines.dsh` 的行仍会被宿主判定不兼容）。
+- README 双语新增「实测建议表 + 无闸声明」（未实测版本不保证 hooks/工具行为）与 `0.0.0-stage` 占位版本警示句。
+- 退役指引（D-05）：`0.0.0-stage` 占位版本的 deprecate 将在本 phase 取证人检查点（Task 3）重试一次（registry 端该版本 doc 是 staged-publishing 只读 stub，结构性预期 `404` 回执）；回执无论成败由 08.1-SUMMARY 记录在案，确证 404 时按 SC5 以 npm description + README 指引等价回退。`1.20.1-1.dsh022` 的 deprecate 只登记为 Phase 9 与发布同刻的步骤（消息指向当刻真实存在的 `1.23.0-1.dsh022`），本 phase 不执行。
+
 ## [1.23.0-1.dsh022] - 2026-11-27
 
 ### Added

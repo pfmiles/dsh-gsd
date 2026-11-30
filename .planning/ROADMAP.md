@@ -50,10 +50,10 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
     3. `/gsd-health` 输出 context 自检段（工具注册 / tokenMeter 可用 / 当前读数或 unavailable）
 
 - [ ] **Phase 8.1: 桥接层兼容自持** — `PKG-01, PKG-02, PKG-03`
-  - Goal: 把桥接层的兼容性声明权从上游 `@deepseek-ai/dsh-hooks-claude-code` 的精确 pin 收回到本包，使第三方在已实测的 dsh 线上「一条命令装好」，不需要 `allow-version`。
+  - Goal: 把桥接层的兼容性声明权从上游 `@deepseek-ai/dsh-hooks-claude-code` 的精确 pin 收回到本包，使第三方在任何 dsh 版本上「一条命令装好」，不需要 `allow-version`。
   - Success criteria:
     1. patch 的 hooks 行不再以上游桥接包的名义被评估（行名指向本包导出），放行与否由本包自有 `engines.dsh` 单独决定
-    2. `engines.dsh` 从精确值放宽到回归矩阵实际覆盖的范围，未实测的 rc 一律不写入范围
+    2. `engines.dsh` 为 `"*"` 全量放行（用户裁定 D-01：任何 dsh 版本安装零拦截零豁免；已实测 rc 记入 `pins.json` `tested` 备忘并进矩阵，未实测只备忘不拦）
     3. 一次性 profile 里 `dsh plugin add dsh-gsd` 一次成功、无需豁免，启动日志无 `disabling profile plugin` 行
     4. README 双语给出 dsh ↔ dsh-gsd 对照表，旧版本的 deprecate 消息指向正确版本
 
@@ -132,14 +132,14 @@ Plans:
 
 ### Phase 8.1: 桥接层兼容自持
 
-**Goal**: 把桥接层的兼容性声明权从上游桥接包收回到本包。上游 `@deepseek-ai/dsh-hooks-claude-code` 没有 `engines.dsh`，只有 8 条**精确 pin** 的 `@deepseek-ai/dsh-*` peer；而 DSH 的兼容闸（`evaluatePluginCompatibility`）对「无 `engines.dsh`」的包逐条比对 peer，精确 pin 在任何一个新 rc 下必然不满足。于是每当 dsh rc 前进一步，旧桥接版本就使整个 `dsh plugin add dsh-gsd` 在**安装后扫描**阶段被回滚——报错还指向 hooks 包而非本插件（依据：`2026-11-28` 实测 `dsh-gsd@1.20.1-1.dsh022` + dsh `0.2.2-rc.5`）。本 phase 把 patch 的 hooks 行改为指向**本包自己的导出**，使闸门读到的是本包自有 `engines.dsh`，从而由本包按实测矩阵声明覆盖范围。
+**Goal**: 把桥接层的兼容性声明权从上游桥接包收回到本包。上游 `@deepseek-ai/dsh-hooks-claude-code` 没有 `engines.dsh`，只有 8 条**精确 pin** 的 `@deepseek-ai/dsh-*` peer；而 DSH 的兼容闸（`evaluatePluginCompatibility`）对「无 `engines.dsh`」的包逐条比对 peer，精确 pin 在任何一个新 rc 下必然不满足。于是每当 dsh rc 前进一步，旧桥接版本就使整个 `dsh plugin add dsh-gsd` 在**安装后扫描**阶段被回滚——报错还指向 hooks 包而非本插件（依据：`2026-11-28` 实测 `dsh-gsd@1.20.1-1.dsh022` + dsh `0.2.2-rc.5`）。本 phase 把 patch 的 hooks 行改为指向**本包自己的导出**，使闸门读到的是本包自有 `engines.dsh`，从而由本包以 `"*"` 全放行 `engines.dsh` + 实测备忘矩阵声明。
 
 **Depends on**: Phase 8
 **Requirements**: PKG-01, PKG-02, PKG-03
 **Success Criteria** (what must be TRUE):
   1. `cordis.patch.yml` 的 hooks 行指向本包导出（如 `dsh-gsd/bridge`），`bridge.js` re-export 上游插件的 `Config` / `apply` / `inject` / `name`；`npm pack` 产物含该文件，`exports` 与 `files` 同步
   2. 兼容判定改由本包 `engines.dsh` 单独决定：在测量点上 `evaluatePluginCompatibility` 对 patch 行给出的结果是本包 manifest，且该结果在声明范围内为 `undefined`
-  3. `engines.dsh` 放宽为回归矩阵实际覆盖的范围，未实测 rc 不写入；`pins.json` 的 `dshRange` / `matrix` 同步，`check-pins --offline` 与全量测试全绿
+  3. `engines.dsh` 为 `"*"` 全量放行（用户裁定 D-01：未实测 rc 不再从范围剔除，已实测记入备忘、不实测不拦）；`pins.json` 的 `dshRange` / `matrix` 同步，`check-pins --offline` 与全量测试全绿
   4. 一次性 `mkdtemp` home 的新 profile 里 `dsh plugin add dsh-gsd` 一次成功、无需 `allow-version`，且启动日志无 `disabling profile plugin` 行
   5. README 双语给出 dsh ↔ dsh-gsd 对照表；旧版本在 registry 的 `deprecate` 消息指向正确版本（registry 拒绝时以等价的 npm description + README 指引替代并在 SUMMARY 记明）
 
@@ -149,10 +149,10 @@ Plans:
 - 与 Phase 8 的 README 改动不冲突：Phase 8 写「双层分工」叙事，本 phase 写「版本对照表」；顺序上让文档 phase 先落，本 phase 再补安装契约，避免同一段重复改写。
 - 与 Phase 9 的版本/CHANGELOG/pins 收尾天然衔接：本 phase 产出改动，Phase 9 只做版本号、发布候选与提交。
 
-**Plans**: 2/3 plans executed
-- [x] 08.1-01-PLAN.md
-- [x] 08.1-02-PLAN.md
-- [ ] 08.1-03-PLAN.md
+**Plans**: 3 plans
+- [x] 08.1-01-PLAN.md — hooks 行改指本包导出 + `"*"` 声明权收回
+- [x] 08.1-02-PLAN.md — pins/矩阵阳性实测备忘化 + 负向 fixture 机制回归
+- [ ] 08.1-03-PLAN.md — 文档（README/REQUIREMENTS/ROADMAP/CHANGELOG）与 registry 收口
 
 ### Phase 9: 真实验证与发布
 
