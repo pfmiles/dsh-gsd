@@ -33,7 +33,7 @@
 ### 打包与安装（PKG）
 
 - [x] **PKG-01**: bundle patch 的 hooks 行改指**本包导出**（如 `dsh-gsd/bridge`，由 `bridge.js` re-export 上游 `Config` / `apply` / `inject` / `name`），使兼容判定读的是本包自有 manifest 的 `engines.dsh`，而非上游桥接包的精确 pin peer；`package.json` 的 `exports` / `files` 同步，`npm pack` 产物含 `bridge.js`。依据：上游桥接包无 `engines.dsh`、8 条 dsh peer 全为精确 pin，任何 rc 前进都会让旧版 `dsh plugin add dsh-gsd` 在安装后扫描阶段回滚
-- [ ] **PKG-02**: `engines.dsh` 由精确值放宽到**回归矩阵实际覆盖**的范围（未实测的 rc 不写入范围），`pins.json` 的 `dshRange` / `matrix` 与之同步，`check-pins --offline` 与全量测试全绿
+- [x] **PKG-02**: `engines.dsh` 由精确值放宽到**回归矩阵实际覆盖**的范围（未实测的 rc 不写入范围），`pins.json` 的 `dshRange` / `matrix` 与之同步，`check-pins --offline` 与全量测试全绿
 - [ ] **PKG-03**: 第三方安装路径可复核：一次性 `mkdtemp` home（真实 `~/.dsh` 只读）的新 profile 里 `dsh plugin add dsh-gsd` 一次成功、无需 `allow-version`，启动日志无 `disabling profile plugin` 行；README 双语给出 dsh ↔ dsh-gsd 对照表，旧版本 `deprecate` 消息指向正确版本
 
 ## Out of Scope
@@ -59,7 +59,7 @@
 | CTX-05 | Phase 8 | Complete |
 | CTX-06 | Phase 8 | Complete |
 | PKG-01 | Phase 8.1 | Complete |
-| PKG-02 | Phase 8.1 | Pending |
+| PKG-02 | Phase 8.1 | Complete |
 | PKG-03 | Phase 8.1 | Pending |
 | VER-01 | Phase 7 | Complete |
 | VER-02 | Phase 9 | Pending |

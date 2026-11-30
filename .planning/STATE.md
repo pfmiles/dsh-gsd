@@ -5,16 +5,16 @@ milestone_name: 上下文预算
 current_phase: "08.1"
 current_phase_name: 桥接层兼容自持
 status: executing
-stopped_at: Completed 08.1-01-PLAN.md
-last_updated: "2026-11-30T06:39:11.281Z"
+stopped_at: Completed 08.1-02-PLAN.md
+last_updated: "2026-11-30T07:24:57.321Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 08.1 execution started
-state_head: eeaa9206939796d4668b0db6d08b76401e058711
+state_head: 6e0e75ee3dd0ae304f9191b6e1c44c74a2ee38ba
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 13
-  completed_plans: 11
+  completed_plans: 12
   percent: 40
 ---
 
@@ -24,7 +24,7 @@ progress:
 
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
 Phase: 08.1 (桥接层兼容自持) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 08.1 execution started
 
@@ -71,8 +71,8 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 8 — skill 接
 
 ## Session
 
-**Last session:** 2026-11-30T06:39:09.375Z
-**Stopped at:** Completed 08.1-01-PLAN.md
+**Last session:** 2026-11-30T07:24:01.415Z
+**Stopped at:** Completed 08.1-02-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -90,6 +90,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 8 — skill 接
 | Phase 08-skill P02 | 4 min | 2 tasks | 3 files |
 | Phase 08 P03 | 9min | 3 tasks | 2 files |
 | Phase 08.1 P01 | 37 min | 2 tasks | 8 files |
+| Phase 08.1 P08.1-02 | 32 min | 2 tasks | 8 files |
 
 ## Decisions
 
@@ -134,6 +135,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 8 — skill 接
 - [Phase 08-skill]: plugin-boot ③ 本 checkout host-gated skip（@deepseek-ai/dsh-* 不在 repo node_modules）如实入 SC2（compactionRatio 可读性由 CTX7 TOOLSCHEMA 运行现场行承保）；CI 真跑形态 = BUILD.md:16 CI 子句 63 pass / 7 skip（预测型），不冒充复跑绿
 - [Phase 08.1]: D-01 检查点回答 proceed：engines.dsh 写朴素 JSON 字符串 "*" 全量放行（one-way，用户既定裁定「以安装的成功率、便利性为主要目标…并不保证一定最新」）；Task 1 零写入零提交，Task 2 与行改指同波落地 — 检查点自带 auto_select=proceed 且用户手动选定 proceed；one-way 面已由 /gsd-discuss-phase 裁定覆盖，写码前确认按协议执行
 - [Phase 08.1]: D-02 机制锚落地：桥行 name 改指 dsh-gsd/bridge（id 与 !!js 零改动），row-probe 裸名解析 + same-manifest 判定取代 expected.bridge 键查；PKG-01 仅本 plan 声明已 mark-complete，PKG-02 因与 08.1-02 共声明且其无 SUMMARY 被 #2388 门暂不勾选（承保面证据已齐） — 闸门按行读该行指向的包 manifest（Research R1/R2 源码级核实）；same-manifest 是两行同 manifest 的机制判据；需求勾选走 requirements.ready-ids shared-ID gate
+- [Phase 08.1]: D-03 矩阵实测备忘化落地：pins.tested 六值 × gsd 1.23.0 + rc.5 × 1.20.1 回归档格 = 七格全 install-ok；零 reject 格，负向对照只由 tests/bridge-gate.test.mjs doctored fixture 承担（断 finding code + peer 键，不断 ok 布尔）。 — 按 08.1-CONTEXT D-03 与计划 must_haves：<unsupported> 概念全仓退役、WR-06 (Phase 02 code review) 由 matrixTraceability 导出纯函数 fail-closed 收口、宿主安装隔离目录（--prefix RUNNER_TEMP）+ 双探针 --host + hostVersion === --dsh 守卫承接原 (j) 语义。
 
 ## Accumulated Context
 
