@@ -170,4 +170,15 @@ Plans:
   2. 回归门全绿：测试、回归矩阵全格（格数以 Phase 8.1 的 `pins.matrix` 为准）、72 skills、hooks 两行、`row-probe`、`check-pins`
   3. 版本、CHANGELOG、README、pins 同步到发布候选并提交
 
-**Plans**: 0 plans
+**Plans**: 4 plans
+**Wave 1**
+- [ ] 09-01-PLAN.md — 首发链 tracer 预飞:CHANGELOG dated 首条目 + README 双语状态句 + ROADMAP:64 七格口径改写 + 本地 VER-03 回归门与发布字节 tgz 双 hash 存档
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 09-02-PLAN.md — push + GHA 七格 first-green 硬闸 + npm login checkpoint + 发布决策门 + publish/7min poll/deprecate 同刻
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 09-03-PLAN.md — registry 字节核证 + 3091/gsdtest 重建换装 + 双轨 UAT(用户下达 checkpoint + CTX9 DIFF 三合取取证)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 09-04-PLAN.md — GitHub Release + dshmarket 单文件 PR + SUMMARY/VERIFICATION/SECURITY 定稿 + 勾选与 D-08 转交

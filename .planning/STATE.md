@@ -4,16 +4,16 @@ milestone: v2.0
 milestone_name: 上下文预算
 current_phase: 9
 current_phase_name: 真实验证与发布
-status: planning
+status: executing
 stopped_at: Phase 9 context gathered
-last_updated: "2026-11-30T16:58:07.103Z"
+last_updated: "2026-11-30T19:16:20.446Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 08.1 complete, transitioned to Phase 9
-state_head: 12437e4d217b931f1b6e7d580f5db3afc2e08ea7
+state_head: baa5050d3712366b5392ec93e22f5621a794697c
 progress:
   total_phases: 5
   completed_phases: 2
-  total_plans: 14
+  total_plans: 18
   completed_plans: 14
   percent: 40
 ---
@@ -23,9 +23,9 @@ progress:
 ## Current Position
 
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
-Phase: 9 — 真实验证与发布
+Phase: 9 (真实验证与发布) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-11-30 — Phase 08.1 complete, transitioned to Phase 9
 
 Progress: [████████████████████] 14/14 plans ([████░░░░░░] 40%) — Phase 6/7/8/8.1 全部完成（4+3+3+4 plans，含 08.1 gap-closure 波）；v2.0 共 5 个 phase，已收官 4 个（6、7、8、8.1），下一步 Phase 9（真实验证与发布）。

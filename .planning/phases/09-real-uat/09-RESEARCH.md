@@ -250,13 +250,13 @@
 13. **GH Release tag 漂移**:`--target` 不钉 = tag 指向 default branch HEAD,可能与已发布树错位;v1.0 已写死此坑 [CITED 05-RESEARCH:424-433]。
 14. **dshmarket 照 09-CONTEXT 找「版本行」**:schema 无版本字段,bump PR = description 刷新(本文件已改口径) [VERIFIED]。
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-- **OQ-1 npm 账号凭据修复方式**:E401 的 token 是否到期/未写?login 时是否触发 OTP/2FA?(发布步骤的人类 checkpoint 现场裁决;不预设答案。)
-- **OQ-2 新建 gsdtest 的默认模型/窗口**:fresh profile 的 `agent-default-model`/`llm-pi-ai` 组合未定(可能沿用默认厂商模型而非 alipay 1M)——决定字面终证泵量;以 UAT 会话 `request/context` 实测为准,公式已备。
-- **OQ-3 七格 CI 首跑时长与 flake**:7 格 × (pack + 宿主安装 + 双探针 + build + 77 项测试),timeout 30 分钟/run;首次实跑可能暴露格级安装收敛差异——观察项,不预设。
-- **OQ-4 探针服务注入在 web boot 下是否与 CLI boot 等价**:ctx7 探针在 CLI boot 实证;(inject tools/sessions + `ctx.get('tokenMeter'/'sessionProjections'` 在 web 组合下应由宿主同构供给)——3091 首次启动用一行 smoke 证据行验证再正式 UAT。
-- **OQ-5 PR #18793 API 视图**:档案 `mergedAt=2026-11-25T16:36:45Z`,本次 pulls API 返 `mergedAt:null`(state closed)——以 v1.0 档案为真,不追因;若 bump PR 验收需要,以 PR checks/merge commit 为准。
+- **OQ-1 npm 账号凭据修复方式**:E401 的 token 是否到期/未写?login 时是否触发 OTP/2FA?(发布步骤的人类 checkpoint 现场裁决;不预设答案。) — RESOLVED:路由到 09-02 Task 2 checkpoint:human-action——人类 npm login 现场修复 E401,OTP/2FA 是否触发由登录现场裁决(以 whoami 无 E401 判成),不预设答案。
+- **OQ-2 新建 gsdtest 的默认模型/窗口**:fresh profile 的 `agent-default-model`/`llm-pi-ai` 组合未定(可能沿用默认厂商模型而非 alipay 1M)——决定字面终证泵量;以 UAT 会话 `request/context` 实测为准,公式已备。 — RESOLVED:以 UAT 会话 `request/context` 实测为准、公式已备(窗口值不预设,判据取实测窗口百分比)。
+- **OQ-3 七格 CI 首跑时长与 flake**:7 格 × (pack + 宿主安装 + 双探针 + build + 77 项测试),timeout 30 分钟/run;首次实跑可能暴露格级安装收敛差异——观察项,不预设。 — RESOLVED:观察项预案到位——首绿只认 push 后新矩阵 run(旧 6 次四格不计),网络不可达走挂起分支显式入 SUMMARY 不计绿(09-02 Task 1)。
+- **OQ-4 探针服务注入在 web boot 下是否与 CLI boot 等价**:ctx7 探针在 CLI boot 实证;(inject tools/sessions + `ctx.get('tokenMeter'/'sessionProjections'` 在 web 组合下应由宿主同构供给)——3091 首次启动用一行 smoke 证据行验证再正式 UAT。 — RESOLVED:3091 首次启动以 `CTX9 BOOT` smoke 证据行验证后再正式 UAT(判据已入 09-03 Task 1 verify 门)。
+- **OQ-5 PR #18793 API 视图**:档案 `mergedAt=2026-11-25T16:36:45Z`,本次 pulls API 返 `mergedAt:null`(state closed)——以 v1.0 档案为真,不追因;若 bump PR 验收需要,以 PR checks/merge commit 为准。 — RESOLVED:以 v1.0 档案为真、不追因;bump PR 验收以 PR checks/merge commit 为准。
 
 ## Sources
 

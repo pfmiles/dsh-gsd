@@ -38,14 +38,14 @@ created: "2026-12-01"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| —(plan 后回填) | 09-01 | — | VER-02 同源读数 | — | tokenMeter/投影只读,判据脱敏 | 现场探针 | `CTX9 DIFF` 全零(差分/contextWindow 相等,09-RESEARCH:154) | 探针在仓 `build/lib/ctx-budget-probe.mjs` ✅ | ⬜ |
-| — | 09-01 | — | VER-02 跨界 advisory | — | advisory 只告知不硬拦 | 现场 UAT | `"level":"notice"+` ∧ 锚串「由用户开新会话继续」∧ `"name":"read_context_budget"` 三合取 | 注入块已锁(gsd-progress:81/100)✅ | ⬜ |
-| — | — | — | VER-02 deferred ①②③(health 报告/42% 复核/双层分工) | — | 宿主 config 只读重算 | 现场探针 | `/gsd-health --context` 三子项;42% = `floor(min(w*ratio, w-reservedOutput-headroom))/w` 现算 | — | ⬜ |
-| — | — | — | VER-03 全量测试 | — | — | automated | `node --test --test-concurrency=1 tests/*.test.mjs`(77 注册,fail 0) | ✅ | ⬜ |
-| — | — | — | VER-03 check-pins | T-09-SC | fail-closed registry 断言 | automated | `node build/lib/check-pins.mjs --offline`→`pins: all consistent (line dsh022)` | ✅ | ⬜ |
-| — | — | — | VER-03 72 skills / gates | — | gates A/B/C 内嵌 | automated | `node build.mjs`→`gates: all passed (A/B/C)` + `(72 total)` | ✅ | ⬜ |
-| — | — | — | VER-03 hooks 两行 | — | same-manifest 两行全活 | automated | `node build/lib/row-probe.mjs --profile <gsdtest> --dsh 0.2.2-rc.5` | ✅ | ⬜ |
-| — | — | — | VER-03 矩阵 7 格 | — | 全部 install-ok、无 reject 格 | CI | GHA 新矩阵 run 7/7 success(D-06 硬闸) | workflow 在仓 ✅ | ⬜ |
+| 09-03-T3 | 09-03 | 3 | VER-02 同源读数 | — | tokenMeter/投影只读,判据脱敏 | 现场探针 | `CTX9 DIFF` 全零(差分/contextWindow 相等,09-RESEARCH:154) | 探针在仓 `build/lib/ctx-budget-probe.mjs` ✅ | ⬜ |
+| 09-03-T3 | 09-03 | 3 | VER-02 跨界 advisory | — | advisory 只告知不硬拦 | 现场 UAT | `"level":"notice"+` ∧ 锚串「由用户开新会话继续」∧ `"name":"read_context_budget"` 三合取 | 注入块已锁(gsd-progress:81/100)✅ | ⬜ |
+| 09-03-T3 | 09-03 | 3 | VER-02 deferred ①②③(health 报告/42% 复核/双层分工) | — | 宿主 config 只读重算 | 现场探针 | `/gsd-health --context` 三子项;42% = `floor(min(w*ratio, w-reservedOutput-headroom))/w` 现算 | — | ⬜ |
+| 09-01-T2 | 09-01 | 1 | VER-03 全量测试 | — | — | automated | `node --test --test-concurrency=1 tests/*.test.mjs`(77 注册,fail 0) | ✅ | ⬜ |
+| 09-01-T2 | 09-01 | 1 | VER-03 check-pins | T-09-SC | fail-closed registry 断言 | automated | `node build/lib/check-pins.mjs --offline`→`pins: all consistent (line dsh022)` | ✅ | ⬜ |
+| 09-01-T2 | 09-01 | 1 | VER-03 72 skills / gates | — | gates A/B/C 内嵌 | automated | `node build.mjs`→`gates: all passed (A/B/C)` + `(72 total)` | ✅ | ⬜ |
+| 09-01-T3 | 09-01 | 1 | VER-03 hooks 两行 | — | same-manifest 两行全活 | automated | `node build/lib/row-probe.mjs --profile <gsdtest> --dsh 0.2.2-rc.5` | ✅ | ⬜ |
+| 09-02-T1 | 09-02 | 2 | VER-03 矩阵 7 格 | — | 全部 install-ok、无 reject 格 | CI | GHA 新矩阵 run 7/7 success(D-06 硬闸) | workflow 在仓 ✅ | ⬜ |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
