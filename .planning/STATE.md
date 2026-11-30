@@ -5,16 +5,16 @@ milestone_name: 上下文预算
 current_phase: "08.1"
 current_phase_name: 桥接层兼容自持
 status: executing
-stopped_at: Phase 08.1 context gathered
-last_updated: "2026-11-30T05:50:35.301Z"
+stopped_at: Completed 08.1-01-PLAN.md
+last_updated: "2026-11-30T06:39:11.281Z"
 last_activity: 2026-11-30
-last_activity_desc: Phase 8 complete, transitioned to Phase 08.1
-state_head: abad4a2b86fb0d097d34db8fd60456d6b1259ecb
+last_activity_desc: Phase 08.1 execution started
+state_head: eeaa9206939796d4668b0db6d08b76401e058711
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 13
-  completed_plans: 10
+  completed_plans: 11
   percent: 40
 ---
 
@@ -23,10 +23,10 @@ progress:
 ## Current Position
 
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
-Phase: 08.1 (桥接层兼容自持) — READY TO EXECUTE
-Plan: Not started
+Phase: 08.1 (桥接层兼容自持) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-11-30 — Phase 8 complete, transitioned to Phase 08.1
+Last activity: 2026-11-30 — Phase 08.1 execution started
 
 Progress: [████████████████████] 10/10 plans ([████░░░░░░] 40%) — Phase 6 的 4 个计划 + Phase 7 的 3 个计划 + Phase 8 的 3 个计划全部完成；v2.0 共 5 个 phase，已收官 3 个（6、7、8），下一步 Phase 08.1。
 
@@ -71,9 +71,9 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 8 — skill 接
 
 ## Session
 
-**Last session:** 2026-11-30T04:29:43.223Z
-**Stopped at:** Phase 08.1 context gathered
-**Resume file:** .planning/phases/08.1-bridge-compat-ownership/08.1-CONTEXT.md
+**Last session:** 2026-11-30T06:39:09.375Z
+**Stopped at:** Completed 08.1-01-PLAN.md
+**Resume file:** None
 
 ## Performance Metrics
 
@@ -89,6 +89,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 8 — skill 接
 | Phase 08 P01 | 10 min | 2 tasks | 3 files |
 | Phase 08-skill P02 | 4 min | 2 tasks | 3 files |
 | Phase 08 P03 | 9min | 3 tasks | 2 files |
+| Phase 08.1 P01 | 37 min | 2 tasks | 8 files |
 
 ## Decisions
 
@@ -131,6 +132,8 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 8 — skill 接
 - [Phase 08-skill]: SC1/SC2/SC3 三判定 satisfied 的证据面 = ⑰⑱ 静态锚复跑（docs-consistency 18/18）+ build-smoke ⑤′ 真实构建 2/2 + D-11 ② 一次性 ctx8probe 安装字节（diff -q IDENTICAL 3/3）+ D-11 ③ 探针 CTX7 TOOLTABLE/TOOLSCHEMA 原始行；行为级触发全部移交 Phase 9 VER-02
 - [Phase 08-skill]: Tasks 1/2 = 纯证据任务（产物全在 /tmp/ctx8-evidence/，零 in-repo diff 故零 commit），完成判据取 plan 内 bash gate 的原始 PASS 行；唯一 in-repo commit 511de0f 承载 08-SUMMARY.md（Task 3）
 - [Phase 08-skill]: plugin-boot ③ 本 checkout host-gated skip（@deepseek-ai/dsh-* 不在 repo node_modules）如实入 SC2（compactionRatio 可读性由 CTX7 TOOLSCHEMA 运行现场行承保）；CI 真跑形态 = BUILD.md:16 CI 子句 63 pass / 7 skip（预测型），不冒充复跑绿
+- [Phase 08.1]: D-01 检查点回答 proceed：engines.dsh 写朴素 JSON 字符串 "*" 全量放行（one-way，用户既定裁定「以安装的成功率、便利性为主要目标…并不保证一定最新」）；Task 1 零写入零提交，Task 2 与行改指同波落地 — 检查点自带 auto_select=proceed 且用户手动选定 proceed；one-way 面已由 /gsd-discuss-phase 裁定覆盖，写码前确认按协议执行
+- [Phase 08.1]: D-02 机制锚落地：桥行 name 改指 dsh-gsd/bridge（id 与 !!js 零改动），row-probe 裸名解析 + same-manifest 判定取代 expected.bridge 键查；PKG-01 仅本 plan 声明已 mark-complete，PKG-02 因与 08.1-02 共声明且其无 SUMMARY 被 #2388 门暂不勾选（承保面证据已齐） — 闸门按行读该行指向的包 manifest（Research R1/R2 源码级核实）；same-manifest 是两行同 manifest 的机制判据；需求勾选走 requirements.ready-ids shared-ID gate
 
 ## Accumulated Context
 
