@@ -46,12 +46,22 @@ async function main() {
 
   // Host module candidates（与 row-probe.mjs hostCandidates 同形态）:--host 显式
   // 给出隔离安装目录时只查该目录（CI 矩阵形态——宿主装在
-  // $RUNNER_TEMP/dsh-host-<matrix.dsh> 隔离目录，repo node_modules 零宿主安装）;
-  // 否则回退 npm 默认 hoisting（顶部层 / @deepseek-ai/dsh 嵌套层）与 DSH_INSTALL_DIR。
+  // $RUNNER_TEMP/dsh-host-<matrix.dsh> 隔离目录，repo node_modules 零宿主安装）；
+  // 显式目录下取两级候选：npm 默认 hoisting 的顶部层 + @deepseek-ai/dsh 嵌套层
+  // （2026-11-30 七格 CI 首跑后补：dsh<rc.5 系与 dsh-gsd tgz 同树 co-install 时，
+  // 本包的 exact rc.5 peer 会令 npm 把旧宿主大部 deps 重嵌套进 dsh/node_modules
+  // ——嵌套层正是该形态下 dsh-app-boot 的真实落点，顶部层缺席 ≠ 缺件）。
+  // 否则回退 repo node_modules 同两级 hoisting 与 DSH_INSTALL_DIR。
   // 宿主是 ESM（"type": "module"）——动态 import only，绝不 createRequire 硬
   // require（T-2-03：错宿主的伪装由下一步 hostVersion === --dsh 守卫拦下）。
   const candidates = (() => {
-    if (values.host) return [join(resolve(values.host), 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js')]
+    if (values.host) {
+      const hostRoot = resolve(values.host)
+      return [
+        join(hostRoot, 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'),
+        join(hostRoot, 'node_modules', '@deepseek-ai', 'dsh', 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'),
+      ]
+    }
     const list = [
       join(root, 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'),
       join(root, 'node_modules', '@deepseek-ai', 'dsh', 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'),

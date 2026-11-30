@@ -51,14 +51,24 @@ jobs:
           # 本包同样 pack 成 tarball（file: 快照语义）后与宿主放进同一次 npm install——
           # 宿主与本包共一棵 node_modules，本包依赖与两条 peer 都在该树上解析，全量测试
           # 步的 plugin-boot ①③ 因此能从 DSH_INSTALL_DIR 取到可直装的本包真身（WR-03）。
+          # 第三个 spec "pnpm@9.15.9"：DSH 的 `dsh plugin add` 经 PATH spawn `pnpm`
+          # （runner 镜像无全局 pnpm → exit 127，2026-11-30 首跑实见）。本代际两处实测：
+          # pnpm 12 的 bin 入口是「install 脚本替换的占位可执行」且无 shebang（ENOEXEC），
+          # 且 npm 新默认会拦该安装脚本——CI 不可靠；pnpm 9 的 bin/pnpm.cjs 带 shebang、
+          # 可直接 spawn。pnpm 9 对 profile workspace 根的 add 拒绝由
+          # npm_config_ignore_workspace_root_check=true 环境开关放开（本机实测 add 成功）。
+          # pnpm npm 包落 node_modules/.bin/pnpm，由下方 PATH 前置供给同树 dsh。
           # pack 必须带 --ignore-scripts：prepack = node build.mjs && node --test，七格
           # 逐格递归重跑整套测试会拖死管线。
           npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP" >/dev/null
           GSD_TGZ="$(ls "$RUNNER_TEMP"/dsh-gsd-*.tgz | head -n 1)"
           mkdir -p "$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}"
-          npm install --prefix "$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}" --no-save --ignore-scripts --no-package-lock "@deepseek-ai/dsh@${{ matrix.dsh }}" "$GSD_TGZ" --registry=https://registry.npmjs.org/
+          npm install --prefix "$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}" --no-save --ignore-scripts --no-package-lock "@deepseek-ai/dsh@${{ matrix.dsh }}" "$GSD_TGZ" "pnpm@9.15.9" --registry=https://registry.npmjs.org/
           # compat-probe：宿主求值探针，hostVersion === --dsh 守卫承接原 (j) 解析树断言
           # 的「安装树必须是被测格版本」语义（探针内 fail-closed，非解析树字符串比对）。
+          # 实测：dsh<rc.5 系宿主在 co-install 里被 npm 重嵌套（本包 exact rc.5
+          # peer 所致），boot 模块落在 dsh/node_modules 嵌套层——compat-probe 对隔离树
+          # 查 hoisting 顶部层 + 嵌套层两级，顶部层缺席不是缺件判据。
           node build/lib/compat-probe.mjs --dsh ${{ matrix.dsh }} --expect ${{ matrix.expect }} --host "$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}"
           # 行级探针：真装一次（一次性 DSH_HOME），再按宿主规则验 patch 两行会不会被禁用。
           # compat-probe 只看插件自己的 manifest；hooks 桥是另一个包，2026-11-27 在
@@ -66,9 +76,11 @@ jobs:
           # 必须带 file: 前缀：`dsh plugin add <目录>` 在全新 DSH_HOME 里会走 pnpm 的
           # link:（符号链接、**不装依赖**），桥包解析不到，行级探针必红。file: 才是
           # 与 profile 安装一致的"复制 + 装依赖"语义（2026-11-27 实测）。
+          # npm_config_ignore_workspace_root_check=true：pnpm 9 拒绝在 profile 的
+          # workspace 根 add（ERR_PNPM_ADDING_TO_ROOT），该开关放开（本机实测）。
           PATH="$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}/node_modules/.bin:$PATH"
           CI_HOME="$(mktemp -d)"
-          DSH_HOME="$CI_HOME" dsh plugin --profile rowprobe add "file:$PWD" >/dev/null
+          DSH_HOME="$CI_HOME" npm_config_ignore_workspace_root_check=true dsh plugin --profile rowprobe add "file:$PWD" >/dev/null
           node build/lib/row-probe.mjs --profile "$CI_HOME/profiles/rowprobe" --dsh ${{ matrix.dsh }} --host "$RUNNER_TEMP/dsh-host-${{ matrix.dsh }}"
           # 隔离宿主目录传给后续步骤：全量测试步里 host-gated 用例经 DSH_INSTALL_DIR
           # 定位真实宿主并实跑（不是 repo node_modules）——bridge-gate ①② 读宿主启动

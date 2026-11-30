@@ -117,8 +117,19 @@ export function parseLine(version) {
   return m ? m[1] : ''
 }
 
+// 宿主 boot 候选：--host 显式隔离目录（CI 矩阵形态）下取两级候选——npm 默认
+// hoisting 顶部层 + @deepseek-ai/dsh 嵌套层（dsh<rc.5 系与 dsh-gsd tgz 同树
+// co-install 时 npm 会因本包 exact rc.5 peer 把旧宿主大部 deps 重嵌套进
+// dsh/node_modules，2026-11-30 七格 CI 首跑红后补）；否则回退 repo node_modules
+// 同两级 hoisting 与 DSH_INSTALL_DIR。
 function hostCandidates(explicit) {
-  if (explicit) return [join(resolve(explicit), 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js')]
+  if (explicit) {
+    const hostRoot = resolve(explicit)
+    return [
+      join(hostRoot, 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'),
+      join(hostRoot, 'node_modules', '@deepseek-ai', 'dsh', 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'),
+    ]
+  }
   const list = [
     join(root, 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'),
     join(root, 'node_modules', '@deepseek-ai', 'dsh', 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'),

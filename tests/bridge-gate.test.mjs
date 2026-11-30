@@ -20,11 +20,16 @@ import { evaluateRows } from '../build/lib/row-probe.mjs'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 // 宿主候选（与 build/lib/row-probe.mjs hostCandidates 同形态）：--host/DSH_INSTALL_DIR
-// 显式隔离目录优先（CI 形态），回退 repo node_modules 两级 hoisting。
+// 显式隔离目录优先（CI 形态，隔离树内取 hoisting 顶部层 + @deepseek-ai/dsh 嵌套层
+// 两级——dsh<rc.5 系同树 co-install 时 npm 会把 boot 重嵌套进 dsh/node_modules），
+// 回退 repo node_modules 同级两级 hoisting。
 function hostCandidates() {
   const list = []
   const install = (process.env.DSH_INSTALL_DIR || '').trim()
-  if (install !== '') list.push(join(install, 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'))
+  if (install !== '') {
+    list.push(join(install, 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'))
+    list.push(join(install, 'node_modules', '@deepseek-ai', 'dsh', 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'))
+  }
   list.push(join(ROOT, 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'))
   list.push(join(ROOT, 'node_modules', '@deepseek-ai', 'dsh', 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'))
   return list
