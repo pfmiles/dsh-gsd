@@ -27,8 +27,8 @@
 ### 验证（VER）
 
 - [x] **VER-01**: 纯函数单测覆盖：`usedPct` 计算与四舍五入、`level` 四档边界（49.9/50/65/75）、缺失字段降级、阈值入参覆盖
-- [ ] **VER-02**: 真实会话 UAT：在 3091 验证实例里调用 `read_context_budget`，读数与宿主报告同源（同 session、同 `contextWindow`）；灌入大内容跨过 50% 后，skill 在下一个检查点给出腾挪 advisory
-- [ ] **VER-03**: 回归门不破：52+ 项测试全绿、回归矩阵全格、72 skills、hooks 两行、`row-probe` 通过、`check-pins --offline` 全绿
+- [x] **VER-02**: 真实会话 UAT：在 3091 验证实例里调用 `read_context_budget`，读数与宿主报告同源（同 session、同 `contextWindow`）；灌入大内容跨过 50% 后，skill 在下一个检查点给出腾挪 advisory
+- [x] **VER-03**: 回归门不破：52+ 项测试全绿、回归矩阵全格、72 skills、hooks 两行、`row-probe` 通过、`check-pins --offline` 全绿
 
 ### 打包与安装（PKG）
 
@@ -62,8 +62,8 @@
 | PKG-02 | Phase 8.1 | Complete |
 | PKG-03 | Phase 8.1 | Complete |
 | VER-01 | Phase 7 | Complete |
-| VER-02 | Phase 9 | Pending |
-| VER-03 | Phase 9 | Pending |
+| VER-02 | Phase 9 | Complete |
+| VER-03 | Phase 9 | Complete |
 
 **Coverage:**
 - v2 requirements: 14 total
@@ -72,4 +72,4 @@
 
 ---
 *Requirements defined: 2026-11-27*
-*Last updated: 2026-11-29 after inserting Phase 8.1 (PKG-01..03)*
+*Last updated: 2026-12-01 after Phase 9 (VER-02/VER-03 Complete)*

@@ -60,9 +60,9 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
 - [ ] **Phase 9: 真实验证与发布** — `VER-02, VER-03`
   - Goal: 在 3091 验证实例上做真实会话 UAT 并出 `1.23.0-1.dsh022` 发布候选（rev 按 `(gsd-ver, 行)` 计数——`BUILD.md` § 版本方案 ⑤；1.23.0 首发即 rev 1，见 `phases/06-gsd-1-23-0/06-CONTEXT.md` D-06）。
   - Success criteria:
-    1. 真实会话调用读数与宿主同源（同 session / 同 `contextWindow`），灌入大内容跨过 50% 后 skill 在下一检查点给出腾挪 advisory
-    2. 回归门全绿：测试、回归矩阵全格（格数以 Phase 8.1 的 `pins.matrix` 为准）、72 skills、hooks 两行、`row-probe`、`check-pins`
-    3. 版本、CHANGELOG、README、pins 同步到发布候选并提交
+    1. [x] 真实会话调用读数与宿主同源（同 session / 同 `contextWindow`），灌入大内容跨过 50% 后 skill 在下一检查点给出腾挪 advisory
+    2. [x] 回归门全绿：测试、回归矩阵全格（格数以 Phase 8.1 的 `pins.matrix` 为准）、72 skills、hooks 两行、`row-probe`、`check-pins`
+    3. [x] 版本、CHANGELOG、README、pins 同步到发布候选并提交
 
 ## Phase Details
 
@@ -170,7 +170,7 @@ Plans:
   2. 回归门全绿：测试、回归矩阵全格（格数以 Phase 8.1 的 `pins.matrix` 为准）、72 skills、hooks 两行、`row-probe`、`check-pins`
   3. 版本、CHANGELOG、README、pins 同步到发布候选并提交
 
-**Plans**: 3/4 plans executed
+**Plans**: 4/4 plans complete
 **Wave 1**
 - [x] 09-01-PLAN.md — 首发链 tracer 预飞:CHANGELOG dated 首条目 + README 双语状态句 + ROADMAP:64 七格口径改写 + 本地 VER-03 回归门与发布字节 tgz 双 hash 存档
 
@@ -181,4 +181,4 @@ Plans:
 - [x] 09-03-PLAN.md — registry 字节核证 + 3091/gsdtest 重建换装 + 双轨 UAT(用户下达 checkpoint + CTX9 DIFF 三合取取证)
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 09-04-PLAN.md — GitHub Release + dshmarket 单文件 PR + SUMMARY/VERIFICATION/SECURITY 定稿 + 勾选与 D-08 转交
+- [x] 09-04-PLAN.md — GitHub Release + dshmarket 单文件 PR + SUMMARY/VERIFICATION/SECURITY 定稿 + 勾选与 D-08 转交
