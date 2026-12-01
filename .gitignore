@@ -7,3 +7,6 @@ hooks/
 config/
 scripts/
 .build-cache/
+# 本地/用户自有物:不提交(2026-12-01 用户裁定)
+.deja/
+.planning/phases/08.1-bridge-compat-ownership/.gitkeep
