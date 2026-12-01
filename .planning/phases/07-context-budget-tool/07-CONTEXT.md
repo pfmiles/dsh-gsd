@@ -8,12 +8,12 @@
 
 本 phase 只交付**一个 agent 可调用的工具** `read_context_budget`，满足 `CTX-01` / `CTX-02` / `CTX-03` / `VER-01` 四条判据。不接线 skill、不写分层文档、不做 `/gsd-health`（Phase 8），不做真机 UAT 与发布（Phase 9）。
 
-关键前提（侦察结论，不是假设）：**代码已经存在**。`context-budget.js`（86 行纯函数）与 `context-budget-tool.js`（103 行 wiring）已由 `d810389` / `7e9955e` 落地，`index.js:52-76` 已在 `config.contextBudget` 门后注册它，`tests/context-budget.test.mjs` 已有 4 条纯函数用例。
+关键前提（侦察结论，不是假设）：**代码已经存在**。`context-budget.js`（86 行纯函数）与 `context-budget-tool.js`（103 行 wiring）已由 `d810389` / `7e9955e` 落地，`index.js:45-70` 已在 `config.contextBudget` 门后注册它，`tests/context-budget.test.mjs` 已有 4 条纯函数用例。
 
 因此本 phase 的实际工作不是"从零实现"，而是**补缺口 + 把盲区变成证据**：
 
 1. `grep -rn "source" context-budget.js context-budget-tool.js` → **零命中**，而 `CTX-01` 与 ROADMAP SC2 都要求返回 `source`。这是本 phase 唯一确凿的功能缺口。
-2. `execute()` 里约 100 行决策逻辑（服务查找、两次 try/catch、session 缺失、投影失败）**零测试覆盖** —— 因为它所在的模块 `import '@deepseek-ai/dsh-tools'`，而该包在本仓 checkout 里 `require.resolve` 直接 `MODULE_NOT_FOUND`。
+2. `execute()` 里 **39 行**决策逻辑（服务查找、两次 try/catch、session 缺失、投影失败）**零测试覆盖**（`07-PATTERNS.md` 实测纠正了此前"约 100 行"的估数） —— 因为它所在的模块 `import '@deepseek-ai/dsh-tools'`，而该包在本仓 checkout 里 `require.resolve` 直接 `MODULE_NOT_FOUND`。
 3. `normalizeThresholds` 在阈值顺序颠倒时抛 `RangeError`，`execute()` 没有接住它 ⇒ 模型传矛盾入参会得到一次**工具调用失败**，与 `CTX-03` 的降级精神相悖（`CTX-03` 字面只写了 `tokenMeter` 缺失）。
 4. 3091 实例（`PID 27841`）起于 **2026-11-27 14:55:25**，而两个工具文件的时间戳是 **17:50 / 18:00** ⇒ 当前会话的工具表里没有该工具。SC1 要的"运行时工具列表可见"在这个实例上无法凭空出现。
 
@@ -65,8 +65,8 @@
 
 ### 本 phase 的实现对象与既有契约
 - `context-budget.js` — 纯函数层：`DEFAULT_THRESHOLDS`（50/65/75）、`levelOf`、`budgetReport`、`round1`、`normalizeThresholds`、`HARNESS_COMPACTION_RATIO`。D-03/D-04/D-08/D-09 全部落在这个文件里。
-- `context-budget-tool.js` — wiring 层：`defineTool` 调用、`parameters`（三个阈值入参）、`OUTPUT_SCHEMA`（含 `enum: LEVELS`）、`render()`、`execute()` 的 100 行决策逻辑（D-08/D-09 要动的地方）。
-- `index.js` §52-76 — 注册点：`config.contextBudget !== false` 门、`ctx.effect` 的**普通函数形态** + 自管 async import（刻意绕开"生成器只能 yield disposer"）、失败只 `logger.warn` 不拖垮 skills。
+- `context-budget-tool.js` — wiring 层：`defineTool` 调用、`parameters`（三个阈值入参）、`OUTPUT_SCHEMA`（含 `enum: LEVELS`）、`render()`、`execute()` 的 39 行决策逻辑（D-08/D-09 要动的地方；实测行数见 `07-PATTERNS.md`）。
+- `index.js` §45-70 — 注册点：`config.contextBudget !== false` 门、`ctx.effect` 的**普通函数形态** + 自管 async import（刻意绕开"生成器只能 yield disposer"）、失败只 `logger.warn` 不拖垮 skills。
 - `cordis.patch.yml` — bundle patch 的两行（`gsd` / `gsd-hooks-bridge`），SC1 里"composite row"指的就是这里。
 - `tests/context-budget.test.mjs` — 现有 4 条纯函数用例（①四档边界 ②费率一位小数 ③降级 ④阈值归一）。D-05 要往里加 `source` 断言。
 - `tests/plugin-boot.test.mjs` §1-40 — `cordisEffect` 契约镜像 + `ERR_MODULE_NOT_FOUND` 时 `t.skip` 的既有惯例；D-09 的新用例应沿用同一 skip 策略。
