@@ -67,7 +67,12 @@ async function main() {
       join(root, 'node_modules', '@deepseek-ai', 'dsh', 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'),
     ]
     const install = (process.env.DSH_INSTALL_DIR || '').trim()
-    if (install !== '') list.push(join(install, 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'))
+    if (install !== '') {
+      // WR-03（评审修复）：与 row-probe 同形——DSH_INSTALL_DIR 回退同样给嵌套层
+      // 候选（dsh<rc.5 系同树 co-install 时 boot 重嵌套进 dsh/node_modules）。
+      list.push(join(install, 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'))
+      list.push(join(install, 'node_modules', '@deepseek-ai', 'dsh', 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'))
+    }
     return list
   })()
   let host = null

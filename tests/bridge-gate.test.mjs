@@ -11,7 +11,7 @@
 // DSH_INSTALL_DIR（CI 隔离目录安装后经 $GITHUB_ENV 传递），回退 repo node_modules。
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -38,13 +38,12 @@ function hostCandidates() {
 // 只放行「宿主不在场」：任一候选以非 ERR_MODULE_NOT_FOUND 失败（宿主存在但损坏、
 // 半装树）都 rethrow——本文件是负向机制回归的真值落点，不能静默装绿。
 async function loadHost(t) {
+  // WR-04（评审修复）：只放行「宿主文件不在场」→ skip。文件在场但 import 失败的
+  // 形态（含传递依赖缺件时同样抛 ERR_MODULE_NOT_FOUND 的「文件在、树坏」）必须
+  // rethrow——它们是本文件要抓的真值路径，不能静默装绿。
   for (const candidate of hostCandidates()) {
-    try {
-      return await import(pathToFileURL(candidate).href)
-    } catch (error) {
-      const absent = error && error.code === 'ERR_MODULE_NOT_FOUND'
-      if (!absent) throw error
-    }
+    if (!existsSync(candidate)) continue
+    return await import(pathToFileURL(candidate).href)
   }
   return t.skip('host boot (@deepseek-ai/dsh-app-boot) not installed — run after npm install @deepseek-ai/dsh or in CI')
 }

@@ -135,7 +135,12 @@ function hostCandidates(explicit) {
     join(root, 'node_modules', '@deepseek-ai', 'dsh', 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'),
   ]
   const install = (process.env.DSH_INSTALL_DIR || '').trim()
-  if (install !== '') list.push(join(install, 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'))
+  if (install !== '') {
+    // WR-03（评审修复）：DSH_INSTALL_DIR 回退也要给嵌套层候选——dsh<rc.5 系同树
+    // co-install 时 boot 会被重嵌套进 dsh/node_modules，只查顶部层会假缺席。
+    list.push(join(install, 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'))
+    list.push(join(install, 'node_modules', '@deepseek-ai', 'dsh', 'node_modules', '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js'))
+  }
   return list
 }
 
@@ -177,6 +182,18 @@ async function main() {
     finish(1, `row-probe: cannot load the DSH host boot module — tried ${candidates.map((c) => `'${c}'`).join(', ')}; pass --host or set DSH_INSTALL_DIR`)
   }
 
+  // WR-02（评审修复）：宿主版本守卫——与 compat-probe:91-99 同形。错位 first-match
+  // 宿主（hoisting 顶部残留的其它版本）会让行求值对着错误的真值说全绿。
+  let hostVersion
+  try {
+    hostVersion = JSON.parse(await readFile(join(hostDir, 'package.json'), 'utf8')).version
+  } catch (e) {
+    finish(1, `row-probe: cannot read host package.json at ${hostDir} — ${e && e.message ? e.message : e}`)
+  }
+  if (hostVersion !== values.dsh) {
+    finish(1, `row-probe: host boot version ${hostVersion} != requested ${values.dsh}`)
+  }
+
   const profileRequire = createRequire(join(profileDir, 'package.json'))
   // 裸名化：subpath 行名先剥成裸包名再拼 /package.json（复用模块级 bare，对齐宿主
   // barePackageName）——dsh-gsd/bridge 解析到的是本包 package.json，不是 bridge 子路径。
@@ -189,6 +206,12 @@ async function main() {
   }
 
   const rows = parseRows(patches)
+  // WR-01（评审修复）：patch 行集合退化时不判绿——0 行/部分行会让 "all N rows
+  // load" 变成真空绿（什么也没验却 exit 0）。断言恰好本包两行、按名排序比对。
+  const declared = rows.map((r) => r.name).sort().join(',')
+  if (declared !== 'dsh-gsd,dsh-gsd/bridge') {
+    finish(2, `row-probe: unexpected patch rows [${declared}] — expected exactly dsh-gsd + dsh-gsd/bridge (refusing a degenerate row check)`)
+  }
   const result = evaluateRows({
     rows,
     resolveManifest,
