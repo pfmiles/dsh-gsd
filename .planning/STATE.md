@@ -4,17 +4,17 @@ milestone: v2.0
 milestone_name: 上下文预算
 current_phase: 09
 current_phase_name: 真实验证与发布
-status: executing
-stopped_at: Completed 09-03-PLAN.md
-last_updated: "2026-12-01T06:04:23.938Z"
+status: verifying
+stopped_at: Completed 09-04-PLAN.md
+last_updated: "2026-12-01T06:46:09.619Z"
 last_activity: 2026-12-01
 last_activity_desc: Phase 09 execution started
-state_head: a48c091881c6c95ad5398f0cdc468b9d5cd4a2fd
+state_head: "0b3fba4f8d602dedc0abe0c67044bd3ba585e180"
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 18
-  completed_plans: 17
+  completed_plans: 18
   percent: 40
 ---
 
@@ -25,7 +25,7 @@ progress:
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
 Phase: 09 (真实验证与发布) — EXECUTING
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-01 — Phase 09 execution started
 
 Progress: [████████████████████] 14/14 plans ([████░░░░░░] 40%) — Phase 6/7/8/8.1 全部完成（4+3+3+4 plans，含 08.1 gap-closure 波）；v2.0 共 5 个 phase，已收官 4 个（6、7、8、8.1），下一步 Phase 9（真实验证与发布）。
@@ -71,8 +71,8 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 08.1 — 桥接
 
 ## Session
 
-**Last session:** 2026-12-01T06:04:22.498Z
-**Stopped at:** Completed 09-03-PLAN.md
+**Last session:** 2026-12-01T06:46:06.260Z
+**Stopped at:** Completed 09-04-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -96,6 +96,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 08.1 — 桥接
 | Phase 09 P09-01 | 10 min | 3 tasks | 5 files |
 | Phase 09 P09-02 | 62 | 4 tasks | 5 files |
 | Phase 09 P09-03 | 93 | 3 tasks | 1 files |
+| Phase 09 P09-04 | 33min | 2 tasks | 5 files |
 
 ## Decisions
 
@@ -152,6 +153,9 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 08.1 — 桥接
 - [Phase 09]: 09-03 字节锚修订前向注:pub-tgz.shas 为陈旧快照,正确锚 = registry dist.shasum + /tmp/gsd09-evidence/pub-tgz-refresh.shas + 哨兵归一化内容比对 + registry-tgz sha1 完整性
 - [Phase 09]: VER-02 判定 satisfied(百分比口径):3091 真实会话工具读数 usedPct=54.4/54.8 ≥50 ∧ level=notice,实测 contextWindow=1048576 同源(判据不写死窗口硬值)+ 三合取(name=15/level 在场/锚串=55/kind:error=0)+ CTX9 DIFF 23 样本全零 + deferred ①②③ 收口
 - [Phase 09]: D-9B 真实消费路径 finding:裸名/@latest 安装遇 0.0.0-stage 坏 packument(pnpm 12.11.2),换装用精确 pin 1.23.0-1.dsh022;前向 09-04 裁量:packument 修复 或 1.23.0-2 措辞(不修 registry)
+- [Phase 09]: GitHub Release 目标树 = 07f522aefe1b4faef83377952a70bcbe0d5ac94e（npm publish 所发发布树；HEAD 后续 a48c091/d2837a5 为 .planning-only meta commits，不入发布树；tag 由 gh 按 --target 自动创建，零手工 git tag/push；四字段读回 isPrerelease=false/isDraft=false）。 — 发布面第三件落地：Release = https://github.com/pfmiles/dsh-gsd/releases/tag/1.23.0-1.dsh022（tag 1.23.0-1.dsh022）。
+- [Phase 09]: dshmarket 单文件 description 刷新 PR #20286 已开（fork 分支 pfmiles:pfmiles-dsh-gsd-v2-context-budget，基于 upstream main eea5b39）：changedFiles=1、仅 data/plugins/pfmiles__dsh-gsd.yml、description.en/.zh 两行 +2/-2（v2.0 卖点 read_context_budget 上下文预算工具；url/name/category/icon 零改动）；人类合并 = D-01 外部断点，登记不阻塞。 — PR URL: https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/20286（编号 20286；state OPEN）。
+- [Phase 09]: D-08 转交登记：web/headless 主 profile 零升级动作（本 phase 只动 3091 验证实例），升级归「milestone 稳定后另行安装」转交项；3091 保留为验证实例继续运行。 — v1.0 DEV 惯例：3091 发布字节 UAT 通过即示意 milestone 收官转交；web/headless 升级是 milestone 收尾动作。
 
 ## Accumulated Context
 
