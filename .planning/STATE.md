@@ -5,16 +5,16 @@ milestone_name: 上下文预算
 current_phase: 09
 current_phase_name: 真实验证与发布
 status: executing
-stopped_at: Completed 09-02-PLAN.md
-last_updated: "2026-12-01T03:48:09.050Z"
+stopped_at: Completed 09-03-PLAN.md
+last_updated: "2026-12-01T06:04:23.938Z"
 last_activity: 2026-12-01
 last_activity_desc: Phase 09 execution started
-state_head: 07f522aefe1b4faef83377952a70bcbe0d5ac94e
+state_head: a48c091881c6c95ad5398f0cdc468b9d5cd4a2fd
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 18
-  completed_plans: 16
+  completed_plans: 17
   percent: 40
 ---
 
@@ -24,7 +24,7 @@ progress:
 
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
 Phase: 09 (真实验证与发布) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-12-01 — Phase 09 execution started
 
@@ -71,8 +71,8 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 08.1 — 桥接
 
 ## Session
 
-**Last session:** 2026-12-01T03:48:07.583Z
-**Stopped at:** Completed 09-02-PLAN.md
+**Last session:** 2026-12-01T06:04:22.498Z
+**Stopped at:** Completed 09-03-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -95,6 +95,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 08.1 — 桥接
 | Phase 08.1 P08.1-04 | 6 | 1 tasks | 3 files |
 | Phase 09 P09-01 | 10 min | 3 tasks | 5 files |
 | Phase 09 P09-02 | 62 | 4 tasks | 5 files |
+| Phase 09 P09-03 | 93 | 3 tasks | 1 files |
 
 ## Decisions
 
@@ -149,6 +150,8 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 08.1 — 桥接
 - [Phase 09]: Task 3 mkdtemp 证据补齐（Rule 3 auto-fix）：plan 的 mkdtemp gate 块逐字跑通并打印 PASS，但其 row-probe 调用缺 --host 接线——profile-only `file:` 安装不含桥的宿主 peer（`@deepseek-ai/dsh-llm`），WR-02 真装入 fault；以 compat-matrix.yml:56-72 隔离宿主树形态补跑（host + 发布 tgz 同树安装 + 双探针 --host）取得 `row-probe: all 2 rows load` 零 finding 证据；源码零改动、真实 ~/.dsh 零触碰 — mkdtemp-evidence.txt 保留首跑真实 finding 行 + 补跑 all-2-rows-load 行；判据环境一次性 mktemp 已清理；repo 零 node_modules/零 tgz
 - [Phase 09]: 09-02 字节门:tar 级按构造不可达(每次构建随机 heredoc 哨兵);用户裁定 accept-content-comparator——发布字节 = CI-green 树构建产物(registry-tgz sha1 == dist.shasum ∧ 哨兵归一化 diff 0 ∧ 985/985);发布与 deprecate 两次 EOTP 由用户在终端完成
 - [Phase 09]: 09-03 字节锚修订前向注:pub-tgz.shas 为陈旧快照,正确锚 = registry dist.shasum + /tmp/gsd09-evidence/pub-tgz-refresh.shas + 哨兵归一化内容比对 + registry-tgz sha1 完整性
+- [Phase 09]: VER-02 判定 satisfied(百分比口径):3091 真实会话工具读数 usedPct=54.4/54.8 ≥50 ∧ level=notice,实测 contextWindow=1048576 同源(判据不写死窗口硬值)+ 三合取(name=15/level 在场/锚串=55/kind:error=0)+ CTX9 DIFF 23 样本全零 + deferred ①②③ 收口
+- [Phase 09]: D-9B 真实消费路径 finding:裸名/@latest 安装遇 0.0.0-stage 坏 packument(pnpm 12.11.2),换装用精确 pin 1.23.0-1.dsh022;前向 09-04 裁量:packument 修复 或 1.23.0-2 措辞(不修 registry)
 
 ## Accumulated Context
 
