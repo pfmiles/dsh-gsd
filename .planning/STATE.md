@@ -5,16 +5,16 @@ milestone_name: 上下文预算
 current_phase: 09
 current_phase_name: 真实验证与发布
 status: executing
-stopped_at: Completed 09-01-PLAN.md
-last_updated: "2026-11-30T19:46:34.884Z"
+stopped_at: Completed 09-02-PLAN.md
+last_updated: "2026-12-01T03:48:09.050Z"
 last_activity: 2026-12-01
 last_activity_desc: Phase 09 execution started
-state_head: 91f8bab7405ea1797cfb0fdda19212763567edbf
+state_head: 07f522aefe1b4faef83377952a70bcbe0d5ac94e
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 18
-  completed_plans: 14
+  completed_plans: 16
   percent: 40
 ---
 
@@ -24,7 +24,7 @@ progress:
 
 Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
 Phase: 09 (真实验证与发布) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-12-01 — Phase 09 execution started
 
@@ -71,8 +71,8 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 08.1 — 桥接
 
 ## Session
 
-**Last session:** 2026-11-30T19:46:33.515Z
-**Stopped at:** Completed 09-01-PLAN.md
+**Last session:** 2026-12-01T03:48:07.583Z
+**Stopped at:** Completed 09-02-PLAN.md
 **Resume file:** None
 
 ## Performance Metrics
@@ -94,6 +94,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 08.1 — 桥接
 | Phase 08.1 P08.1-03 | 10min | 3 tasks | 9 files |
 | Phase 08.1 P08.1-04 | 6 | 1 tasks | 3 files |
 | Phase 09 P09-01 | 10 min | 3 tasks | 5 files |
+| Phase 09 P09-02 | 62 | 4 tasks | 5 files |
 
 ## Decisions
 
@@ -146,6 +147,8 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 08.1 — 桥接
 - [Phase 08.1]: SC5 等价回退 + Phase-9 登记：E404 确证 → 按 SC5 以 npm description + README 指引等价回退（stub description 是固定历史，换 description 只对新发布有意义，Phase 9 发布 1.23.0-1.dsh022 时携带）；1.20.1-1.dsh022 的 deprecate 登记为 Phase 9 与发布同刻步骤（先 npm view 1.23.0-1.dsh022 可读，首查 404 按 7 分钟传播窗口重试，再 deprecate 消息指向当刻版本）——本 phase 零执行，dist-tags.latest 仍为 1.20.1-1.dsh022 — D-05 既定拆分：现在执行 1.20.1-1.dsh022 deprecate 会把用户导向不存在的版本且它仍是 latest
 - [Phase 09]: CHANGELOG 发布条目折叠形态：`[Unreleased]` 四条 `### Changed` bullet 按 Keep a Changelog 新序并入 09-01 原子提交的 dated 首条目 `## [1.23.0-1.dsh022] - 2026-12-01`（发布日=执行日，不保留 2026-11-27），D-05 行改写为「已随 `1.23.0-1.dsh022` 发布同刻执行——先证新版本可读再 deprecate」现实叙事；[Unreleased] 头保留为零 bullet；package.json 零触碰 — docs-consistency ⑧ 日期 regex + pkg.version 等值 + 六类小节闭集（五件套 fail 0）；check-pins offline 全绿；两个行级 grep 门 PASS（2026-12-01 现场输出）
 - [Phase 09]: Task 3 mkdtemp 证据补齐（Rule 3 auto-fix）：plan 的 mkdtemp gate 块逐字跑通并打印 PASS，但其 row-probe 调用缺 --host 接线——profile-only `file:` 安装不含桥的宿主 peer（`@deepseek-ai/dsh-llm`），WR-02 真装入 fault；以 compat-matrix.yml:56-72 隔离宿主树形态补跑（host + 发布 tgz 同树安装 + 双探针 --host）取得 `row-probe: all 2 rows load` 零 finding 证据；源码零改动、真实 ~/.dsh 零触碰 — mkdtemp-evidence.txt 保留首跑真实 finding 行 + 补跑 all-2-rows-load 行；判据环境一次性 mktemp 已清理；repo 零 node_modules/零 tgz
+- [Phase 09]: 09-02 字节门:tar 级按构造不可达(每次构建随机 heredoc 哨兵);用户裁定 accept-content-comparator——发布字节 = CI-green 树构建产物(registry-tgz sha1 == dist.shasum ∧ 哨兵归一化 diff 0 ∧ 985/985);发布与 deprecate 两次 EOTP 由用户在终端完成
+- [Phase 09]: 09-03 字节锚修订前向注:pub-tgz.shas 为陈旧快照,正确锚 = registry dist.shasum + /tmp/gsd09-evidence/pub-tgz-refresh.shas + 哨兵归一化内容比对 + registry-tgz sha1 完整性
 
 ## Accumulated Context
 
