@@ -1,5 +1,38 @@
 # Milestones
 
+## v2.0 上下文预算 (Shipped: 2026-12-01)
+
+**Phases completed:** 5 phases, 18 plans, 43 tasks
+
+**Key accomplishments:**
+- BASE-01/BASE-02 的 12 个子项在 `46c7d9c` 上逐条落位：22 条事实锚点、23 条可重跑命令、8 条缺口 —— 零构建、零源改动。
+- D-07 在 workflow 注释与 `BUILD.md:201` 各成文一组「构建管线回归档 / 不是支持声明」，25 条静态守卫保持全绿；① `GSD_TARBALL` / ② `.build-cache` / ④ 在线 `npm pack` 三档各跑一次独立构建，每次 exit 0 且 gates A/B/C 全过，三档取到的字节双哈希逐字节等于 `THIRD-PARTY-NOTICES.md:8`；④ 窗口关闭后缓存归位、双哈希不变。
+- 全量 58 条在真实构建下 0 fail（50 pass / 8 skip，`build-smoke` 两条真跑含 WR-01 fail-closed 负向）；gsdtest 重装后引擎身份（快照文件 + 快照内 CLI）双双 `1.23.0`，`row-probe` 两行可加载且 exit 0；`06-SUMMARY.md` 定稿为九条 backlog + 五项/四提交聚合关系的可复核证据册。
+- `BASE-01` / `BASE-02` 各写下可复核的逐条判定（`6/6`），`06-VALIDATION.md` 的 per-task 映射回填成恰 10 行 = 10 个任务 ID；四条「像缺口但不是」逐条承保，生命周期字段与 sign-off 原样留给 `/gsd-validate-phase`。
+- `source` 从 `execute()` 的 D-03 归因一路穿到 `budgetReport` 形状（floor 恒 `'none'`）、`OUTPUT_SCHEMA` 的宿主方言（属性内 `required: true` + `enum: [...SOURCES]`）、`render` 的 `via` 来源标记与既有 ②③ 断言；`OUTPUT_SCHEMA` 导出并新增 host-gated ③，与 `BUILD.md:16` 58→59 落在同一提交。
+- `execute()` 的 39 行决策逻辑整体下移成 host-free 的 `resolveReading`（D-09），阈值矛盾的 catch 用空参折算把「工具永不失败」落地（D-08）；`compactionRatio` 从宿主 `ctx.get('compaction')` 真读并按 D-13 的 ratio 空间语义写进文案；七条新用例把五条路径与单调性钉进单测，`BUILD.md:16` 59 → 66 同提交。
+- tracked 取证探针 + 一次性 `mkdtemp` profile 里的 11 条 `CTX7` 原始证据行：SC1 的工具表与 schema 三件套、真 tokenMeter 算出的六条读数（`usedPct` 与窗口比值差 0、A3b≡A3、两会话互不串值）、矛盾阈值结构化降级、`compactionRatio` 与宿主 `thresholdRatio` 现场相等（0.8==0.8）；`CTX-01` 的 D-07 前向注记只追加不改写，phase 级 `07-SUMMARY.md` 五节定稿。
+- build.mjs 注入文案按 D-03/D-08/D-09/D-12/D-13 逐字收口、⑱ 静态锚（第 17 条注册）防漂移、BUILD.md:16 活体计数 68→69 同提交，全链 编辑→锚→计数→构建→全绿 一遍走通
+- README zh:68/en:175 双层分工行 D-08/D-10 限定收口（ratio 空间估算只作参考 + floor 公式 + 42% 例证 + 复核纪律句 + D-03 镜像）；⑰ 双语锚注册为第 18 条恒可跑防线；BUILD.md:16 活体计数 69→70 同提交；全量套件 70/61/9/0 实测闭合
+- 一次性 ctx8probe profile 的 D-11 ②③ 两层现场证据落册——已装健康 SKILL.md 固定小节/三子项 grep 与 diff -q IDENTICAL 三连、原样复用 ctx-budget-probe 的 CTX7 TOOLTABLE/TOOLSCHEMA 工具表原始行；08-SUMMARY.md 四节定稿（SC 判定/现场证据/计数算术/局限与推迟）；清理门与 70/61/9/0 全量套件终态闭合
+- SC1/SC2/SC3 ↔ CTX-04/CTX-05/CTX-06 按 D-11 三层证据逐条判 satisfied——⑰⑱ 静态锚复跑（docs-consistency 18/18）、build-smoke ⑤′ 真实构建 3×1、一次性 ctx8probe 安装后已装字节 diff -q IDENTICAL 三连、原样复用 ctx-budget-probe 的 CTX7 TOOLTABLE/TOOLSCHEMA 工具表现场；68→70 计数终态闭合（BUILD.md:16 四处一致）；真实会话 /gsd-health 报告与跨 50% advisory 及 3 条 flagged assumption / 3 条 prohibition 显式移交 Phase 9 VER-02
+- pins/check-pins/CI 矩阵从 pin-per-rc 四格形态整体改为「阳性备忘全覆盖」七格 install-ok 形态(021 行与 `<unsupported>` 概念退役、WR-06 幽灵轴回溯 fail-closed、compat-probe --host 隔离宿主),负向对照降级为 bridge-gate doctored fixture 并在真实宿主上实测通过;BUILD.md:16 活体计数两段守恒 70→71→73
+- D-04 双语叙事（README 实测建议表/无闸声明/MIGRATION ③′ 静默风险）与 D-01 措辞同步（REQUIREMENTS/ROADMAP/BUILD 语义段/CHANGELOG）落地并由 docs-consistency ②⑲⑳ 新锚钉死，BUILD.md:16 活体计数 73→75 守恒；D-05 registry 取证完成：授权的 `0.0.0-stage` deprecate 执行一次获真实 E404 回执 → SC5 等价回退与 Phase-9 deprecate 登记记入 08.1-SUMMARY，三 plan 收官
+- 08.1-04 gap closure — the en half of docs/MIGRATION.md now mirrors the zh half's D-04 rewrite word-for-word, with a per-half bilingual regression guard and a live count backfill to 77; the only blocking verification gap (gap #1) is closed.
+- CHANGELOG 折叠成带执行日日期的 dated 首条目 + README 双语「已发布」状态句 + ROADMAP SC2 七格口径改写，并跑通 VER-03 本机可验证面（gates A/B/C、77 注册 fail 0、pins、mkdtemp 双探针、发布字节 tgz 双 hash 存档）——工作树成为全绿发布候选。
+- GHA 七格 first-green 硬闸 7/7 通过（run 46504710895）后 `dsh-gsd@1.23.0-1.dsh022` 真发为 latest，旧版 `1.20.1-1.dsh022` 同刻 deprecate，BUILD.md :16/:200 两处 CI 子句由预测改实测值
+- 在 3091 验证实例（gsdtest profile，registry 裸名发布字节 1.23.0-1.dsh022 换装）上，真实用户会话（session-b04b06ae）字面灌大内容跨过 50% 窗口（工具读数 usedPct 54.4→54.8、level notice），三合取 / CTX9 背靠背全零 / deferred ①②③ 全绿，VER-02 裁决 PASS
+- GitHub Release 1.23.0-1.dsh022（--target 钉 07f522a 发布树、tag 由 gh 自动创建、四字段读回 isPrerelease=false/isDraft=false）+ dshmarket 单文件 description 刷新 PR #20286（changedFiles=1、OPEN）+ 09-SUMMARY/09-VERIFICATION/09-SECURITY 定稿与 REQUIREMENTS/ROADMAP 勾选（VER-02/VER-03、SC1-3、4/4 plans）
+- 发布面三件齐：npm 真发 `dsh-gsd@1.23.0-1.dsh022` latest + `1.20.1-1.dsh022` 同刻 deprecate（09-02）、GitHub Release `--target` 钉 07f522a 四字段读回全中（09-04）、dshmarket 单文件 description 刷新 PR #20286 OPEN（09-04）；VER-02 satisfied（3091 发布字节真实会话，百分比口径终证）、VER-03 passed（本地 77 fail 0 + CI 七格 7/7）——里程碑 v2.0 收官转交。
+
+### Closeout
+
+**Milestone marker:** git tag **`milestone-2.0`**（annotated，指向归档提交；沿用 v1.0 先例刻意不用 `v2.0` —— 本仓对外版本空间是插件包版本 `1.23.0-1.dsh022`，已由 tag `1.23.0-1.dsh022` 指发布树 `07f522a`）。**Closeout type:** `override_closeout`（用户裁定 proceed-anyway）—— **Known verification overrides: 4 carried forward**：Phase 6/7/8/8.1 的 4 份 `*-VERIFICATION.md` `covered_digest` 在收官时过期（共享文件被后续 phase 合法修改所致，非判定被推翻；与 v1.0 § Known verification overrides 同族）、4 个 phase 的 ROADMAP 完成勾线于本次收官统一补齐（彼时各自 `phase.complete` 只走 STATE 侧）。open-artifact 审计 `All artifact types clear`；requirements 14/14 勾选、Traceability 全 Complete。
+
+**Tech debt carried forward（留待下一里程碑裁量）:** D-9B 裸名/`@latest` 安装遇 `0.0.0-stage` 坏 packument 条目（dist.size 缺失，pnpm 12 实测；修复 = packument 治理 或 1.23.0-2 措辞）；G1 阈值覆盖不回显 / G2 1M=2^20 显示口径（UAT agent 自报改进项）；IN-01..03 code review advisory open；dshmarket PR #20286 人类合并（外部断点）；`0.0.0-stage` deprecate（registry E404 史实，不影响 latest）；CI `DSH_UAT_LIVE` 恒 skip；`09-VALIDATION.md` 保 draft（可跑 `/gsd-validate-phase 9`）。
+
+---
+
 ## v1.0 首发 (Shipped: 2026-11-27)
 
 **Delivered:** `dsh plugin --profile <name> add dsh-gsd` 一条命令把 GSD Core（72 skills + 独立引擎 + 守卫钩子）装进 DSH 任一 profile —— 不写受管 `~/.dsh` 文件、不需要安装脚本，升级/回滚 = 同命令换版本号。

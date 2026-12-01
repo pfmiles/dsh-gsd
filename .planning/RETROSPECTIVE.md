@@ -62,6 +62,57 @@
 
 ---
 
+## Milestone: v2.0 — 上下文预算
+
+**Shipped:** 2026-12-01
+**Phases:** 5（6 / 7 / 8 / 8.1 / 9）| **Plans:** 18 | **Tasks:** 43
+
+### What Was Built
+
+- 基线抬到 DSH `0.2.2-rc.5` + GSD `1.23.0`；`read_context_budget` 工具把 `ctx.tokenMeter` 的真数字交给 agent —— 判据全百分比口径（`usedPct` vs 实测窗口），GSD skill 在波界按 50/65/75 三级 advisory 腾挪，宿主 ~80% lossy 压缩只作兜底
+- 桥接层兼容自持：hooks 行改指本包导出 + `engines.dsh "*"` 全量放行 + 阳性备忘七格矩阵 —— 旧版本「装不上」的止血机制
+- 七格 CI 兼容矩阵 first-green（run `46504710895`，7/7）＋ 发布面三件（npm latest/deprecate 同刻 + GitHub Release + dshmarket PR #20286）
+- Phase 9 在 3091 真实会话上完成 VER-02 UAT：百分比终证 `usedPct 54.8% ≥ 50 ∧ level notice`（实测窗口 1,048,576 同源）+ CTX9 DIFF 23 样本全零
+
+### What Worked
+
+- **百分比口径（D-03 用户裁定）**：判据不写死窗口绝对值后，1M 窗口的真实会话一次成立、未来窗口变化零改码；若固守 200k 硬值，这条终证会整体误判
+- **双轨 UAT**：第一轨入参覆盖压门槛（便宜可重跑的机制预验）+ 第二轨字面灌大内容跨真实 50%（只记一轮、下一检查点才呈现 advisory）—— 机制与行为两级分开取证
+- **D-04 双主体**：备料/取证归编排器、下达只归用户 —— 3091 会话记录本身成为一级证据，杜绝「演练冒充真实会话」
+- **内容层字节证明**：tar 级 sha1 门被证明按构造不可达（每次构建随机 heredoc nonce）后，改用「registry-tgz sha1 == dist.shasum ∧ 哨兵归一化 diff 0 ∧ 985/985」并把裁决交用户 —— 仪器失效不等于结论失效，但要留下裁决链
+- **plan-checker 三轮修订**在本 phase 兑现：execution 中真遭遇到的三类假绿（无条件 PASS 门、零样本真空绿、npm pack 双形态）正是计划期被打掉的同一族缺陷
+- **EOTP 人环**：publish/deprecate 两个写动作的 OTP 全由用户在终端完成，凭据零进 transcript/证据目录
+
+### What Was Inefficient
+
+- **字节门按 tar-sha1 设计**：09-01 计划把「本地快照 == 发布 tgz」当作可成立的对照，没预见到 (a) 09-02 的 CI 修复提交会改打包树、(b) 构建流水线每次注入随机 nonce —— 两项叠加使该对照在裁判时两次失效，收关必须开内容层修正并打扰用户裁决
+- **D-9B 消费路径 finding**：README 主打的裸名/`@latest` 安装会被 `0.0.0-stage` 坏 packument 条目（dist.size 缺失）打穿（pnpm 12 实测），换装以 exact pin 绕行 —— 这应该在发布前用 `npm view dsh-gsd versions` 全量健康度检查发现
+- **EOTP 轮次未建模进计划**：09-02 的 Task 4 把「publish + 传播窗口 + deprecate」当作一条命令链，实际每个写动作各被打断一次等人类 OTP —— 计划步骤粒度与 2FA 现实不一致
+- **验证指纹的老问题复现**：phase 9 的 verifier passed 26/26 时,6/7/8/8.1 四份 VERIFICATION 的 digest 已经一如既往地过期 ——「每 phase 收官即验、之后不再碰共享文件」的隐含假设仍不成立（v1.0 同款教训,值得变成硬机制）
+
+### Patterns Established
+
+- **百分比判据纪律**：任何上下文使用量判定只用百分比（usedPct 值与实测 contextWindow）；绝对 token 硬值只允许出现在「禁止写死硬值」的自述句里
+- **双轨 UAT**(机制预验 + 字面终证)与 **D-04 双主体**取证（当次 session 记录 + 同 boot 探针背靠背对）
+- **内容层字节等同**作为 tar-hash 不可达时的发布字节证明替换（含把裁决交给用户的先例）
+- **CI first-green 只认 push 后新 run**(headSha + createdAt 双锚;旧 run 一律不计、首红记档不抹)
+- **build nonce 意识**:任何「同树重打包 == 同字节」的判据,先确认流水线没有每构建随机化注入
+
+### Key Lessons
+
+1. **先证明仪器可测,再写判据**。tar-sha1 等值在「每次构建随机 heredoc 哨兵」的流水线下按构造成立不了 —— 计划期的 09-01 快照对照错了两层(树会动、字节会变)。判据设计要回答「这架仪器在什么条件下会 FAIL-by-construction?」
+2. **registry 写动作的每个 OTP 都是一次人环断点**,不是半次 —— 2FA 账号的发布计划要把「单命令 → 命令 + N 轮人环”的粒度写清楚
+3. **裸名安装主路径要在发布前做过 packument 健康度检查**:一个坏的历史条目(dist.size 缺失)能让 `@latest` 解析直接失败,而 README 主打它
+4. **百分比 vs 绝对值**是产品级决策不是实现细节:同样的 54.8%,在 1M 窗口模型上成立、在 200k 写死判据下不存在 —— 把口径选对,一次改动服务所有窗口
+
+### Cost Observations
+
+- **Plans**:Phase 9 四个 plan,token actuals 由其 SUMMARY 记录(T1 极小的 685 chars/4 —— 本 milestone 大批工作是证据任务零 in-repo diff)
+- **Wall clock**:阶段 9 跨 ~11h+,大头仍是人类等待(CI 首绿等待、npm 传播窗口、2 次 EOTP 人环、3091 UAT 会话)
+- **Notable**:长度最高的两个 plan(09-02 外部不可逆、09-03 判决面)分别停在 2 次 EOTP 与 1 次用户下达 checkpoint —— checkpoint 模式支撑得完整,但每轮的 executor cold-start 成本依旧每轮「十数量级 tokens」计
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -69,6 +120,7 @@
 | Milestone | Sessions | Phases | Key Change |
 |-----------|----------|--------|------------|
 | v1.0 | 未统计 | 5 | 首个里程碑：从「机制已验证的 spike」走到一条命令可用；判据从手测转为 harness；dogfooding 全程由本插件在 3091 上驱动 |
+| v2.0 | 未统计 | 5 | 上下文预算：真 tokenMeter 读数进工具 + skill 波界 advisory；判据全面百分比化；七格 CI；发布面止血与判决面 UAT 真实会话闭环 |
 
 ### Cumulative Quality
 

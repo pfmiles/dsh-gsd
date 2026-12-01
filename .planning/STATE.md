@@ -2,39 +2,36 @@
 gsd_state_version: "1.0"
 milestone: v2.0
 milestone_name: 上下文预算
-current_phase: 09
-status: completed
+status: Awaiting next milestone
 stopped_at: Phase 09 complete — all phases complete
-last_updated: "2026-12-01T07:32:53.420Z"
+last_updated: "2026-12-01T08:17:13.688Z"
 last_activity: 2026-12-01
-last_activity_desc: Phase 09 complete
-state_head: c091e739165563e923ba6ffe1d39b509253e6691
+last_activity_desc: Milestone v2.0 completed and archived
+state_head: b9b4232d2e0525543b708cbe0f550da7aa43af81
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 18
   completed_plans: 18
   percent: 40
+current_phase: 09
 ---
 
 # STATE: dsh-gsd
 
 ## Current Position
 
-Milestone: **v2.0 上下文预算** — in progress（2026-11-27 起）
-Phase: 09
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-12-01 — Phase 09 complete
-
-Progress: [████████████████████] 18/18 plans (100%) — Phase 6/7/8/8.1/9 全部完成（4+3+3+4+4 plans，含 08.1 gap-closure 波）；v2.0 已收官，Phase 9 真实验证与发布 4/4，milestone ready to close（/gsd-complete-milestone）。
+Phase: Milestone v2.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-01 — Milestone v2.0 completed and archived
 
 ## Project Reference
 
-See: [.planning/PROJECT.md](PROJECT.md)（2026-11-30 after Phase 08.1 — 桥接层兼容自持收官）
+See: [.planning/PROJECT.md](PROJECT.md)（2026-12-01 after v2.0 milestone — 上下文预算收官）
 
 **Core value:** 一条命令装好、声明式可回滚的 GSD —— 如果其他都失败，`dsh plugin add dsh-gsd` → 重启 → `/gsd-health` 可用这条链路必须成立。
-**Current focus:** Phase 09 — 真实验证与发布
+**Current focus:** Planning next milestone
 
 ## Artifacts
 
