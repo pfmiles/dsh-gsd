@@ -27,7 +27,7 @@ Plan: Not started
 Status: All phases complete
 Last activity: 2026-12-01 — Phase 09 complete
 
-Progress: [████████████████████] 14/14 plans ([████░░░░░░] 40%) — Phase 6/7/8/8.1 全部完成（4+3+3+4 plans，含 08.1 gap-closure 波）；v2.0 共 5 个 phase，已收官 4 个（6、7、8、8.1），下一步 Phase 9（真实验证与发布）。
+Progress: [████████████████████] 18/18 plans (100%) — Phase 6/7/8/8.1/9 全部完成（4+3+3+4+4 plans，含 08.1 gap-closure 波）；v2.0 已收官，Phase 9 真实验证与发布 4/4，milestone ready to close（/gsd-complete-milestone）。
 
 ## Project Reference
 
