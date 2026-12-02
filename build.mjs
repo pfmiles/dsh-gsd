@@ -316,8 +316,8 @@ async function fetchEngine(GSD_VERSION, WORK) {
 // inject → gates.
 // ---------------------------------------------------------------------------
 async function main() {
-  // ① GSD_VERSION（默认 1.20.1；格式强校验）
-  const GSD_VERSION = env('GSD_VERSION') || '1.23.0'
+  // ① GSD_VERSION（默认 1.24.0；格式强校验）
+  const GSD_VERSION = env('GSD_VERSION') || '1.24.0'
   if (!/^\d+\.\d+\.\d+$/.test(GSD_VERSION)) {
     finish(2, `build: invalid GSD_VERSION '${GSD_VERSION}' (must match \\d+\\.\\d+\\.\\d+)`)
   }
