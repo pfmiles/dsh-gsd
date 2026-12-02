@@ -204,6 +204,8 @@ dist.integrity = 'sha512-g3YWTXwqeI+6RfPpjEmteQke74LCDjtDG33bcatNcFeQBcjNRaxdQl+
 
 ## Open Questions (planner assumptions)
 
+> **(RESOLVED — 2026-12-02 planning round 2 全闭环)**：Q1/Q2/Q3/Q4/Q5/Q6 六问均已由 10-01..10-04-PLAN 采纳（见各 PLAN 的 `decisions_applied`：Q1 CHANGELOG 本 phase 翻 dated 首条目、Q2 轴 `["1.24.0","1.23.0"]`、Q3 判据是字节不是来源、Q4 ON_CRASH 静态+现场双 tier 判定、Q5 发布面零动作、Q6 版本命名 `1.24.0-1.dsh022`）。
+
 1. **CHANGELOG 首条目形态**（docs-consistency ⑧）：pkg.version 翻转时首条目是否新建 dated `## [1.24.0-1.dsh022] - 2026-12-0X`（发布由 Phase 12 定稿）还是维持 `[Unreleased]` 架构——需计划内定；任一路线 ⑧（首条目==pkg.version）必守。已知约束（Q1 公布日期留待 Phase 12 定稿的可能性）——建议 Phase 10 就翻（UPG-03 全链联动），Phase 12 只收口叙事。
 2. **pins.matrix.gsd 换轴形态**：`["1.24.0","1.23.0"]`（回归档 1.23.0）或 `["1.24.0","1.20.1"]`。建议前者：1.23.0 缓存伴随 `.build-cache` 仍在，回归档成本更低，且 compat-matrix.yml 回归格 32 行由 `1.20.1`→`1.23.0`；compat-matrix.test ② 会强制 7 格同步。
 3. **④ 档在线 pack 取证**：本机直接 `npm pack` 即自带镜像候选（npmmirror），判据只看双哈希字节（Phase 06 口径）——计划中要明确「判据是字节，不是来源」。
