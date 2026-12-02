@@ -399,6 +399,12 @@ async function main() {
   // from our canonical copy. 4-tree capture semantics unchanged.
   await mkdir(join(root, 'hooks', 'dsh-gsd-suite'), { recursive: true })
   await cp(join(root, 'build', 'assets', 'dsh-gsd-suite-run.cjs'), join(root, 'hooks', 'dsh-gsd-suite', 'run.cjs'))
+  // DSH PostToolUse 配置热重载适配器（11-01）：build/assets/dsh-config-reload.cjs →
+  // hooks/dsh-config-reload.cjs，与上面 run.cjs 同款静默 cp。npm tarball 不 ship 它，
+  // 所以必须在 ⑤ 捕获段后重放；**不递增 `counters.copied`**（`copied 76 trees` 被
+  // build-smoke 钉死，加一即红）；⑥ 的 rewrite walk 会走 hooks/ 树里的这个文件，
+  // 因此适配器源内零 from-pattern 字面（含 staging-root 形态会逐次构建漂移）。
+  await cp(join(root, 'build', 'assets', 'dsh-config-reload.cjs'), join(root, 'hooks', 'dsh-config-reload.cjs'))
   // D-10-5：上游 `@opengsd/gsd-core@1.20.1` 的 UI 证据采集把本仓的构建 scratch 目录
   // （`./.gsd-build-tmp/`，`.gitignore:3`）当成用户源码走一遍——它的 `SKIP_DIRS`
   // 缺 `.gsd-build-tmp`，于是 `MAX_WALK_ENTRIES` 上限被白白吃掉。上游那份改不动

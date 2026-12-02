@@ -12,6 +12,10 @@
 // 补丁经 canonical 覆盖件 + 拷贝步落地，断言**构建后**的存在性 / 与 canonical 的
 // 字节等值 / `SKIP_DIRS` 成员行里 `.gsd-build-tmp` 恰 1 行（不新增 test(，所以
 // BUILD.md:16 的套件计数不受影响）。
+// 11-01 追加 ⑩：DSH PostToolUse 配置热重载适配器 `hooks/dsh-config-reload.cjs` ——
+// 对抗性 pre-rm + 构建#1 后存在性 + 与 canonical 字节等值 + 注册表 17 command /
+// 5 事件键 / 14 行 / 11 matcher 键 + write|edit 行 2 元断言 + 构建#2 字节稳定
+// （同样不新增 test(，BUILD.md:16 套件计数不受影响）。
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -59,6 +63,10 @@ test('真实构建 → 产物断言（76 树 / identity / 零 ~/.dsh / adapter 7
   // 先删除再构建——若捕获段被删回归，其余 5 组断言与 gates 均不触碰该文件，
   // 只有本断言暴露（防 stale 文件假绿——01-03 第一轮快照教训）。
   rmSync(join(ROOT, 'hooks', 'dsh-gsd-suite', 'run.cjs'), { force: true })
+  // ⑩ 对抗性前置（同 ⑥ 的断言前提）：适配器由 build.mjs ⑤ 拷贝段每轮重放；
+  // 先删再构建——若拷贝步被删回归，stale 文件无法假绿（其余 ⑩ 断言皆不触碰
+  // 该文件，只有「构建后存在 + 字节等值」暴露）。
+  rmSync(join(ROOT, 'hooks', 'dsh-config-reload.cjs'), { force: true })
 
   // ① 真实构建成功（离线 .build-cache 暖缓存档；gates 内嵌于 build 且已通过，
   //    失败即非零 exit → execFileSync 抛错）
@@ -242,6 +250,87 @@ test('真实构建 → 产物断言（76 树 / identity / 零 ~/.dsh / adapter 7
   assert.ok(
     wholeFileMentions >= 1,
     '.gsd-build-tmp is absent from the built ui-frontend-evidence.cjs entirely — neither the Set member nor the header comment survived the copy',
+  )
+
+  // ⑩ 11-01：DSH PostToolUse 配置热重载适配器（canonical build/assets/ →
+  // build.mjs 拷贝步 → hooks/ 产物）。与 ⑥/⑨ 同形：存在性证明拷贝步活着，
+  // 字节等值证明拷贝位在 ⑥ rewrite pass 之前 / 源零 from-pattern。
+  const RELOAD_BUILT = join(ROOT, 'hooks', 'dsh-config-reload.cjs')
+  const RELOAD_CANONICAL = join(ROOT, 'build', 'assets', 'dsh-config-reload.cjs')
+  // (a) 拷贝步存活：① 之前已 pre-rm，此处存在即捕获段 + 拷贝步真的跑了。
+  assert.ok(
+    existsSync(RELOAD_BUILT),
+    'hooks/dsh-config-reload.cjs missing after build — the DSH config-reload copy step did not run (stale-file green is impossible: pre-rm ran before the build)',
+  )
+  // (b) canonical 在场（否则 = 未 track，拷贝步无源）。
+  assert.ok(
+    existsSync(RELOAD_CANONICAL),
+    'build/assets/dsh-config-reload.cjs missing — the canonical adapter is not tracked, so the copy step has no source',
+  )
+  // (c) 构建#1 之后：产物与 canonical 逐字节相同。plain cp 无 heredoc 哨兵，
+  //     精确等值可达（Phase-09 的哨兵归一化先例只适用于整 tar）。
+  assert.equal(
+    readFileSync(RELOAD_CANONICAL, 'utf8'),
+    readFileSync(RELOAD_BUILT, 'utf8'),
+    'built adapter drifted from canonical build/assets/dsh-config-reload.cjs — the copy step was placed after the ⑥ rewrite pass, the source carries a staging-root literal the rewrite mutates, or the capture overwrote the copy',
+  )
+  // (d) 注册表守恒（复用 ⑦ 已解析的 registry）：17 command / 5 事件键 / 14 行 /
+  //     11 matcher 键；PostToolUse write|edit 行 2 元且第 2 元 timeout === 5。
+  let commandTotal = 0
+  let rowTotal = 0
+  let matcherKeys = 0
+  for (const rows of Object.values(registry.hooks)) {
+    rowTotal += rows.length
+    for (const row of rows) {
+      if (row.matcher) matcherKeys += 1
+      commandTotal += (row.hooks || []).length
+    }
+  }
+  assert.equal(
+    commandTotal,
+    17,
+    `registry drifted from the 17-command/14-row contract: ${commandTotal} command hooks (16 = the dsh-config-reload append was lost)`,
+  )
+  assert.equal(
+    Object.keys(registry.hooks).length,
+    5,
+    `registry drifted from the 17-command/14-row contract: ${Object.keys(registry.hooks).length} event keys`,
+  )
+  assert.equal(
+    rowTotal,
+    14,
+    `registry drifted from the 17-command/14-row contract: ${rowTotal} group rows (15 = a new matcher row was opened)`,
+  )
+  assert.equal(
+    matcherKeys,
+    11,
+    `registry drifted from the 17-command/14-row contract: ${matcherKeys} matcher keys`,
+  )
+  const writeEditGroup = registry.hooks.PostToolUse?.find((g) => (g.matcher || '') === 'write|edit')
+  assert.ok(writeEditGroup, 'config/gsd-hooks.json PostToolUse write|edit group missing')
+  assert.equal(
+    writeEditGroup.hooks?.length,
+    2,
+    `write|edit row drifted from the 2-command shape: ${writeEditGroup.hooks?.length ?? 0} hooks (1 = the dsh-config-reload append was lost)`,
+  )
+  assert.match(
+    writeEditGroup.hooks?.[1]?.command ?? '',
+    /dsh-config-reload\.cjs/,
+    'write|edit row 2nd command must dispatch hooks/dsh-config-reload.cjs',
+  )
+  assert.equal(
+    writeEditGroup.hooks?.[1]?.timeout,
+    5,
+    'write|edit row 2nd command timeout drifted from 5',
+  )
+  // (e) 构建#2：再跑一次真实构建后重读产物——字节必须稳定。源里藏着
+  //     staging-root 字面（⑥ 每轮按本轮 staging 根改写）或拷贝步与捕获序错，
+  //     都会在这里现形。
+  execFileSync('node', ['build.mjs'], { cwd: ROOT, env: buildEnv(), stdio: 'pipe', encoding: 'utf8' })
+  assert.equal(
+    readFileSync(RELOAD_CANONICAL, 'utf8'),
+    readFileSync(RELOAD_BUILT, 'utf8'),
+    'adapter bytes drifted on the second build — the canonical source contains a staging-root literal that the ⑥ rewrite pass rewrites per build, or the copy step moved relative to the walk',
   )
 })
 
