@@ -7,7 +7,7 @@
 // ② :26 成功形态逐字（76 trees / N files / 72 total）+ gates 行在位；
 // ③ canonical 表四锚：sha1 / sha512 / 2026-12-02 / 回滚命令；
 // ④ 历史回归文档保留：'1.20.1' 字样仍在（回归档叙事不可顺手动）；
-// ⑤ :16 活体计数行 '77' 令牌与 prepack/test 的 '--test-concurrency=1' 令牌未被动。
+// ⑤ :16 活体计数行 '预期 89' 活体令牌与 prepack/test 的 '--test-concurrency=1' 令牌未被动。
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -63,6 +63,11 @@ test('⑤ :16 活体计数行与 concurrency 令牌未被动（勿动清单守�
     // :16 行号按内容锚定——锚本身被移动也显形为红，防止静默漂移
     assert.ok(false, ':16 live-count line moved away (content anchor `# 每波可重跑测试` not found on line 16)')
   }
-  assert.ok(line16.includes('77'), ':16 live-count line lost its 77 token')
+  // IN-01（10-REVIEW）：旧锚 '77' 在 77→89 旋转后只剩历史注记「回填原为 70/7@77」一处，
+  // 守着的是流水账文字而非活体计数——某人裁剪那句历史注记会假红。改为对活体计数令牌
+  // 「预期 89」的显式锚（与 docs-consistency ⑯ 同口径：⑯ 从 tests/*.test.mjs 注册行总数
+  // 实算 89 并断言与 BUILD.md:16 相等，本锚只守行级令牌在位与行号不漂）。计数变更时
+  // 旋转本锚随 BUILD.md:16 一起换（旋转即编辑测试的既有纪律）。
+  assert.ok(line16.includes('预期 89'), ":16 live-count line lost its '预期 89' live-count token (77 was the pre-rotation count; the historical 回填原为 70/7@77 note is prose, not the live count)")
   assert.ok(count(BUILD, '--test-concurrency=1') >= 2, 'prepack/test --test-concurrency=1 tokens were touched')
 })
