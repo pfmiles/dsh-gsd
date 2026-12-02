@@ -177,6 +177,25 @@ test('⑦ stdin 停滞：不关 stdin + env 覆盖 800ms → 自灭 exit 0、零
     assert.equal(stdout, '', `stalled stdin must be silent, got: ${stdout}`)
     // <2s 本身就是 env 覆盖生效的证明：默认 8000ms 不可能在 2s 内收束。
     assert.ok(elapsed < 2000, `elapsed ${elapsed}ms — the 800ms env override did not land (default 8000 cannot finish <2s)`)
+    // 边界注入（WR-02，并入本 test、不新增顶层注册）：负值 / 超大值 / NaN / -Infinity
+    // 一律钳制回落 8000——stdin 正常闭合时摘要照常产出、stderr 零字节。旧解析
+    // `Number(...) || 8000` 会把负值/超大值透传进 setTimeout：计时器 1ms 自灭 +
+    // TimeoutNegative/OverflowWarning 打上 stderr，功能静默全灭且破坏「stderr stays
+    // silent」纪律；stderr 与摘要两条断言正是那条回归的判据。
+    for (const bad of ['-1', '99999999999999', 'NaN', '-Infinity']) {
+      const r = spawnSync('node', [ADAPTER], {
+        cwd: ROOT,
+        encoding: 'utf8',
+        env: { ...process.env, GSD_CONFIG_RELOAD_STDIN_TIMEOUT_MS: bad },
+        input: JSON.stringify({ tool_name: 'edit', tool_input: { file_path: join(tmp, '.planning', 'config.json') }, tool_response: 'ok', cwd: tmp }),
+      })
+      assert.equal(r.status, 0, `timeout env ${bad} must exit 0: ${out(r)}`)
+      assert.equal(r.stderr, '', `timeout env ${bad} must keep stderr silent: ${r.stderr}`)
+      assert.ok(
+        JSON.parse(r.stdout).hookSpecificOutput.additionalContext.includes('GSD config reloaded'),
+        `timeout env ${bad} must fall back to 8000 so the summary still lands: ${out(r)}`,
+      )
+    }
   } finally {
     rmSync(tmp, { recursive: true, force: true })
   }

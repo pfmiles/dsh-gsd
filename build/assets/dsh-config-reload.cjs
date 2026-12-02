@@ -53,10 +53,14 @@ const STDIN_TIMEOUT_ENV = 'GSD_CONFIG_RELOAD_STDIN_TIMEOUT_MS'
 
 let input = ''
 // stdin stall guard: if stdin never closes, exit 0 silently instead of hanging
-// until the bridge kills the process and reports a hook error.
+// until the bridge kills the process and reports a hook error. The override is
+// clamped to a positive 32-bit-signed millisecond count — unset / NaN /
+// Infinity / negative / oversized values all fall back to 8000 so Node never
+// fires a timer warning onto stderr (the "stderr stays silent" contract).
+const rawTimeout = Number(process.env[STDIN_TIMEOUT_ENV])
 const stdinTimeout = setTimeout(
   () => process.exit(0),
-  Number(process.env[STDIN_TIMEOUT_ENV]) || 8000,
+  Number.isFinite(rawTimeout) && rawTimeout > 0 && rawTimeout <= 2_147_483_647 ? rawTimeout : 8000,
 )
 process.stdin.setEncoding('utf8')
 process.stdin.on('data', (chunk) => { input += chunk })
