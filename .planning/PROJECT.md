@@ -12,6 +12,15 @@
 
 **一条命令装好、声明式可回滚的 GSD**：安装/升级/卸载全部由 DSH 原生 bundle 机制承载，如果其他都失败，`dsh plugin add dsh-gsd` → 重启 → `/gsd-health` 可用这条链路必须成立。
 
+## Current Milestone: v2.1 FileChanged 补齐与 GSD 1.24.0 追齐
+
+**Goal:** 补齐 FileChanged（`.planning/config.json` 热重载）的 DSH 等效通道，并把 gsd-core 升到 1.24.0，把与 Claude Code 版的残余差距压到只剩 PreCompact 一类宿主事件。
+
+**Target features:**
+- **GSD 1.24.0 追齐**（三档取件双哈希取证 + THIRD-PARTY-NOTICES 新行 + 构建再生成 + tracked 面版本联动 + 全量回归；预研已清点差异面）
+- **FileChanged 等效补齐**（PostToolUse `write|edit` 通道热重载 `.planning/config.json` 并注入摘要 → 17 hooks / 14 触发组不变；盲区=外部编辑器/bash 直改，如实入档）
+- **文档/测试联动**（README 中英两半与 MIGRATION 差异表收口为「仅 PreCompact 不触发」口径）
+
 ## Business Context
 
 <!-- OPTIONAL — 开源社区项目，无商业化。 -->
@@ -36,9 +45,11 @@
 
 > **记账缺口（保留，不抹掉）**：上面 7 组里有 **10 个需求 ID**（SKIL-01/02/05、HOOK-01..04、DEV-01/02/04）从未被任何 phase 的 `Requirements:` 行承保 ⇒ 没有 verifier 针对这些 ID 逐条判过。能力有证据（6 条直接、4 条间接），缺的是 ID 级承保。逐条出处见 `MILESTONES.md` § Known gaps。
 
-### Active（下一里程碑待定）
+### Active（里程碑 v2.1）
 
-（暂无 —— 从下方 Backlog 或 `/gsd-new-milestone` 的 questioning → requirements 开始。）
+- [ ] **UPG** — GSD 1.24.0 追齐：构建管线三档取证 + THIRD-PARTY-NOTICES 新行 + tracked 面联动 + 全量回归（REQ-ID 明细以 REQUIREMENTS.md 为准）
+- [ ] **CFG** — FileChanged 等效补齐：PostToolUse `write|edit` 通道热重载 `.planning/config.json`（该文件是 GSD 项目级配置、DSH 同源消费，非 Claude 专属；个别键 `claude_md_path`/`models.*`/阈值族在 DSH 下无效，已入档）
+- [ ] **PUB** — 文档/测试收口与发布验证（README/MIGRATION 口径、docs-consistency、发布面三件）
 
 > v2.0 需求已全部判定,归档于 [`milestones/v2.0-REQUIREMENTS.md`](milestones/v2.0-REQUIREMENTS.md)。
 
@@ -96,5 +107,22 @@
 - **推送纪律**：`origin` 是 SSH 且本机 key 对该账号无效；任何网络 git 操作都用 `git -c credential.helper= -c credential.helper='!gh auth git-credential' … https://github.com/pfmiles/<repo>.git`，HTTP/2 抖动时降级 `-c http.version=HTTP/1.1`
 - **registry 纪律**：本机默认 registry 是只读滞后的镜像 `registry.npmmirror.com`，每次读写都要显式 `--registry https://registry.npmjs.org/`
 
+## Evolution
+
+This document evolves at phase transitions and milestone boundaries.
+
+**After each phase transition** (via `/gsd-transition`):
+1. Requirements invalidated? → Move to Out of Scope with reason
+2. Requirements validated? → Move to Validated with phase reference
+3. New requirements emerged? → Add to Active
+4. Decisions to log? → Add to Key Decisions
+5. "What This Is" still accurate? → Update if drifted
+
+**After each milestone** (via `/gsd-complete-milestone`):
+1. Full review of all sections
+2. Core Value check — still the right priority?
+3. Audit Out of Scope — reasons still valid?
+4. Update Context with current state
+
 ---
-*Last updated: 2026-12-01 after Phase 9 — 真实验证与发布收官：发布面三件齐（npm latest=1.23.0-1.dsh022 + 1.20.1-1.dsh022 deprecated；GitHub Release --target 07f522a；dshmarket PR #20286 待人类合并）；VER-02 在 3091 真实会话 UAT passed（百分比口径 usedPct 54.8% ≥ 50 ∧ level notice，实测窗口 1048576 同源）；VER-03 本地门 + CI 七格 first-green（run 46504710895）；字节门经用户裁定 accept-content-comparator——tar 级 sha1 对构建 nonce 按构造不可达，发布字节=CI-green 树构建产物（哨兵归一化 diff 0 ∧ 985/985）；code review 0 crit / WR-01..04 fixed（99ff936）/ IN-01..03 open advisory。历史注记（2026-11-30 after Phase 08.1 — 桥接层兼容自持收官（4 plans / 3 waves + gap-closure 波；`engines.dsh "*"` + 桥行改指本包导出 + 七格阳性备忘矩阵 + 双语 D-04 文档；verifier `passed` 28/28；CI 七格 first-green 待首次 push 复核、1.20.1-1.dsh022 deprecate 登记 Phase 9）。历史注记（2026-11-30 after Phase 8）：skill 接线与分层文档收官（3 plans / 3 waves，verifier passed；3 条行为级 backstop 经 UAT 显式移交 Phase 9 VER-02）。历史注记（2026-11-29 after Phase 7）：工具本体与现场证据收官；quarry（2026-11-27 after v1.0 milestone）：v1.0 归档（5 phases / 18 plans / 48 tasks / 132 must-haves passed），npm + GitHub Release + dshmarket 三处对外动作全部落地；两件不抹掉的事：10 个需求 ID 从未被任何 phase 承保（能力有证据、ID 无判定，见 MILESTONES.md § Known gaps）；5 份 VERIFICATION 的 `covered_digest` 在收官时全部过期（不是判定被推翻，是共享文件被后续 phase 合法修改；本次未重跑 verifier，也未重算 digest 去「刷新」报告 —— 见 MILESTONES.md § Known verification overrides）。*
+*Last updated: 2026-12-02 — Milestone v2.1 started（FileChanged 补齐与 GSD 1.24.0 追齐；需求见 REQUIREMENTS.md，预研固化于 research/）。历史注记（2026-12-01 after Phase 9 — 真实验证与发布收官：发布面三件齐（npm latest=1.23.0-1.dsh022 + 1.20.1-1.dsh022 deprecated；GitHub Release --target 07f522a；dshmarket PR #20286 待人类合并）；VER-02 在 3091 真实会话 UAT passed（百分比口径 usedPct 54.8% ≥ 50 ∧ level notice，实测窗口 1048576 同源）；VER-03 本地门 + CI 七格 first-green（run 46504710895）；字节门经用户裁定 accept-content-comparator——tar 级 sha1 对构建 nonce 按构造不可达，发布字节=CI-green 树构建产物（哨兵归一化 diff 0 ∧ 985/985）；code review 0 crit / WR-01..04 fixed（99ff936）/ IN-01..03 open advisory。历史注记（2026-11-30 after Phase 08.1 — 桥接层兼容自持收官（4 plans / 3 waves + gap-closure 波；`engines.dsh "*"` + 桥行改指本包导出 + 七格阳性备忘矩阵 + 双语 D-04 文档；verifier `passed` 28/28；CI 七格 first-green 待首次 push 复核、1.20.1-1.dsh022 deprecate 登记 Phase 9）。历史注记（2026-11-30 after Phase 8）：skill 接线与分层文档收官（3 plans / 3 waves，verifier passed；3 条行为级 backstop 经 UAT 显式移交 Phase 9 VER-02）。历史注记（2026-11-29 after Phase 7）：工具本体与现场证据收官；quarry（2026-11-27 after v1.0 milestone）：v1.0 归档（5 phases / 18 plans / 48 tasks / 132 must-haves passed），npm + GitHub Release + dshmarket 三处对外动作全部落地；两件不抹掉的事：10 个需求 ID 从未被任何 phase 承保（能力有证据、ID 无判定，见 MILESTONES.md § Known gaps）；5 份 VERIFICATION 的 `covered_digest` 在收官时全部过期（不是判定被推翻，是共享文件被后续 phase 合法修改；本次未重跑 verifier，也未重算 digest 去「刷新」报告 —— 见 MILESTONES.md § Known verification overrides）。*
