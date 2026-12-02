@@ -175,13 +175,13 @@ Build-smoke addition (pattern = ⑥/⑨): adversarial rm → build → exists &&
 | A2 | The bridge instance in `profiles/web` (0.2.2-rc.5) equals the packaged dependency consumers resolve (`package.json:31-32` pin) | Consumption semantics differ — mitigated: same version pin, spec-level line refs; live probe re-verifies |
 | A3 | `hooks/lib/config-read.js` require resolves from `hooks/dsh-config-reload.cjs` on the packaged tree (hooks/package.json `{"type":"commonjs"}` ships inside the captured hooks tree) | MODULE_NOT_FOUND → must still be fail-open exit 0 (pitfall 1) — degraded to "feature dead + silent", caught by row case 3 in CI/prepack |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Test target: built `hooks/` copy vs canonical asset?** Recommend built copy + skip-if-missing (uat-harness precedent; tests "what ships"), byte-equality remains build-smoke's job. Planner assumption to fix in plan.
-2. **Registry row-count assertion**: add a 17-commands/14-rows assertion to build-smoke (registry already parsed at :156-161) or rely on doc anchors only? Recommend adding — cheapest drift tripwire; plan-level decision.
-3. **Summary fallback exactness**: upstream builds `  hooks: { k=v, … }` etc. only from non-undefined values (gsd-config-reload.js:95-119) — the "同构" target is those byte patterns; verify no additional spacing drift in the adapter. 
-4. **`tool_response` in adapter**: not consumed (guard needs only tool_input+cwd); confirm no future use so field stays ignored without assertion.
-5. **BUILD.md:16 arithmetic**: predict 97 registered / local 88 pass+9 skip (built checkout; precise split after real run), CI clause per the established +2 arithmetic — backfill numbers, do not invent.
+1. **Test target: built `hooks/` copy vs canonical asset?** Recommend built copy + skip-if-missing (uat-harness precedent; tests "what ships"), byte-equality remains build-smoke's job. Planner assumption to fix in plan. **(RESOLVED)** 11-02「OQ1 测试对象裁定」:测构建产物 `hooks/dsh-config-reload.cjs` + skip-if-unbuilt(用例文件 ADAPTER 指向产物);字节等值归 build-smoke ⑩(11-01 已落地),不重复断言字节。
+2. **Registry row-count assertion**: add a 17-commands/14-rows assertion to build-smoke (registry already parsed at :156-161) or rely on doc anchors only? Recommend adding — cheapest drift tripwire; plan-level decision. **(RESOLVED)** 建议采纳:⑩(d) 注册表断言已入 11-01 Task 2 —— command 17 / 事件键 5 / 行 14 / matcher 键 11 + write|edit 行 2 元(timeout 5),诊断文案对齐 17-command/14-row。
+3. **Summary fallback exactness**: upstream builds `  hooks: { k=v, … }` etc. only from non-undefined values (gsd-config-reload.js:95-119) — the "同构" target is those byte patterns; verify no additional spacing drift in the adapter. **(RESOLVED)** 落为精确串 hit-gate:11-01 Task 1 F 端到端门以 case 精确串断言 `  runtime: standard` 与 `  hooks: { tdd_mode=true }`,空格外漂即红——不再依赖目检。 
+4. **`tool_response` in adapter**: not consumed (guard needs only tool_input+cwd); confirm no future use so field stays ignored without assertion. **(RESOLVED)** 确认无未来使用:11-01 Task 1 A.2 明列 `tool_response`/`tool_name`/`session_id` 全部不消费、不校验、零断言。
+5. **BUILD.md:16 arithmetic**: predict 97 registered / local 88 pass+9 skip (built checkout; precise split after real run), CI clause per the established +2 arithmetic — backfill numbers, do not invent. **(RESOLVED)** 11-02 Task 2 裁定:89+8=97;本地 predict 88 pass / 9 skip、全量实测后回填;CI 子句按 +8 推演 90 pass / 7 skip 留待矩阵回填——不发明(predict→run→backfill)。
 
 ## Environment Availability
 
