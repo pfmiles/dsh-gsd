@@ -98,9 +98,15 @@ function handlePayload(raw) {
 
   // Guard 2 (resolved path): must be `.planning/config.json` under cwd — an
   // unrelated config.json (node_modules/, a subdirectory, another project)
-  // must never inject a spurious summary.
+  // must never inject a spurious summary. Both sides resolve on the SAME
+  // basis (payload cwd): an absolute file_path is the identity case, a
+  // relative file_path is resolved against the session cwd — never against
+  // this process's cwd, which can differ under the bridge's spawn. The
+  // resolved target is reused by the read below so the reader opens exactly
+  // the path the guard validated (never a same-named file elsewhere).
   const expectedPath = path.resolve(cwd, '.planning', 'config.json')
-  if (path.resolve(filePath) !== expectedPath) {
+  const targetPath = path.resolve(cwd, filePath)
+  if (targetPath !== expectedPath) {
     process.exit(0)
   }
 
@@ -115,7 +121,7 @@ function handlePayload(raw) {
 
   let config
   try {
-    const raw = readConfigFileBounded(filePath, { required: true })
+    const raw = readConfigFileBounded(targetPath, { required: true })
     config = JSON.parse(raw)
   } catch (e) {
     // Locked failure texts, differentiated from the upstream hook on purpose:

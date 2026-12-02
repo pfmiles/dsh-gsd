@@ -69,6 +69,16 @@ test('① 目标命中：<cwd>/.planning/config.json 编辑 → exit 0 + PostToo
     assert.ok(hso.additionalContext.includes('  runtime: standard'), hso.additionalContext)
     assert.ok(hso.additionalContext.includes('  mode: plan'), hso.additionalContext)
     assert.ok(hso.additionalContext.includes('  hooks: { tdd_mode=true }'), hso.additionalContext)
+    // IN-03（并入本 test、不新增顶层注册）：相对 file_path 以 payload cwd 为基准
+    // 解析（本进程 cwd = ROOT ≠ payload cwd = tmp——旧实现 path.resolve(filePath)
+    // 会按 ROOT 解析、不命中,静默落空）。命中判据两者必同基。
+    const rel = run('.planning/config.json', tmp)
+    assert.equal(rel.status, 0, `relative file_path must exit 0: ${out(rel)}`)
+    assert.equal(JSON.parse(rel.stdout).hookSpecificOutput.hookEventName, 'PostToolUse', out(rel))
+    assert.ok(
+      JSON.parse(rel.stdout).hookSpecificOutput.additionalContext.includes('  runtime: standard'),
+      `relative file_path must resolve against payload cwd and read the fixture config: ${out(rel)}`,
+    )
   } finally {
     rmSync(tmp, { recursive: true, force: true })
   }
