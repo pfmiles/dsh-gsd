@@ -17,20 +17,20 @@ jobs:
       fail-fast: false
       # 矩阵轴语义（D-07）：gsd 轴第二格是「构建管线回归档」——证明上一版引擎仍能走通
       # build.mjs 与 gates A/B/C（回滚能力），不是支持声明：README 不得据此声称支持
-      # 1.20.1 引擎。旁证：该格产物版本串是当前发布版本串而引擎是上一版，本就不可能是
+      # 1.23.0 引擎。旁证：该格产物版本串是当前发布版本串而引擎是上一版，本就不可能是
       # 发布物；本地缓存只存当前引擎的 tgz，故该格在 CI 必然走在线取件档。
       # dsh 轴六格是「阳性实测备忘格」（D-03）：逐值回溯 pins.tested 的 rc 级实测备忘，
       # 全部 expect: install-ok（"*" 全量放行后矩阵不再有 reject 格）；负向对照由
       # tests/bridge-gate.test.mjs 的 doctored fixture 承担机制回归，不进矩阵。
       matrix:
         include:
-          - { dsh: "0.2.2-rc.1", gsd: "1.23.0", expect: install-ok }
-          - { dsh: "0.2.2-rc.2", gsd: "1.23.0", expect: install-ok }
-          - { dsh: "0.2.2-rc.3", gsd: "1.23.0", expect: install-ok }
-          - { dsh: "0.2.2-rc.4", gsd: "1.23.0", expect: install-ok }
+          - { dsh: "0.2.2-rc.1", gsd: "1.24.0", expect: install-ok }
+          - { dsh: "0.2.2-rc.2", gsd: "1.24.0", expect: install-ok }
+          - { dsh: "0.2.2-rc.3", gsd: "1.24.0", expect: install-ok }
+          - { dsh: "0.2.2-rc.4", gsd: "1.24.0", expect: install-ok }
+          - { dsh: "0.2.2-rc.5", gsd: "1.24.0", expect: install-ok }
+          - { dsh: "0.2.1-rc.5", gsd: "1.24.0", expect: install-ok }
           - { dsh: "0.2.2-rc.5", gsd: "1.23.0", expect: install-ok }
-          - { dsh: "0.2.1-rc.5", gsd: "1.23.0", expect: install-ok }
-          - { dsh: "0.2.2-rc.5", gsd: "1.20.1", expect: install-ok }
     steps:
       # steps 级条件门（job 级 if: 无 matrix context，GitHub 语义/actionlint 双确认）：
       # 空 inputs（push/PR 默认）→ 恒真全跑；手动 override 时定向跑匹配格，其余格跳过。

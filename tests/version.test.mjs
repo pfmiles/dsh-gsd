@@ -50,8 +50,8 @@ test('② 非法形态判 null：排序病理编码 + 迁移前旧编码', () =>
 
 test('③ validateVersion 真值：pins.json 行存在 / matrix.gsd 轴', () => {
   assert.equal(pins.lines['021'], undefined, '021 行已退役（build/assets/pins.json 不再含 021 行）')
-  assert.equal(validateVersion('1.20.1-1.dsh022', pins), true, '当前行 + 轴内 gsd 应为 true')
-  assert.equal(validateVersion('1.23.0-1.dsh022', pins), true, '当前行 + 当前 gsd 轴值应为 true')
+  assert.equal(validateVersion('1.23.0-1.dsh022', pins), true, '当前行 + 轴第二值（回归档）应为 true')
+  assert.equal(validateVersion('1.24.0-1.dsh022', pins), true, '当前行 + 当前 gsd 轴值应为 true')
   assert.equal(
     validateVersion('1.20.1-1.dsh021', pins),
     false,
