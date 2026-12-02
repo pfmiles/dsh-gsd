@@ -18,6 +18,7 @@
 // （发布行 token 派生自 pins.tested——README 表 ↔ pins.tested 的对齐面在 2026-12-02 随
 // 「README 不逐版本追踪」决策改为系列句，pins 六值备忘本身仍被锁定）。
 // ㉑(08.1-04 gap-closure):MIGRATION ③′/fix-path 双语同口径守卫——MEASURED 机器串两半共扫、dshRange 匹配窗口句按半本旧措辞分扫、双语 ③′/fix-path 正锚成对、DRILL 证据指针钉归档路径(08.1-03 T1 只落 zh 半的回归面,VERIFICATION gap #1;WR-05/06 加固)。
+// ㉒㉓ (Phase 11 CFG-05)：README 双语 hooks 差异新口径锚（17 hooks + PostToolUse `write|edit` 通道等效 + 盲区句）与 MIGRATION 双语 FileChanged 等效句锚——旧口径负向按半本字面、新口径正向 per-half，与 wording 同波（D-04）。
 // 版本号解析只消费 build/lib/check-pins.mjs 导出（单一真值，02-PATTERNS key_link）。
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -769,4 +770,111 @@ test('㉑ MIGRATION ③′/fix-path 双语同口径守卫:两半零逐字禁用�
       `MIGRATION ${name} 半缺 DRILL 证据归档指针 '${ARCHIVED_DRILL}'`,
     )
   }
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ㉒（Phase 11 CFG-05）：README 双语 hooks 差异新口径锚。旧口径四条禁语按半本字面
+// 负向（zh/en 旧句字面不同、不可互扫——D-04 Pitfall 5）；新口径正向 per-half：17 hooks、
+// PostToolUse `write|edit` 通道等效句、盲区句。零硬编码版本号（D-04）。半本切分复用
+// 文件顶部的 readmeZh / readmeEn 常量（第二个 `# dsh-gsd` H1 切分，勿自造）。
+// 断言消息点名「哪半残留哪个字面」。
+test('㉒ README 双语 hooks 新口径：旧口径字面零残留、17 hooks/通道等效句/盲区句 per-half', () => {
+  const BANNED = {
+    zh: ['只有两类事件不触发', '16 个 hook'],
+    en: ['Only two event types do not fire', '16 hooks'],
+  }
+  for (const [name, half] of [['zh', readmeZh], ['en', readmeEn]]) {
+    for (const lit of BANNED[name]) {
+      assert.ok(
+        !half.includes(lit),
+        `README ${name} 半仍含旧口径字面 '${lit}'（CFG-05：半改半留即死锚，D-04 Pitfall 5 血缘）`,
+      )
+    }
+  }
+  assert.ok(readmeZh.includes('17 个 hook'), 'README zh 半缺新计数正锚「17 个 hook」')
+  assert.ok(
+    readmeZh.includes('经 PostToolUse `write|edit` 通道等效生效'),
+    'README zh 半缺通道等效句正锚「经 PostToolUse `write|edit` 通道等效生效」',
+  )
+  assert.ok(readmeZh.includes('盲区'), 'README zh 半缺盲区句正锚「盲区」')
+  assert.ok(readmeEn.includes('17 hooks'), 'README en 半缺新计数正锚 "17 hooks"')
+  assert.ok(
+    readmeEn.includes('takes effect equivalently through the PostToolUse `write|edit` channel'),
+    'README en 半缺通道等效句正锚 "takes effect equivalently through the PostToolUse `write|edit` channel"',
+  )
+  assert.ok(readmeEn.includes('Blind spot'), 'README en 半缺盲区句正锚 "Blind spot"')
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ㉓（Phase 11 CFG-05）：MIGRATION 双语 FileChanged 等效句锚。克隆 ㉑ 的同文件内
+// fence-aware H1 切分（zh 半 = 头至第二个 H1，en 半 = 第二个 H1 起，⑭ 已守护结构）；
+// 负向按半本旧否定连词（zh「没有 `FileChanged`、也没有」/ en "no `FileChanged`, and no"，
+// 字面不同、不可互扫）；正向 per-half：五类宿主事件句前缀逐字在场（五类真相守卫）、
+// FileChanged 等效从句、17/14 计数、盲区句。
+test('㉓ MIGRATION 双语 FileChanged 等效句口径：旧否定连词零残留、五类句逐字在场、等效从句/17-14 计数/盲区句 per-half', () => {
+  const raw = read(MIGRATION_DOC).split('\n')
+  let inFence = false
+  const h1Idx = []
+  raw.forEach((l, i) => {
+    if (/^\s*\x60{3}/.test(l)) { inFence = !inFence; return }
+    if (!inFence && /^# /.test(l)) h1Idx.push(i)
+  })
+  assert.equal(
+    h1Idx.length, 2,
+    `docs/MIGRATION.md 应恰有 2 个一级标题（⑭ 结构守卫已守护；本锚只复用切点）：实际 ${h1Idx.length}`,
+  )
+  const halves = {
+    zh: raw.slice(0, h1Idx[1]).join('\n'),
+    en: raw.slice(h1Idx[1]).join('\n'),
+  }
+
+  // (i) 负向按半本旧否定连词：zh/en 旧句字面不同，单字面跨半扫必有一半是空扫（WR-05）。
+  const BANNED = {
+    zh: ['没有 `FileChanged`、也没有'],
+    en: ['no `FileChanged`, and no'],
+  }
+  for (const [name, half] of [['zh', halves.zh], ['en', halves.en]]) {
+    for (const lit of BANNED[name]) {
+      assert.ok(
+        !half.includes(lit),
+        `MIGRATION ${name} 半仍含旧否定连词 '${lit}'（CFG-05：半改半留即死锚）`,
+      )
+    }
+  }
+
+  // (ii) zh 半正锚：五类句前缀逐字在场 + FileChanged 等效从句 + 17/14 计数 + 盲区句。
+  assert.ok(
+    halves.zh.includes('DSH 只支持五类 hook 事件：'),
+    'MIGRATION zh 半缺五类宿主事件句正锚「DSH 只支持五类 hook 事件：」（五类真相守卫）',
+  )
+  assert.ok(
+    halves.zh.includes('宿主没有 `FileChanged` 事件'),
+    'MIGRATION zh 半缺 FileChanged 等效从句正锚「宿主没有 `FileChanged` 事件」',
+  )
+  assert.ok(
+    halves.zh.includes('17 个 command hook / 14 个 matcher'),
+    'MIGRATION zh 半缺 17/14 计数正锚「17 个 command hook / 14 个 matcher」',
+  )
+  assert.ok(
+    halves.zh.includes('盲区如实成文'),
+    'MIGRATION zh 半缺盲区句正锚「盲区如实成文」',
+  )
+
+  // (iii) en 半正锚（成对镜像）。
+  assert.ok(
+    halves.en.includes('DSH supports only five hook events:'),
+    'MIGRATION en 半缺五类宿主事件句正锚 "DSH supports only five hook events:"（五类真相守卫）',
+  )
+  assert.ok(
+    halves.en.includes('The host has no `FileChanged` event'),
+    'MIGRATION en 半缺 FileChanged 等效从句正锚 "The host has no `FileChanged` event"',
+  )
+  assert.ok(
+    halves.en.includes('17 command hooks / 14 matchers'),
+    'MIGRATION en 半缺 17/14 计数正锚 "17 command hooks / 14 matchers"',
+  )
+  assert.ok(
+    halves.en.includes('the blind spot is documented as such'),
+    'MIGRATION en 半缺盲区句正锚 "the blind spot is documented as such"',
+  )
 })
