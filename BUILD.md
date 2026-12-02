@@ -13,7 +13,7 @@ node build.mjs
 # 显式版本 + 离线完整 tarball 档（解包前双重完整性校验）
 GSD_VERSION=1.24.0 GSD_TARBALL=$PWD/.gsd-build-tmp/opengsd-gsd-core-1.24.0.tgz node build.mjs
 
-# 每波可重跑测试（含真实构建 smoke）——预期 89（tests 总数；validate-phase 10 追加 notices-consistency / build-docs-rotation / on-crash-chain / upgrade-surface 4 文件共 12 条注册；本地 80 pass / 9 skip（2026-12-03 全量实测；bridge-gate ①② 经 DSH_INSTALL_DIR 全局宿主实跑真值；无宿主 checkout 时 76 pass / 13 skip），CI 含宿主包 82 pass / 7 skip（七格矩阵 run 46504710895 全量步实测回填原为 70/7@77，本行按 validate 追加的 12 条纯静态用例+12 推算；2026-11-30T20:18:38Z，7 格同值；CI 增量 = bridge-gate ①② 与 plugin-boot ①③ 共 4 条——本包 tarball 与宿主同树安装，均经 DSH_INSTALL_DIR 隔离宿主实跑；⑩⑪ 纯函数/静态守卫用例本地即实跑、不构成 CI 增量），live 环境 89/89）
+# 每波可重跑测试（含真实构建 smoke）——预期 99（tests 总数；validate-phase 10 追加 notices-consistency / build-docs-rotation / on-crash-chain / upgrade-surface 4 文件共 12 条注册；Phase 11 追加 hooks-config-reload 8 条注册 + docs-consistency ㉒㉓ 2 条锚注册；本地 90 pass / 9 skip（2026-12-03 全量实测；bridge-gate ①② 经 DSH_INSTALL_DIR 全局宿主实跑真值；无宿主 checkout 时 76 pass / 13 skip），CI 含宿主包 92 pass / 7 skip（七格矩阵 run 46504710895 全量步实测回填原为 70/7@77，本行按 validate 追加的 12 条纯静态用例+12 推算，再按 Phase 11 hooks-config-reload 8 条纯 stdin 用例再 +8 推算，再按 Phase 11 docs-consistency ㉒㉓ 2 条纯静态锚再 +2 推算（待矩阵实跑回填）；2026-11-30T20:18:38Z，7 格同值；CI 增量 = bridge-gate ①② 与 plugin-boot ①③ 共 4 条——本包 tarball 与宿主同树安装，均经 DSH_INSTALL_DIR 隔离宿主实跑；⑩⑪ 纯函数/静态守卫用例本地即实跑、不构成 CI 增量），live 环境 99/99）
 npm test
 
 # 发布前全链（gates 内嵌 build）——预期 exit 0

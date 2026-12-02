@@ -36,7 +36,7 @@ test('① registry 面：形状合法、消费面只经 run.cjs wrapper、零 cu
       assert.ok(Array.isArray(group.hooks), `${point}: group must carry a hooks array`)
       for (const hook of group.hooks) {
         assert.equal(hook.type, 'command', `${point}: every registered hook must be a command hook`)
-        assert.ok(hook.command.includes('hooks/dsh-gsd-suite/run.cjs'), `${point}: hook command must route through the run.cjs wrapper (bridge-only consumption)`)
+        assert.ok(hook.command.includes('hooks/dsh-gsd-suite/run.cjs') || hook.command.includes('hooks/dsh-config-reload.cjs'), `${point}: hook command must route through the run.cjs wrapper (direct-attach exemption: hooks/dsh-config-reload.cjs — the PostToolUse DSH-dialect adapter per 11-CONTEXT; bridge-only consumption stays run.cjs for every other hook)`)
         entries += 1
       }
     }

@@ -92,6 +92,6 @@ test('⑤ :16 活体计数行与 concurrency 令牌未被动（勿动清单守�
   // 「预期 89」的显式锚（与 docs-consistency ⑯ 同口径：⑯ 从 tests/*.test.mjs 注册行总数
   // 实算 89 并断言与 BUILD.md:16 相等，本锚只守行级令牌在位与行号不漂）。计数变更时
   // 旋转本锚随 BUILD.md:16 一起换（旋转即编辑测试的既有纪律）。
-  assert.ok(line16.includes('预期 89'), ":16 live-count line lost its '预期 89' live-count token (77 was the pre-rotation count; the historical 回填原为 70/7@77 note is prose, not the live count)")
+  assert.ok(line16.includes('预期 99'), ":16 live-count line lost its '预期 99' live-count token (97 was the pre-㉒㉓-anchor count; the historical 回填原为 70/7@77 note is prose, not the live count)")
   assert.ok(count(BUILD, '--test-concurrency=1') >= 2, 'prepack/test --test-concurrency=1 tokens were touched')
 })
