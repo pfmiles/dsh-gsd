@@ -13,7 +13,16 @@
 //   - session 只能从工具回调的 `exec.agent.session` 取：宿主**没有** `session` 服务，
 //     `inject: ['session']` 会永远 pending。
 
-/** 默认分档（百分比，按 usedPct 判定）：ok < notice < warn < critical。 */
+/**
+ * 默认分档（百分比，按 usedPct 判定）：ok < notice < warn < critical。
+ *
+ * 出处——承袭 GSD 原版既有策略、在 DSH 真实窗口尺度上重锚，并非新造：
+ *  - 65 / 75：上游 gsd-context-monitor.js 的 WARNING / CRITICAL 触发点
+ *    （remaining_percentage ≤ 35% / 25%，挂在 auto-compact 阈尺度；⇔ used ≥ 65% / 75%
+ *    仅在该阈尺度上成立）。DSH 侧据上游触发点把真实窗口尺度的默认档重锚为 65 / 75——
+ *    两个尺度的 used% 相差因子 threshold / window，此处 ⇔ 不做无条件直连。
+ *  - 50：上游 gsd-core/references/context-budget.md 分层表 DEGRADING 起点（50–70%）。
+ */
 export const DEFAULT_THRESHOLDS = Object.freeze({ notice: 50, warn: 65, critical: 75 })
 
 /**

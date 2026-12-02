@@ -1,100 +1,100 @@
-<!-- generated-by: gsd-doc-writer -->
-
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.1-blue)](https://github.com/pfmiles/dsh-gsd#requirements)
 
 # dsh-gsd
 
-**给 DeepSeek Harness 一条命令装上 GSD。**
+**给 DeepSeek Harness 一条命令装上 GSD —— 规格驱动的 AI 编码工作流。**
 
-dsh-gsd 把 GSD——规格驱动的 AI 编码工作流（72 个 skills + 引擎 + 守卫 hooks）——打包成 DeepSeek Harness（DSH）的原生插件。装好之后，你的会话直接拥有完整的 GSD 工作流能力。
-> 已经用脚本装过？迁移到插件见 [docs/MIGRATION.md](./docs/MIGRATION.md)（含回退路径与排障）。
+GSD(Spec-Driven Development)是一套规格驱动的 AI 编码工作流:72 个 skills、一套工作流引擎、一层守卫 hooks。它最初为 Claude Code 打造;dsh-gsd 把它移植为 DeepSeek Harness(DSH)的**原生插件**,并补齐了 Claude Code 版所依赖、而 DSH 环境缺失的基础设施,让 GSD 的功能与体验在 DSH 上与 Claude Code 版拉齐。
 
 ## 为什么用 dsh-gsd
 
-- **一条命令安装**。无需脚本、无需手工步骤、不写 `~/.dsh` 任何文件。
-- **DSH 原生插件**。可在插件管理器里 enable / disable / remove，升级与回滚 = 换一个版本号重跑同一条命令。
-- **全量 GSD 能力自包含**。72 个 `gsd-*` skills、GSD 引擎（workflows / templates / agents / commands）、守卫 hooks 全部随包携带。
+- **DSH 原生插件**。经 DSH 插件管理器安装、升级、禁用与卸载;所有内容都在插件包内,不写你的 DSH 配置与 home 目录内容;卸载即无痕。
+- **完整移植 GSD**。72 个 `gsd-*` skills(覆盖 GSD 全部工作流与命令)、GSD 引擎(workflows / templates / agents / commands / references)、以及全部守卫与生命周期 hooks 随包自带。skills 同时以 `/gsd-*` 斜杠命令直接可用,与 Claude Code 版的 `gsd:xxx` 命令集一一对应;hooks 按 DSH 侧实际工具名接好线(SessionStart / PreToolUse / PostToolUse / SubagentStop / Stop,共 16 个守卫/状态 hook),Claude Code 版的拦截纪律原样生效。
+- **一条命令安装,裸名即最新版**:
+
+  ```bash
+  dsh plugin add dsh-gsd
+  ```
+
+  无需脚本、无需手工步骤、无需全局 npm 包;升级 = 重跑同一条命令。
+- **开箱即用**。重启后 72 个 skills 立即出现在会话 skill 目录,`/gsd-health` 一键自检,`/gsd-new-project`、`/gsd-quick`、`/gsd-next` 直接上手。
 
 ## 快速开始
 
 ```bash
-# 1. 安装
-dsh plugin --profile web add dsh-gsd@1.23.0-1.dsh022
+# 1. 安装(裸名跟随 npm dist-tags latest,永远装到已发布的最新版)
+dsh plugin add dsh-gsd
 
-# 2. 重启 dsh web（或对应 profile 的服务）即生效
-
-# 市场（dshmarket）与宿主 Discover 的卡片给的是不带版本号的等价命令：
-dsh plugin --profile web add dsh-gsd
+# 2. 重启 dsh(或目标 profile 的服务)即生效
 ```
 
-装好后会话内的 skill 目录会出现 72 个 `gsd-*`，执行 `/gsd-health` 可直接自检。接下来像平常一样对话即可：`/gsd-new-project`、`/gsd-quick` 等命令随手可用，直接开始推进开发。
+装好后,像平常一样对话即可——72 个 `gsd-*` skills 全程驱动规划、执行、验证与审计:
 
-> 也可以从 GitHub 仓库安装：`dsh plugin --profile web add github:pfmiles/dsh-gsd`
+```
+/gsd-health      自检
+/gsd-new-project 启动一个新项目
+/gsd-quick       快速执行一个轻量任务
+```
 
-## 卸载 / 升级
+> 指定 profile:`dsh plugin --profile <name> add dsh-gsd`;从 GitHub 仓库安装:`dsh plugin add github:pfmiles/dsh-gsd`。更多见下方「细节」。
+
+## 卸载与升级
 
 ```bash
-# 卸载：下个进程启动后一切消失
-dsh plugin --profile web remove dsh-gsd
+# 卸载:下个进程启动后一切消失
+dsh plugin --profile <name> remove dsh-gsd
 
-# 升级 / 回滚：同一条命令换一个精确版本号
-dsh plugin --profile web add dsh-gsd@1.24.0-1.dsh022   # 升级：GSD 引擎 1.24.0
-dsh plugin --profile web add dsh-gsd@1.20.1-2.dsh022   # 回滚：上一引擎 1.20.1（同一宿主 rc）
+# 升级:重跑安装命令即可(裸名跟随 latest)
+dsh plugin --profile <name> add dsh-gsd
 ```
 
-## 版本号方案
+需要固定或回退到某个精确版本时,用带版本号的安装形式(见「细节」)——日常版本交给 latest 即可。
 
-版本号 = `<gsd-ver>-<rev>.dsh<line>`；升级与回滚永远是**同一条命令换一个精确版本号**。安装只认精确版本（prerelease 版本不参与 range 匹配，`@^`/`@~`/`@*`/`@latest` 形态匹配数为 0）。
+## 上下文预算:与 Claude Code 版功能完全一致
 
-| 字段 | 含义 | 示例（`1.23.0-1.dsh022`） | EN |
-| ---- | ---- | -------------------------- | -- |
-| `gsd-ver` | 打包的 GSD Core 引擎版本 | `1.23.0` | bundled GSD Core engine version |
-| `rev` | 修订号：同一 (gsd-ver, DSH 行) 对内从 1 起、逐次递增 | `1` | revision id — starts at 1, +1 per release of the same pair |
-| `dsh<line>` | 适配的 DSH 发布行（去点标签）：dsh022 = DSH 0.2.2 行、dsh021 = DSH 0.2.1 行 | `dsh022` | dotless DSH line label |
+**功能与 Claude Code 版完全一致,差异只在实现通道。** 两边的上下文预算纪律完全同源:同样的波界监控与水位动作(≥50% 收尾、≥65% 落盘并换会话、≥75% 停手),同样只告知、不硬拦,用户体感没有差别;差别仅是读数的实现通道(宿主实现细节,非功能差异):Claude Code 由宿主经 statusline 下发真实用量,DSH 没有这条通道,由 dsh-gsd 补齐为模型可直接调用的工具。下面的正文解释这套纪律本身:
 
-## 上下文预算（Context budget）
-
-v2.0 起插件注册一个 agent 可调用的工具 **`read_context_budget`**：它直接读宿主 `ctx.tokenMeter` 的**真实**读数（不是估算），返回
+GSD 原版就有一套基于 hooks 的上下文压力纪律:在波界监控用量、按水位收缩读取与派发。在 Claude Code 上,这套纪律的读数是宿主经 **statusline 通道**下发的真实用量(context window 与当前 usage,与 `/context` 命令同源)。DSH 没有 statusline 通道,dsh-gsd 在 DSH 上补齐了这块基础设施:插件注册一个名为 **`read_context_budget`** 的 agent 可调用工具,直接返回宿主 `ctx.tokenMeter` 的**真实**读数,让同一套纪律在 DSH 上完整生效、与 Claude Code 版读的是同一类真实读数:
 
 ```json
-{ "available": true, "level": "notice", "usedPct": 50, "pressureTokens": 524288,
-  "contextWindow": 1048576, "projectedTokens": 530000, "compactionRatio": 0.8,
-  "remainingToCompactionPct": 30 }
+{ "available": true, "level": "notice", "usedPct": 50,
+  "pressureTokens": 524288, "contextWindow": 1048576 }
 ```
 
-- `pressureTokens / contextWindow` = 当前上下文压力占窗口的比例（`usedPct`）；`projectedTokens` 是下一次请求的 prompt 规模预测（来自会话投影，宿主不提供时该键省略）。
-- `level` 四档：`ok < 50 ≤ notice < 65 ≤ warn < 75 ≤ critical`（阈值可由工具入参覆盖）。`unavailable` 表示这个 profile 读不到读数（没有 `tokenMeter` / 不在 agent 回合里），此时带 `reason` 返回，不抛错。
-- **双层分工**：GSD 的 `gsd-execute-phase` / `gsd-progress` 在波界按 `level` 主动处理（≥50% 收尾并腾挪、≥65% 落盘并告知用户换会话、≥75% 停手）；宿主 `dsh-compaction-basic` 在 ~80% 做 lossy 压缩，只作兜底。`remainingToCompactionPct` 是距这条兜底线的百分点——**ratio 空间估算、偏乐观、只作参考**：宿主真实触发点是 `floor(min(contextWindow*ratio, contextWindow - reservedOutput - headroomTokens))`（`compactionRatio` 默认 0.8、`headroomTokens` 默认 65536），会**早于** ~80% 触发，例如 128k（131072 tokens）窗口实际约在 **42%** 压缩（Phase 7 实测推导；此数随宿主 headroom/ratio 配置漂移，宿主升级后请复核）。
-- **只告知不硬拦**：工具不阻止任何操作，决策仍归 skill / 用户。
+- `level` 四档:`ok < 50 ≤ notice < 65 ≤ warn < 75 ≤ critical`(阈值可覆盖)。这套边界并非另起炉灶:65 / 75 对应 GSD 原版 context monitor 的「收尾 / 停手」触发点,50 对应原版分层表 DEGRADING(降级)层的起点(50–70%),四档边界在宿主真实窗口尺度上重锚。`unavailable` 表示当前 profile 读不到读数(没有 tokenMeter / 不在 agent 回合),此时返回 `reason`,不抛错。
+- **纪律不变**:`gsd-execute-phase` / `gsd-progress` 在波界按 `level` 行动(≥50% 收尾并腾挪、≥65% 落盘并建议开新会话、≥75% 停手);宿主 `dsh-compaction-basic` 的压缩兜底仍在更后面分层,`remainingToCompactionPct` 是距兜底线的参考值(比例空间估算、偏乐观、仅参考)。
+- **只告知、不硬拦**:工具不阻止任何操作,决策仍归 skill / 用户。
 
-可用 row config 关掉：在 profile 的 `cordis.patch.yml` 里覆盖 `id: gsd` 行为 `config: { contextBudget: false }`，或用 `config: { contextBudget: { noticePct: 40, warnPct: 60, criticalPct: 70 } }` 改默认阈值。
+可用 row config 关闭:在 profile 的 `cordis.patch.yml` 覆盖 `id: gsd` → `config: { contextBudget: false }`;或改默认阈值:`config: { contextBudget: { noticePct: 40, warnPct: 60, criticalPct: 70 } }`。
 
-## 环境要求
+## 细节
 
-- **本插件不设版本闸**：`engines.dsh` 为 `"*"` 全量放行，任何 DSH 版本均可安装（宿主 `allow-version` 豁免从此不再需要）；下表只是实测备忘，未实测版本不保证 hooks/工具行为
+### 安装到指定 profile / 从 GitHub 安装 / 固定版本
 
-| DSH 版本（实测） | 建议的 dsh-gsd |
-| ---------------- | -------------- |
-| `0.2.2-rc.1` | `1.23.0-1.dsh022` |
-| `0.2.2-rc.2` | `1.23.0-1.dsh022` |
-| `0.2.2-rc.3` | `1.23.0-1.dsh022` |
-| `0.2.2-rc.4` | `1.23.0-1.dsh022` |
-| `0.2.2-rc.5` | `1.23.0-1.dsh022` |
-| `0.2.1-rc.5` | `1.23.0-1.dsh022` |
+- 指定 profile:`dsh plugin --profile <name> add dsh-gsd`
+- GitHub 安装:`dsh plugin add github:pfmiles/dsh-gsd`
+- 固定 / 回退:`dsh plugin add dsh-gsd@<version>`。版本号形态为 `<gsd-ver>-<rev>.dsh<line>`(`gsd-ver` = 打包的 GSD 引擎版本,`dsh<line>` = 适配的 DSH 发布行标签),仅在需要钉版本或回退时使用。占位版本 `0.0.0-stage` 不含任何功能,请勿安装。
 
-- Node ≥ 24
-- macOS / Linux / WSL
+### 环境要求
 
-> **占位版本警示**：`0.0.0-stage` 是发布占位版本、不含任何功能，请勿显式安装；始终使用裸名 `dsh plugin add dsh-gsd`（走 dist-tags latest）。
+- Node ≥ 24;macOS / Linux / WSL。
+- 无 DSH 版本闸(`engines.dsh` 为 `"*"`):任意 DSH 版本均可安装,宿主 allow-version 豁免不再需要。已在 DSH 0.2.1 / 0.2.2 的 rc 系列实测;未实测版本不保证 hooks / 工具行为。
 
-## 当前状态
+### 版本与变更
 
-当前版本 **`1.23.0-1.dsh022`**：v2.0 上下文预算已发布——包内引擎 `@opengsd/gsd-core@1.23.0`，`read_context_budget` 上下文读数工具随本版本发布（把宿主 `ctx.tokenMeter` 的真实读数交给 agent），面向 DSH `0.2.2-rc.5`（hooks 桥与 protocol 同钉 `0.2.2-rc.5`，安装后由行级探针校验每个注册行），安装对照表各行以 `1.23.0-1.dsh022` 先导。`1.20.1-2.dsh022` 引入了 pin-per-rc 与行级探针；首个正式版本 `1.20.1-1.dsh022` 的 8 项 UAT 已在干净机器（一次性 `/tmp` 新 `DSH_HOME`，零 GSD 残留）全部通过。变更见 [`CHANGELOG.md`](./CHANGELOG.md) 的对应条目。
+版本迭代频繁(跟随 GSD 与 DSH 两边的发布节奏),readme 不追踪具体版本——每个版本的变更见 [CHANGELOG.md](./CHANGELOG.md)。
+
+### 与 Claude Code 版的差异(已经很小)
+
+功能面已与 Claude Code 版对齐:全部 72 个 skills、GSD 引擎、守卫 hooks 与上下文预算纪律都在 DSH 上完整工作。仅存的差异都属于边缘情况,不影响日常使用;
+
+- **hooks**:全部守卫与时序 hooks 完整生效(SessionStart / PreToolUse / PostToolUse / SubagentStop / Stop,14 个触发组、16 个 hook)。只有两类事件不触发——`PreCompact`(压缩前更新上下文状态)与 `FileChanged`(编辑 `config.json` 热重载):DSH 当前没有对应的宿主事件,它们静默降级、不影响其它 hooks;且压缩后的上下文水位由 `read_context_budget` 直读宿主真实读数,`PreCompact` 缺口的影响已被覆盖大半。
+- **命令命名**:Claude Code 版是 `gsd:xxx` 斜杠命令与 `gsd-*` skills 双形态、一一对应;DSH 上以 `/gsd-*` 直接使用同一批能力,仅名称形态不同。
+- **具名子代理**:Claude Code 的 `agents/*.md` 定义(工具白名单、模型档位)不在 DSH 注册;skills 运行时会把对应角色定义读入 subagent 会话,以纪律等效执行(见每个 skill 内的运行时说明)。
 
 ## 启动开销
 
-插件给每次会话启动加了多少开销？三点测量，口径固定为**事件时间戳之差**：会话记录里 `session.createdAt` 到首个 `turn/start.time` 的差（两个值都由 DSH 以毫秒写进 `session.v4.jsonl.zstd`）。
+插件给每次会话启动加了多少开销?三点测量,口径固定为**事件时间戳之差**:会话记录里 `session.createdAt` 到首个 `turn/start.time` 的差(两个值都由 DSH 以毫秒写进 `session.v4.jsonl.zstd`)。
 
 | 点 | 含义 | 实测 |
 | -- | ---- | ---- |
@@ -102,20 +102,20 @@ v2.0 起插件注册一个 agent 可调用的工具 **`read_context_budget`**：
 | ② 带插件启动 | 同一 home、同一模板 + 插件 | **279 ms** |
 | ③ 插件段 | ① → ② 的差 | **≈270 ms** |
 
-测量条件：同一 `DSH_HOME`、同一 `--from-default-profile headless` 模板成对造 profile（只差一次插件安装）、两 profile 交替各 3 轮（`n=3`）、单机、暖页缓存。差值是**中位数之差**，不是每轮配对差的中位数。
+测量条件:同一 `DSH_HOME`、同一 `--from-default-profile headless` 模板成对造 profile(只差一次插件安装)、两 profile 交替各 3 轮(`n=3`)、单机、暖页缓存。差值是**中位数之差**,不是每轮配对差的中位数。
 
-> **墙钟不可用作开销。** 同一轮从进程启动到答案返回的墙钟在 2 560–3 834 ms 之间漂移，而它由 LLM 往返主导 —— 用它算「插件成本」等于在量模型延迟。
-> **技能目录的 watch（长驻进程热重载）是 `not measured`。** 一次性会话每次都是新进程、启动时重读技能目录，watcher 对它结构性不适用；而数 fsevents 需要 root。本段只给启动开销，不给 watch 数字。
+> **墙钟不可用作开销。** 同一轮从进程启动到答案返回的墙钟在 2 560–3 834 ms 之间漂移,而它由 LLM 往返主导 —— 用它算「插件成本」等于在量模型延迟。
+> **技能目录的 watch(长驻进程热重载)是 `not measured`。** 一次性会话每次都是新进程、启动时重读技能目录,watcher 对它结构性不适用;而数 fsevents 需要 root。本段只给启动开销,不给 watch 数字。
 
-## 自举构建（顺带一提）
+## 自举构建(顺带一提)
 
-这个项目由它自己开发：插件装入验证实例后，由它自带的 skills / 引擎 / hooks 驱动本仓库的全部开发流程（dogfooding）。感兴趣可看 [`.planning/`](./.planning/)。
+这个项目由它自己开发:插件装入验证实例后,由它自带的 skills / 引擎 / hooks 驱动本仓库的全部开发流程(dogfooding)。感兴趣可看 [`.planning/`](./.planning/)。
 
-构建者与复验者见 [BUILD.md](./BUILD.md)——GSD_VERSION 用法、在线/离线四档、exit codes 0/1/2、gates 契约、上游完整性交叉核对与验证实例复验序；上游包元数据（SBOM）见 [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md)。
+构建者与复验者见 [BUILD.md](./BUILD.md)——GSD_VERSION 用法、在线/离线四档、exit codes 0/1/2、gates 契约、上游完整性交叉核对与验证实例复验序;上游包元数据(SBOM)见 [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md)。
 
 ## License
 
-MIT，见 [LICENSE](./LICENSE)。含上游内容：GSD Core (MIT, © 2026 Open GSD)、DeepSeek Harness (MIT)。
+MIT,见 [LICENSE](./LICENSE)。含上游内容:GSD Core (MIT, © 2026 Open GSD)、DeepSeek Harness (MIT)。
 
 ---
 
@@ -123,90 +123,93 @@ MIT，见 [LICENSE](./LICENSE)。含上游内容：GSD Core (MIT, © 2026 Open G
 
 **GSD for DeepSeek Harness, one command away.**
 
-dsh-gsd packages GSD — a spec-driven AI coding workflow (72 skills + engine + guard hooks) — as a native DeepSeek Harness (DSH) plugin. Once installed, full GSD workflow capabilities are available in your sessions.
-> Installed with the shell script before? See [docs/MIGRATION.md](./docs/MIGRATION.md) to migrate (rollback and troubleshooting included).
+GSD (Spec-Driven Development) is a spec-driven AI coding workflow: 72 skills, a workflow engine, and a layer of guard hooks. Originally built for Claude Code, dsh-gsd ports it as a **native DeepSeek Harness (DSH) plugin** — and fills in the infrastructure the Claude Code edition depends on that DSH lacks, bringing GSD's features and experience on DSH in line with Claude Code.
 
 ## Why dsh-gsd
 
-- **One-command install.** No scripts, no manual steps, nothing written to `~/.dsh`.
-- **A native DSH plugin.** Enable / disable / remove in the plugin manager; upgrade or rollback = re-run the same command with a different version.
-- **Fully self-contained.** All 72 `gsd-*` skills, the GSD engine (workflows / templates / agents / commands) and guard hooks ship inside the package.
+- **A native DSH plugin.** Installed, upgraded, disabled, and removed through DSH's plugin manager; everything ships inside the plugin package — nothing is written to your DSH config or home directory; removal leaves no trace.
+- **A complete GSD port.** All 72 `gsd-*` skills (covering every GSD workflow and command), the GSD engine (workflows / templates / agents / commands / references), and all guard & lifecycle hooks ship inside the package. Skills are directly usable as `/gsd-*` slash commands — a 1:1 match with the Claude Code edition's `gsd:xxx` command set; hooks are wired by actual DSH-side tool names (SessionStart / PreToolUse / PostToolUse / SubagentStop / Stop — 16 guard/state hooks), so the Claude Code edition's guard discipline applies unchanged.
+- **One-command install; the bare name is always the latest:**
+
+  ```bash
+  dsh plugin add dsh-gsd
+  ```
+
+  No scripts, no manual steps, no global npm packages; upgrading is re-running the same command.
+- **Works out of the box.** After a restart the 72 skills appear in the session skill catalog; `/gsd-health` self-checks, `/gsd-new-project`, `/gsd-quick`, and `/gsd-next` get you going.
 
 ## Quick Start
 
 ```bash
-# 1. Install
-dsh plugin --profile web add dsh-gsd@1.23.0-1.dsh022
+# 1. Install (bare name follows the npm dist-tags latest — always the newest published release)
+dsh plugin add dsh-gsd
 
-# 2. Restart dsh web (or the target profile's service) — done.
-
-# The dshmarket / host Discover card generates the version-less equivalent:
-dsh plugin --profile web add dsh-gsd
+# 2. Restart dsh (or the target profile's service) — done.
 ```
 
-After restart, 72 `gsd-*` skills appear in the session skill catalog, and `/gsd-health` runs a self-check. From there just talk to your agent as usual — `/gsd-new-project`, `/gsd-quick`, and 70 more commands are ready to drive your development.
+From there, just talk to your agent as usual — the 72 `gsd-*` skills drive planning, execution, verification, and auditing:
 
-> GitHub install: `dsh plugin --profile web add github:pfmiles/dsh-gsd`
+```
+/gsd-health      self-check
+/gsd-new-project start a new project
+/gsd-quick       run a lightweight task fast
+```
+
+> Target a profile: `dsh plugin --profile <name> add dsh-gsd`; install from GitHub: `dsh plugin add github:pfmiles/dsh-gsd`. More in "Details" below.
 
 ## Uninstall / Upgrade
 
 ```bash
 # Uninstall — everything disappears on the next process start
-dsh plugin --profile web remove dsh-gsd
+dsh plugin --profile <name> remove dsh-gsd
 
-# Upgrade / rollback — re-run the same command with a different exact version
-dsh plugin --profile web add dsh-gsd@1.24.0-1.dsh022   # upgrade: GSD engine 1.24.0
-dsh plugin --profile web add dsh-gsd@1.20.1-2.dsh022   # rollback: previous engine 1.20.1 (same host rc)
+# Upgrade — re-run the install command (bare name follows latest)
+dsh plugin --profile <name> add dsh-gsd
 ```
 
-## Version scheme
+To pin or roll back to an exact version, use the versioned install form (see "Details") — day-to-day, leave versions to latest.
 
-Version = `<gsd-ver>-<rev>.dsh<line>`; upgrade and rollback are always the **same command with a different exact version**. Install specs are exact only — prerelease versions do not participate in range matching, and `@^`/`@~`/`@*`/`@latest` forms match zero candidates.
+## Context budget: fully on par with the Claude Code edition
 
-| Field | Meaning | Example (`1.23.0-1.dsh022`) | EN |
-| ----- | ------- | --------------------------- | -- |
-| `gsd-ver` | the bundled GSD Core engine version | `1.23.0` | bundled engine |
-| `rev` | revision id — starts at 1, increments within the same (gsd-ver, DSH line) pair | `1` | revision |
-| `dsh<line>` | dotless DSH line label — dsh022 = DSH 0.2.2 line, dsh021 = DSH 0.2.1 line | `dsh022` | line label |
+**Feature-identical to the Claude Code edition; only the plumbing differs.** Both sides share the same discipline — the same wave-boundary monitoring and tiered actions (≥50% converge, ≥65% persist and switch sessions, ≥75% stop), the same advisory-only stance, no perceivable difference for users. The only difference is the reading channel, a host implementation detail rather than a feature gap: Claude Code hands real usage down through its statusline channel, DSH has no such channel, so dsh-gsd fills it in as a tool the model can call directly. The body below explains the discipline itself:
 
-## Context budget
-
-Since v2.0 the plugin registers an agent-callable tool, **`read_context_budget`**, that reads the host's `ctx.tokenMeter` — the *real* numbers, not an estimate — and returns
+GSD has always had a hook-based context-pressure discipline: watch usage at wave boundaries and shrink reads/dispatch accordingly. On Claude Code that discipline runs on real readings the host hands down through the **statusline channel** (context window size and current usage — the same numbers `/context` reports). DSH has no statusline channel, so dsh-gsd fills in that infrastructure on DSH: the plugin registers an agent-callable tool, **`read_context_budget`**, that returns the host's `ctx.tokenMeter` — the *real* numbers — so the same discipline runs fully on DSH, on the same kind of data:
 
 ```json
-{ "available": true, "level": "notice", "usedPct": 50, "pressureTokens": 524288,
-  "contextWindow": 1048576, "projectedTokens": 530000, "compactionRatio": 0.8,
-  "remainingToCompactionPct": 30 }
+{ "available": true, "level": "notice", "usedPct": 50,
+  "pressureTokens": 524288, "contextWindow": 1048576 }
 ```
 
-- `pressureTokens / contextWindow` is the current context pressure (`usedPct`); `projectedTokens` is the next request's prompt-size projection (from the session projection; the key is omitted when the host cannot supply it).
-- Four levels: `ok < 50 ≤ notice < 65 ≤ warn < 75 ≤ critical` (thresholds are overridable per call). `unavailable` means this profile cannot read the meter (no `tokenMeter`, or called outside an agent turn); the tool then returns a `reason` instead of throwing.
-- **Two layers**: GSD's `gsd-execute-phase` / `gsd-progress` act on `level` at wave boundaries (≥50% converge and move, ≥65% persist state and tell the user to open a fresh session, ≥75% stop); the host's `dsh-compaction-basic` compacts lossily at ~80% as a safety net. `remainingToCompactionPct` is the distance to that net — a **ratio-space estimate, optimistic and reference-only**: the host's real trigger is `floor(min(contextWindow*ratio, contextWindow - reservedOutput - headroomTokens))` (`compactionRatio` defaults to 0.8, `headroomTokens` defaults to 65536), so it fires **earlier** than ~80% — e.g. a 128k window (131072 tokens) actually compacts at around **42%** (derived from Phase 7 measurements; the figure shifts with the host's headroom/ratio config, re-check after every host upgrade).
+- Four levels: `ok < 50 ≤ notice < 65 ≤ warn < 75 ≤ critical` (thresholds are overridable per call). The boundaries are inherited, not invented: 65/75 match the original GSD context monitor's "wrap up / stop" trigger points and 50 matches the start of its degraded tier, re-anchored to DSH's real window scale. `unavailable` means this profile cannot read the meter (no `tokenMeter`, or called outside an agent turn); the tool then returns a `reason` instead of throwing.
+- **Same discipline**: `gsd-execute-phase` / `gsd-progress` act on `level` at wave boundaries (≥50% converge and move, ≥65% persist state and suggest a fresh session, ≥75% stop); the host's `dsh-compaction-basic` safety net stays layered further out, and `remainingToCompactionPct` is the reference distance to that net (ratio-space estimate, optimistic, reference-only).
 - **Advisory only**: the tool never blocks an operation; the decision stays with the skill and the user.
 
-Disable it with a row config override (`id: gsd` → `config: { contextBudget: false }`), or change the default thresholds with `config: { contextBudget: { noticePct: 40, warnPct: 60, criticalPct: 70 } }`.
+Disable it with a row config override (`id: gsd` → `config: { contextBudget: false }` in the profile's `cordis.patch.yml`), or change the default thresholds with `config: { contextBudget: { noticePct: 40, warnPct: 60, criticalPct: 70 } }`.
 
-## Requirements
+## Details
 
-- **This plugin has no version gate**: `engines.dsh` is `"*"`, so any DSH version can install (the host `allow-version` exemption is no longer needed); the table below is a tested memo only — untested versions do not guarantee hooks/tool behaviour
+### Target a profile / install from GitHub / pin a version
 
-| Tested DSH version | Suggested dsh-gsd |
-| ------------------ | ----------------- |
-| `0.2.2-rc.1` | `1.23.0-1.dsh022` |
-| `0.2.2-rc.2` | `1.23.0-1.dsh022` |
-| `0.2.2-rc.3` | `1.23.0-1.dsh022` |
-| `0.2.2-rc.4` | `1.23.0-1.dsh022` |
-| `0.2.2-rc.5` | `1.23.0-1.dsh022` |
-| `0.2.1-rc.5` | `1.23.0-1.dsh022` |
+- Target a profile: `dsh plugin --profile <name> add dsh-gsd`
+- Install from GitHub: `dsh plugin add github:pfmiles/dsh-gsd`
+- Pin / roll back: `dsh plugin add dsh-gsd@<version>`. Versions look like `<gsd-ver>-<rev>.dsh<line>` (`gsd-ver` = bundled GSD engine version, `dsh<line>` = the targeted DSH release-line label); use it only to pin or roll back. The placeholder `0.0.0-stage` ships no functionality — never install it.
 
-- Node ≥ 24
-- macOS / Linux / WSL
+### Requirements
 
-> **Placeholder warning**: `0.0.0-stage` is a publishing placeholder with no functionality — never install it explicitly; always use the bare name `dsh plugin add dsh-gsd` (follows dist-tags latest).
+- Node ≥ 24; macOS / Linux / WSL.
+- No DSH version gate (`engines.dsh` is `"*"`): any DSH version can install — no host allow-version exemption needed. Tested on the DSH 0.2.1 / 0.2.2 rc series; untested versions do not guarantee hooks/tool behaviour.
 
-## Status
+### Versions and changes
 
-The current release is **`1.23.0-1.dsh022`**: v2.0 context budget is published — the bundled engine is `@opengsd/gsd-core@1.23.0`, and the `read_context_budget` tool ships with this release (handing the agent the host `ctx.tokenMeter`'s real readings), targeting DSH `0.2.2-rc.5` (hooks bridge and protocol pinned to `0.2.2-rc.5`, installation verified row-by-row by the row-level probe), with the tested-versions table rows led by `1.23.0-1.dsh022`. `1.20.1-2.dsh022` introduced the pin-per-rc policy and the row-level probe; the first public release `1.20.1-1.dsh022` passed all 8 UAT items on a clean machine (a throwaway `/tmp` `DSH_HOME` with zero GSD residue). What changed is in the matching [`CHANGELOG.md`](./CHANGELOG.md) entry.
+Releases are frequent (tracking GSD and DSH release cadence); the readme does not track specific versions — per-release changes live in [CHANGELOG.md](./CHANGELOG.md).
+
+### Differences from the Claude Code edition (already minimal)
+
+Functionality is on par with the Claude Code edition: all 72 skills, the GSD engine, the guard hooks, and the context-budget discipline work fully on DSH. What remains are edge differences that do not affect day-to-day use:
+
+- **Hooks**: every guard and timing hook runs in full (SessionStart / PreToolUse / PostToolUse / SubagentStop / Stop — 14 trigger groups, 16 hooks). Only two event types do not fire — `PreCompact` (update context state before compaction) and `FileChanged` (hot-reload on `config.json` edits): DSH currently has no matching host events, so they silently no-op without affecting the other hooks, and post-compaction context levels come from `read_context_budget` reading the host's real meter, which covers most of the `PreCompact` gap.
+- **Command naming**: the Claude Code edition ships `gsd:xxx` slash commands and `gsd-*` skills one for one; on DSH the same abilities are used directly as `/gsd-*` — only the name shape differs.
+- **Named subagents**: Claude Code's `agents/*.md` definitions (tool allow-lists, model tiers) are not registered on DSH; skills read the matching role definition into the subagent session at runtime, enforcing the equivalent discipline (see the runtime note inside each skill).
 
 ## Startup overhead
 

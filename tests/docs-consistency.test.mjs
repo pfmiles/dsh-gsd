@@ -1,21 +1,22 @@
 // tests/docs-consistency.test.mjs — 文档/清单一致性静态防线（per-commit 秒级反馈回路）。
 //
 // 覆盖 plan 02-02 Task 2 的①-⑦断言面：① VER-04 engines.node ↔ README 双语 Node ≥ 24；
-// ② PKG-02 engines.dsh === "*" 且 README 双语含 D-04 无闸声明与实测建议表锚（值读自 pins.tested，
+// ② PKG-02 engines.dsh === "*" 且 README 双语含 D-04 无闸声明与实测系列句锚（值读自 pins.tested，
 // 08.1-03 重写——旧体 includes(range)/split(range) 在 "*" 下是假绿/荒谬锚，与替代锚同波落地，Pitfall 5）；
-// ③ README/BUILD 全部 dsh-gsd@ 示例 parseVersion 合法；④ 迁移前旧编码零出现；
-// ⑤ refuse-by-design：range/tag 安装规格零出现；⑥ Pitfall 7 哨兵（version 已迁新方案
-// 且 private 已移除——发布态哨兵，`private` 键必须整键删除）；⑦ allow-version 风险声明双语存在。
-// ⑧⑨⑩：CHANGELOG 首条目/小节闭集、徽章与致谢、INST-06 插件管理器元数据。
-// ⑪⑫（G-2）：dshmarket 条目 schema 与裸名 install 串逐字一致性；⑬（R-1）：
-// manifest 六个元数据键的全等守卫。catalog 条目亦走行级正则，不引入 YAML 依赖。
+// ③ README/BUILD 全部 dsh-gsd@ 示例 parseVersion 合法（README 的 <version> 占位符形态单独放行）；
+// ④ 迁移前旧编码零出现；⑤ refuse-by-design：range/tag 安装规格零出现（占位符形态例外放行）；
+// ⑥ Pitfall 7 哨兵（version 已迁新方案且 private 已移除——发布态哨兵，`private` 键必须整键删除）；
+// ⑦ allow-version 风险声明双语存在。⑧⑨⑩：CHANGELOG 首条目/小节闭集、许可徽章与致谢、
+// INST-06 插件管理器元数据。⑪⑫（G-2）：dshmarket 条目 schema 与裸名 install 串逐字一致性；
+// ⑬（R-1）：manifest 六个元数据键的全等守卫。catalog 条目亦走行级正则，不引入 YAML 依赖。
 // ⑮（D-10-1）：`--test-concurrency=1` 的三处逐点计数扫描。⑯（05-02）：`BUILD.md:16`
 // 的活体套件计数自校验——读「预期 N」与「N/N」两种形态并断言与 `tests/*.test.mjs` 的
 // 顶层注册行（`test(` / `test.skip(` / `test.todo(` / `test.only(`）总数相等（该断言
 // **包含它自己**，见文件末尾注释；口径残差也在那里说明）。
-// ⑰⑱（08）：README 双语双层分工锚 + build.mjs 注入文案锚。
-// ⑲⑳（D-04，08.1-03）：README 双语无闸声明锚（engines.dsh "*" 全量放行）+ 实测建议表双语锚
-// （六值逐字等于 pins.tested、建议列等于 pins.version——README 表 ↔ pins.tested ↔ 本锚 ↔ compat-matrix 七格四向单真值）。
+// ⑰⑱（08）：README 双语上下文预算纪律锚（新口径）+ build.mjs 注入文案锚。
+// ⑲⑳（D-04，08.1-03）：README 双语无闸声明锚（engines.dsh "*" 全量放行）+ 实测系列句双语锚
+// （发布行 token 派生自 pins.tested——README 表 ↔ pins.tested 的对齐面在 2026-12-02 随
+// 「README 不逐版本追踪」决策改为系列句，pins 六值备忘本身仍被锁定）。
 // ㉑(08.1-04 gap-closure):MIGRATION ③′/fix-path 双语同口径守卫——MEASURED 机器串两半共扫、dshRange 匹配窗口句按半本旧措辞分扫、双语 ③′/fix-path 正锚成对、DRILL 证据指针钉归档路径(08.1-03 T1 只落 zh 半的回归面,VERIFICATION gap #1;WR-05/06 加固)。
 // 版本号解析只消费 build/lib/check-pins.mjs 导出（单一真值，02-PATTERNS key_link）。
 import { test } from 'node:test'
@@ -42,10 +43,11 @@ const readmeZh = readme.slice(0, enStart)
 const readmeEn = readme.slice(enStart)
 const buildMjs = read('build.mjs')
 
-// 全部 dsh-gsd@ 安装示例捕获（README + BUILD.md）。
+// 全部 dsh-gsd@ 安装示例捕获（README + BUILD.md）。捕获止于反引号/空白：
+// README 的 `dsh-gsd@<version>`。版本号形态为 … 后随全角句号无空格，\S+ 会吞掉整句。
 const specCaptures = () => [
-  ...readme.matchAll(/dsh-gsd@(\S+)/g),
-  ...buildMd.matchAll(/dsh-gsd@(\S+)/g),
+  ...readme.matchAll(/dsh-gsd@([^\s`]+)/g),
+  ...buildMd.matchAll(/dsh-gsd@([^\s`]+)/g),
 ]
 
 test('① VER-04：engines.node === ">=24" 且 README 双语两段各自声明 Node ≥ 24', () => {
@@ -54,28 +56,45 @@ test('① VER-04：engines.node === ">=24" 且 README 双语两段各自声明 N
   assert.ok(readmeEn.includes('Node ≥ 24'), 'README 英文段缺 Node ≥ 24 声明')
 })
 
-test('② PKG-02：engines.dsh === "*" 且 README 双语含 D-04 无闸声明与实测建议表锚（值读自 pins.tested）', () => {
+test('② PKG-02：engines.dsh === "*" 且 README 双语含 D-04 无闸声明与实测系列句锚（值读自 pins.tested）', () => {
   assert.equal(pkg.engines.dsh, '*', 'package.json engines.dsh 不再是 "*"（D-01 全量放行）')
   assert.equal(pins.lines['022'].dshRange, '*', 'pins.json lines.022.dshRange 与 engines.dsh 漂移')
   for (const [name, half] of [['zh', readmeZh], ['en', readmeEn]]) {
     assert.ok(
-      half.includes('不设版本闸') || half.includes('no version gate'),
+      half.includes('无 DSH 版本闸') || half.includes('No DSH version gate'),
       `README ${name} 段缺 D-04 无闸声明句`,
     )
-    for (const v of pins.tested['@deepseek-ai/dsh']) {
+  }
+  // 2026-12-02 起 README 不再列逐版本实测建议表（「README 不逐版本追踪」决策）；改为一句系列
+  // 实测声明。锚仍从 pins.tested 派生（零硬编码）：断言每个实测值的发布行 token 在双语各自在场。
+  const tested = pins.tested['@deepseek-ai/dsh']
+  assert.ok(Array.isArray(tested) && tested.length > 0, 'pins.tested(@deepseek-ai/dsh) 为空，无法派生实测系列 token')
+  const lineTokens = [...new Set(tested.map((v) => v.replace(/-rc\.\d+$/, '')))]
+  for (const [name, half] of [['zh', readmeZh], ['en', readmeEn]]) {
+    for (const token of lineTokens) {
       assert.ok(
-        half.includes(`| \`${v}\` | \`${pins.version}\` |`),
-        `README ${name} 段缺实测建议表行 | \`${v}\` | \`${pins.version}\` |（值须逐字读自 pins）`,
+        half.includes(token),
+        `README ${name} 段实测系列句缺发布行 token '${token}'（派生自 pins.tested，零硬编码）`,
       )
     }
   }
 })
 
-test('③ 示例方案合法性：README/BUILD 全部 dsh-gsd@ 示例可被 parseVersion 拆解', () => {
+test('③ 示例方案合法性：README/BUILD 全部 dsh-gsd@ 示例可被 parseVersion 拆解（<version> 占位符放行）', () => {
   const caps = specCaptures()
   assert.ok(caps.length > 0, 'README/BUILD 未见任何 dsh-gsd@ 安装示例')
   for (const m of caps) {
     const v = m[1].replace(/[`'"),.;:，。；：]+$/, '')
+    if (v.startsWith('<')) {
+      // README 细节里的钉版/回退形态刻意不带具体版本号（版本迭代频繁，README 不追踪具体版本）；
+      // canonical 占位符只允许 dsh-gsd@<version> 一种形态。
+      assert.equal(
+        v,
+        '<version>',
+        `占位符形态漂移：'${m[1]}'（canonical 应为 dsh-gsd@<version>）`,
+      )
+      continue
+    }
     assert.notEqual(
       parseVersion(v),
       null,
@@ -103,8 +122,8 @@ test('⑤ refuse-by-design 哨兵：无 range/tag 安装规格（捕获组一律
   for (const m of specCaptures()) {
     assert.match(
       m[1],
-      /^\d/,
-      `dsh-gsd@ 后必须以精确版本数字开头，实际 '${m[1]}'（range/tag 形态对 prerelease 匹配数为 0）`,
+      /^(\d|<)/,
+      `dsh-gsd@ 后必须以精确版本数字开头（或 '<version>' 占位符形态），实际 '${m[1]}'（range/tag 形态对 prerelease 匹配数为 0）`,
     )
   }
   for (const [name, s] of [
@@ -144,9 +163,9 @@ test('⑧ CHANGELOG 首条目版本与 package.json.version 等值，小节名�
   assert.ok(heads.length > 0, 'CHANGELOG 首条目没有任何 ### 小节')
 })
 
-test('⑨ 徽章与上游致谢可见性（防漂移）', () => {
-  // 徽章两条都必须在首个 `# dsh-gsd` 标题之前（README 首行是 HTML 注释
-  // `<!-- generated-by: gsd-doc-writer -->`，故以首个标题为锚）。
+test('⑨ 许可徽章与上游致谢可见性（防漂移）', () => {
+  // 2026-12-02：DSH 版本徽章与 generated-by HTML 注释已随「README 不追踪具体版本」决策移除；
+  // 顶部只保留许可徽章一枚，且必须位于首个 `# dsh-gsd` 标题之前。
   const lines = readme.split('\n')
   const headingIdx = lines.findIndex((l) => /^#\s+dsh-gsd\s*$/.test(l))
   assert.ok(headingIdx >= 0, 'README 缺首个 "# dsh-gsd" 一级标题（徽章位置锚点）')
@@ -155,9 +174,9 @@ test('⑨ 徽章与上游致谢可见性（防漂移）', () => {
     .map((l, i) => ({ l, i }))
     .filter(({ l }) => /!\[[^\]]*\]\(https:\/\/img\.shields\.io\//.test(l))
   assert.equal(
-    shieldBadges.length, 2,
-    `README 应恰有 2 枚 shields.io 徽章（许可 + DSH），实际 ${shieldBadges.length} 枚`
-      + `（L${shieldBadges.map((b) => b.i + 1).join('/L')}）——删一枚或加第三枚都算漂移`,
+    shieldBadges.length, 1,
+    `README 应恰有 1 枚 shields.io 徽章（仅许可徽章），实际 ${shieldBadges.length} 枚`
+      + `（L${shieldBadges.map((b) => b.i + 1).join('/L')}）——加回版本徽章或新增徽章都算漂移`,
   )
 
   const below = shieldBadges.filter(({ i }) => i > headingIdx).map(({ i }) => i + 1)
@@ -165,19 +184,8 @@ test('⑨ 徽章与上游致谢可见性（防漂移）', () => {
     below, [],
     `徽章被移到首个 "# dsh-gsd"（L${headingIdx + 1}）之后：L${below.join('/L')}——顶部可见性丢失`,
   )
-
-  const licenseBadges = shieldBadges.filter(({ l }) => /\]\(\.\/LICENSE\)/.test(l))
-  assert.equal(
-    licenseBadges.length, 1,
-    `应恰有 1 枚以 ./LICENSE 为链接目标的许可徽章，实际 ${licenseBadges.length} 枚`,
-  )
-  assert.match(licenseBadges[0].l, /MIT/, `许可徽章应声明 MIT：'${licenseBadges[0].l.trim()}'`)
-
-  const dshBadges = shieldBadges.filter((b) => b.i !== licenseBadges[0].i)
-  assert.match(
-    dshBadges[0].l, /DSH/,
-    `第二枚徽章应是 DSH 徽章（alt 或 URL 含 DSH）：'${dshBadges[0].l.trim()}'`,
-  )
+  assert.match(shieldBadges[0].l, /\]\(\.\/LICENSE\)/, `唯一徽章应以 ./LICENSE 为链接目标：'${shieldBadges[0].l.trim()}'`)
+  assert.match(shieldBadges[0].l, /MIT/, `许可徽章应声明 MIT：'${shieldBadges[0].l.trim()}'`)
 
   for (const [name, s] of [
     ['zh', readmeZh],
@@ -281,41 +289,51 @@ test('⑪ G-2 dshmarket 条目 schema（4 顶层键 / category 闭集 / 双语 d
   assert.ok(zh.trim().endsWith('。'), `description.zh 未以句号结尾：…${zh.slice(-24)}`)
 })
 
-test('⑫ G-2 裸名 install 串逐字一致（README 整行 2 次且 zh/en 各 1 次 / dshmarket ≥1 次 / byte 相等）', () => {
-  const NAKED_INSTALL = 'dsh plugin --profile web add dsh-gsd'
-  // 命中面 = trim 后整行相等（缩进/尾随空格的「近似行」仍会被选中，随后由 byte 断言否决）。
-  const hits = (s) => s.split('\n').filter((l) => l.trim() === NAKED_INSTALL)
-  const readmeHits = hits(readme)
-  const marketHits = hits(read(DSHMARKET_README))
+test('⑫ G-2 裸名 install 串逐字一致（README 两半各 2 行：顶格命令 + 特性区缩进块 / dshmarket ≥1 行 / byte 相等）', () => {
+  // 2026-12-02：canonical 收敛为裸名（不绑 profile、不绑版本）。README 中两种承载形态：
+  // 顶格命令行（快速开始代码块，column 0）与特性区代码块（列表项内缩进 2 格），各按整行
+  // byte 锁定；指定 profile / 钉版形态在 README 细节，不参与本锚。
+  const NAKED_INSTALL = 'dsh plugin add dsh-gsd'
+  const INDENTED_INSTALL = '  dsh plugin add dsh-gsd'
+  const hitsBy = (s, form) => s.split('\n').filter((l) => l === form)
+  const readmeTopHits = hitsBy(readme, NAKED_INSTALL)
+  const readmeIndentHits = hitsBy(readme, INDENTED_INSTALL)
+  const marketHits = hitsBy(read(DSHMARKET_README), NAKED_INSTALL)
 
-  assert.equal(
-    readmeHits.length, 2,
-    `README.md 的裸名 install 整行应恰 2 行（zh + en 两半各一），实际 ${readmeHits.length}`,
-  )
-  // 总数会被「删一行 + 复制另一行」保持为 2（实测分布 2/0），故按双语两半分别计数。
-  for (const [name, half] of [
-    ['zh', readmeZh],
-    ['en', readmeEn],
-  ]) {
-    const n = hits(half).length
+  for (const [name, half] of [['zh', readmeZh], ['en', readmeEn]]) {
     assert.equal(
-      n, 1,
-      `README ${name} 段的裸名 install 整行应恰 1 行，实际 ${n} 行`
-        + '——两半各一才算双语覆盖；总数 2 会被同一半重复两次蒙过',
+      hitsBy(half, NAKED_INSTALL).length, 1,
+      `README ${name} 段的顶格裸名 install 行应恰 1 行（快速开始块），实际 ${hitsBy(half, NAKED_INSTALL).length} 行`,
+    )
+    assert.equal(
+      hitsBy(half, INDENTED_INSTALL).length, 1,
+      `README ${name} 段的特性区缩进裸名 install 行应恰 1 行，实际 ${hitsBy(half, INDENTED_INSTALL).length} 行`,
+    )
+  }
+  assert.equal(
+    readmeTopHits.length, 2,
+    `README.md 的顶格裸名 install 行应恰 2 行（双半各一），实际 ${readmeTopHits.length} 行`,
+  )
+  assert.equal(
+    readmeIndentHits.length, 2,
+    `README.md 的特性区缩进裸名 install 行应恰 2 行（双半各一），实际 ${readmeIndentHits.length} 行`,
+  )
+  // 指定 profile 形态必须双语在场（profile 定向安装是裸名命令的对偶面）。
+  for (const [name, half] of [['zh', readmeZh], ['en', readmeEn]]) {
+    assert.ok(
+      half.includes('--profile <name>'),
+      `README ${name} 段缺 --profile <name> 定向安装形态`,
     )
   }
   assert.ok(
     marketHits.length >= 1,
     `docs/dshmarket/README.md 的裸名 install 整行应 ≥1 行，实际 ${marketHits.length}`,
   )
-  // byte 相等：README 每行必须逐字节等于 canonical 文本，docs 副本再与 README 副本对齐。
-  for (const hit of readmeHits) {
-    assert.equal(hit, NAKED_INSTALL, `README.md 的裸名 install 行与 canonical 文本不 byte 相等：'${hit}'`)
-  }
+  // byte 相等：docs 副本必须逐字节等于 README 顶格副本。
   for (const hit of marketHits) {
     assert.equal(
-      hit, readmeHits[0],
-      `docs/dshmarket/README.md 的裸名 install 行与 README 副本不 byte 相等：'${hit}' vs '${readmeHits[0]}'`,
+      hit, readmeTopHits[0],
+      `docs/dshmarket/README.md 的裸名 install 行与 README 顶格副本不 byte 相等：'${hit}' vs '${readmeTopHits[0]}'`,
     )
   }
   assert.ok(
@@ -371,10 +389,14 @@ test('⑬ R-1 manifest 元数据守卫（repository/homepage/bugs/keywords/autho
 // ─────────────────────────────────────────────────────────────────────────────
 const MIGRATION_DOC = 'docs/MIGRATION.md'
 
-test('⑭ MIGRATION 入口双语存在 + 文档两半各恰 3 个二级标题（D-08/D-10/D-11）', () => {
-  // 1) README 入口：两半各一（复用 :29-33 的 readmeZh / readmeEn）
+test('⑭ MIGRATION 文档本体双语同构守卫 + README 不再携带入口（D-08/D-10/D-11）', () => {
+  // 2026-12-02：README 有意不再提脚本安装迁移入口（旧方案知晓面小，门面只讲插件本体）；
+  // docs/MIGRATION.md 仍在仓库内供需要者翻阅。负向断言防止入口被无声明加回。
   for (const [name, half] of [['zh', readmeZh], ['en', readmeEn]]) {
-    assert.ok(half.includes(MIGRATION_DOC), `README ${name} 段缺 ${MIGRATION_DOC} 入口`)
+    assert.ok(
+      !half.includes(MIGRATION_DOC),
+      `README ${name} 段仍含 ${MIGRATION_DOC} 入口（决策已移除脚本迁移入口，勿恢复）`,
+    )
   }
 
   // 2) 文档本体：先给每行打「是否位于代码围栏内」的标记，再只在围栏外判标题。
@@ -601,57 +623,38 @@ test('⑱ build.mjs 注入文案锚：三级表/用户主体/理由句/health �
   }
 })
 
-// ⑰（08-02）：README 双语双层分工锚（D-08/D-10；与 ⑭ 同风格的双半断言 + 语言判别）。
-test('⑰ README 双语双层分工锚：双层分工段 + ratio 空间限定 + 42% 例证（D-08/D-10）', () => {
+// ⑰（08-02 改口径，2026-12-02）：原「双层分工 + 42% 例证」细节已随 README 去版本化决策压缩为
+// 「纪律不变 + 兜底参考值」句，本锚随之改锚新口径：波界行动阈值三处、兜底分层、advisory only、
+// ratio 空间限定。白盒算术不再适用（42% 例证已移除），随例证一并删除。
+test('⑰ README 双语上下文预算纪律锚：波界行动 + 兜底分层 + advisory only（新口径）', () => {
   for (const [name, half] of [['zh', readmeZh], ['en', readmeEn]]) {
-    assert.ok(half.includes('双层分工') || half.includes('Two layers'), `README ${name} 段缺双层分工段`)
-    assert.ok(half.includes('42%'), `README ${name} 段缺 42% 例证句（D-10）`)
-    assert.ok(half.includes('65536'), `README ${name} 段缺 headroomTokens 默认值（D-08/D-09）`)
-    // 08-IN-03 收口：42% 例证的窗口参数（128k/131072）必须双语在场——下方算术锚硬编码
-    // 131072，若 README 窗口漂走而断言仍绿，42% 倒推就失去被锚对象。
+    assert.ok(half.includes('read_context_budget'), `README ${name} 段缺 read_context_budget 工具名`)
+    for (const pct of ['≥50%', '≥65%', '≥75%']) {
+      assert.ok(half.includes(pct), `README ${name} 段缺波界行动阈值 ${pct}`)
+    }
+    assert.ok(half.includes('remainingToCompactionPct'), `README ${name} 段缺 remainingToCompactionPct 字段名`)
     assert.ok(
-      half.includes('128k') && half.includes('131072'),
-      `README ${name} 段缺 128k/131072 窗口例证字面（D-10 42% 算术锚的窗口参数）`,
+      half.includes('兜底') || half.includes('safety net'),
+      `README ${name} 段缺「压缩兜底更后面分层」口径`,
     )
   }
-  assert.ok(readmeZh.includes('只作参考'), 'README 中文段缺 ratio 空间限定词')
+  assert.ok(readmeZh.includes('仅参考'), 'README 中文段缺 ratio 空间限定词')
   assert.ok(readmeEn.includes('reference-only'), 'README 英文段缺 ratio 空间限定词')
-  assert.ok(readmeZh.includes('compactionRatio'), 'README 中文段缺 compactionRatio 输出示例')
-  assert.ok(readmeZh.includes('宿主升级后请复核'), 'README 中文段缺宿主升级复核纪律句（D-10 时效兜底）')
-  assert.ok(readmeEn.includes('re-check after every host upgrade'), 'README 英文段缺宿主升级复核纪律句（D-10 时效兜底）')
-  assert.ok(readmeZh.includes('告知用户换会话'), 'README 中文段缺 D-03 换会话主体镜像句')
-  assert.ok(readmeEn.includes('tell the user to open a fresh session'), 'README 英文段缺 D-03 换会话主体镜像句')
-  // ⑰ 白盒残边收口（verify-work deferral 附带处置）：README 自述的 42% 例证必须与其自带公式
-  //   floor(min(contextWindow*ratio, contextWindow - reservedOutput - headroomTokens))
-  // 及自述默认参数（ratio 0.8 / headroomTokens 65536 / 128k窗口=131072）算术相容：
-  //   ratio 项 = 131072*0.8 = 104857.6 > 65536 ≥ (131072 - reservedOutput - 65536)，R≥0 时 min 恒取第二项；
-  //   42% ± 1pp ⇔ reservedOutput ∈ [9193, 11777] ⊂ 合理窗口 [9000, 12000]。
-  // 白盒只锁「自述算术不与自身参数矛盾」；reservedOutput 是宿主 routed-model 常数（不 import 进插件仓），
-  // 时效性仍由 D-10 双语复核纪律句 + Phase 9 VER-02 实测兜底——本断言不冒充宿主事实。
-  const winTokens = 131072
-  const ratioTermFloor = winTokens * 0.8
-  const headroomTermFloor = winTokens - 65536
-  assert.ok(
-    ratioTermFloor > headroomTermFloor,
-    '128k 例证前提「headroom 项胜出」不成立：自述参数下令取 ratio 项，42% 推导即失效（D-10）',
-  )
-  const neededReserved = headroomTermFloor - winTokens * 0.42
-  assert.ok(
-    neededReserved >= 9000 && neededReserved <= 12000,
-    `42% 例证反推 reservedOutput=${neededReserved.toFixed(1)}，超出宿主合理区间 [9000, 12000]——README 例证与公式自述参数不自洽（D-10）`,
-  )
+  assert.ok(readmeZh.includes('只告知、不硬拦'), 'README 中文段缺 advisory only 口径')
+  assert.ok(readmeEn.includes('Advisory only'), 'README 英文段缺 Advisory only 口径')
+  assert.ok(readmeZh.includes('真实') && readmeEn.includes('real'), 'README 双语缺「宿主体真实读数」口径句')
 })
 
 // ⑲（D-04，08.1-03）：README 双语无闸声明锚——`engines.dsh` `"*"` 全量放行、
 // allow-version 不再需要、未实测不保证行为（双语双半循环 + 语言判别，样式同 ⑰）。
-test('⑲ D-04 无闸声明双语锚：engines.dsh "*" 全量放行 + 实测备忘口径', () => {
+test('⑲ D-04 无闸声明双语锚：engines.dsh "*" 全量放行 + allow-version 豁免 + 实测口径', () => {
   for (const [name, half] of [['zh', readmeZh], ['en', readmeEn]]) {
     assert.ok(half.includes('`engines.dsh`'), `README ${name} 段缺 engines.dsh 声明（D-04）`)
     assert.ok(half.includes('"*"'), `README ${name} 段缺 \`"*"\` 全量放行字面（D-01 朴素 JSON 字符串形态）`)
     assert.ok(half.includes('allow-version'), `README ${name} 段缺 allow-version 豁免不再需要语句（与 ⑦ 同锚）`)
     assert.ok(
-      half.includes('任何 DSH 版本') || half.includes('any DSH version'),
-      `README ${name} 段缺「任何 DSH 版本均可安装」全量放行句`,
+      half.includes('任意 DSH 版本') || half.includes('any DSH version'),
+      `README ${name} 段缺「任意 DSH 版本均可安装」全量放行句`,
     )
     assert.ok(
       half.includes('未实测版本不保证') || half.includes('untested versions do not guarantee'),
@@ -659,26 +662,28 @@ test('⑲ D-04 无闸声明双语锚：engines.dsh "*" 全量放行 + 实测备�
     )
   }
   // 语言判别：两种语言各有自己的无闸声明字面（防「把 zh 半复制到 en 半」式假双语）。
-  assert.ok(readmeZh.includes('不设版本闸'), 'README 中文段缺「不设版本闸」字面（D-04）')
-  assert.ok(readmeEn.includes('no version gate'), 'README 英文段缺「no version gate」字面（D-04）')
+  assert.ok(readmeZh.includes('无 DSH 版本闸'), 'README 中文段缺「无 DSH 版本闸」字面（D-04）')
+  assert.ok(readmeEn.includes('No DSH version gate'), 'README 英文段缺「No DSH version gate」字面（D-04）')
 })
 
-// ⑳（D-04，08.1-03）：README 双语实测建议表锚——六行 dsh 版本逐字等于
-// pins.tested(@deepseek-ai/dsh) 六值、建议列逐字等于 pins.version；轴值零硬编码。
-test('⑳ D-04 实测建议表双语锚：六值逐字等于 pins.tested、建议列等于 pins.version', () => {
+// ⑳（D-04，2026-12-02 改口径）：逐版本实测建议表已随「README 不逐版本追踪」决策移除（具体版本
+// 由 CHANGELOG/Release 追踪）；锚改为「实测系列句」——发布行 token 派生自 pins.tested（零硬编码），
+// pins 自身的六值备忘仍被锁定。
+test('⑳ D-04 实测系列句双语锚：发布行 token 派生自 pins.tested、六值备忘长度锁定', () => {
   const tested = pins.tested['@deepseek-ai/dsh']
   assert.ok(Array.isArray(tested) && tested.length === 6, 'pins.tested(@deepseek-ai/dsh) 应为 6 值备忘')
+  const lineTokens = [...new Set(tested.map((v) => v.replace(/-rc\.\d+$/, '')))]
   for (const [name, half] of [['zh', readmeZh], ['en', readmeEn]]) {
-    for (const v of tested) {
+    for (const token of lineTokens) {
       assert.ok(
-        half.includes(`| \`${v}\` | \`${pins.version}\` |`),
-        `README ${name} 段实测建议表缺行 | \`${v}\` | \`${pins.version}\` |（六值必须逐字等于 pins.tested）`,
+        half.includes(token),
+        `README ${name} 段实测系列句缺发布行 token '${token}'（派生自 pins.tested）`,
       )
     }
   }
-  // 语言判别：表头双语各自在场。
-  assert.ok(readmeZh.includes('DSH 版本（实测）'), 'README 中文段缺实测建议表表头')
-  assert.ok(readmeEn.includes('Tested DSH version'), 'README 英文段缺实测建议表表头')
+  // 语言判别：实测系列句各自在场。
+  assert.ok(readmeZh.includes('rc 系列实测'), 'README 中文段缺实测系列口径句')
+  assert.ok(readmeEn.includes('rc series'), 'README 英文段缺实测系列口径句')
 })
 
 // ─────────────────────────────────────────────────────────────────────────────

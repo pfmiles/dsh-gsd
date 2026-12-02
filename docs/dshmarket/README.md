@@ -13,10 +13,10 @@
 市场卡片与宿主 Discover 的安装命令由目标仓 CI 生成，**不带版本号**：
 
 ```
-dsh plugin --profile web add dsh-gsd
+dsh plugin add dsh-gsd
 ```
 
-它与 README 里的同名示例逐字一致（README 同时保留 pinned 的规范命令）。该命令能否解析取决于 Phase 5 首发时的 `dist-tags.latest`。
+它与 README 快速开始与特性区里的安装命令逐字一致（README 细节另有指定 profile / 钉版形态）。该命令能否解析取决于 Phase 5 首发时的 `dist-tags.latest`。
 
 ## 3. 可证事实清单
 
