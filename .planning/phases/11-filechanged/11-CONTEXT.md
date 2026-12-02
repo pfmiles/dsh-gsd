@@ -34,7 +34,7 @@
 - [文档与盲区口径] Q: "README 中英两半 hooks 差异口径?" → Selected: "改为「仅 'PreCompact' 不触发;'FileChanged' 经 PostToolUse 'write|edit' 通道等效生效」+ 盲区(外部编辑器 / bash 直改,宿主无 file-watch 事件)如实成文,计数 16 → 17 hooks / 14 触发组" — SC5 锁定口径,撤销=改两段文案+锚点、一个本地提交 (product 措辞; reversible)
 - [文档与盲区口径] Q: "docs/MIGRATION.md 401/835 两半如何同步?" → Selected: "五类宿主事件句保留(宿主事件仍是 5 类、FileChanged 不是第 6 个事件),FileChanged 从句升级为通道等效口径,hooks 计数 17/14 同步,两半成对同波改" — 撤销=改两行+对应锚点 (reversible)
 - [文档与盲区口径] Q: "docs/dshmarket/README.md 是否加 hook 计数/等效说明?" → Selected: "不加,仅复核确认(72 skills 计数不变、无 hook 计数表述,预研 §3.5)" — 卖点面最小改动,撤销无成本 (reversible)
-- [文档与盲区口径] Q: "新文案是否并入 docs-consistency 锚点钉死防漂?" → Selected: "是,README/MIGRATION 新口径入锚钉死(沿 Phase 8.1 D-04 先例);现 docs-consistency 无 hooks 差异段任何锚点,需新增" — 撤销=移除锚点,零运行时影响 (reversible)
+- [文档与盲区口径] Q: "新文案是否并入 docs-consistency 锚点钉死防漂?" → Selected: "是,README/MIGRATION 新口径入锚钉死(沿 Phase 8.1 双语文档成对锚定先例);现 docs-consistency 无 hooks 差异段任何锚点,需新增" — 撤销=移除锚点,零运行时影响 (reversible)
 
 ### Claude's Discretion
 
