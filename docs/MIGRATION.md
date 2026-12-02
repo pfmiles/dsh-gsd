@@ -398,7 +398,7 @@ echo "DSH_HOME=$DSH_HOME"
 
 ### 共同限制：两种方式都受此限
 
-DSH 只支持五类 hook 事件：`SessionStart`、`PreToolUse`、`PostToolUse`、`SubagentStop`、`Stop`（合计 14 个触发组，分布 1 / 7 / 4 / 1 / 1）。没有 `PreCompact`、也没有 statusline 事件。宿主没有 `FileChanged` 事件——`FileChanged` 语义（编辑 `config.json` 热重载）经 PostToolUse `write|edit` 通道等效生效：会话内模型的每次 write|edit 命中 `config.json` 时热重载并注入「GSD config reloaded」摘要；会话外直改（外部编辑器 / bash）不覆盖——宿主无 file-watch 事件、盲区如实成文。包内共 17 个 command hook / 14 个触发组。
+DSH 只支持五类 hook 事件：`SessionStart`、`PreToolUse`、`PostToolUse`、`SubagentStop`、`Stop`（合计 14 个触发组，分布 1 / 7 / 4 / 1 / 1）。没有 `PreCompact`、也没有 statusline 事件。宿主没有 `FileChanged` 事件——`FileChanged` 语义（编辑 `config.json` 热重载）经 PostToolUse `write|edit` 通道等效生效：会话内模型的每次 write|edit 命中 `config.json` 时热重载并注入「GSD config reloaded」摘要；会话外直改（外部编辑器 / bash）不覆盖——宿主无 file-watch 事件、盲区如实成文。该摘要由文件命中触发,不推断写入工具成败。包内共 17 个 command hook / 14 个触发组。
 
 **两种方式都受此限 —— 旧脚本与插件一样。** 换成插件**不会**获得更多事件：插件只是把同一份配置从机器级绝对路径搬进包内（`configPath` 自定位），事件集合一字未变。旧脚本那几个 hooks 开关（`GSD_FORCE_HOOKS_PATCH` / `GSD_NO_BRIDGE_SYNC` / `GSD_HOOKS_SANDBOX_PATCH`）在插件侧同样**无对应物**。
 
@@ -832,7 +832,7 @@ Every cell can be re-checked with one read-only command: for the global-CLI row,
 
 ### Shared limit: both modes are bound by it
 
-DSH supports only five hook events: `SessionStart`, `PreToolUse`, `PostToolUse`, `SubagentStop`, `Stop` (14 trigger groups in total, distributed 1 / 7 / 4 / 1 / 1). There is no `PreCompact` and no statusline event. The host has no `FileChanged` event — the `FileChanged` semantic (hot-reload on `config.json` edits) takes effect equivalently through the PostToolUse `write|edit` channel: every in-session write|edit that hits `config.json` hot-reloads and injects a "GSD config reloaded" summary; out-of-session edits (external editors / bash) are not covered — the host has no file-watch events — and the blind spot is documented as such. The package carries 17 command hooks / 14 trigger groups.
+DSH supports only five hook events: `SessionStart`, `PreToolUse`, `PostToolUse`, `SubagentStop`, `Stop` (14 trigger groups in total, distributed 1 / 7 / 4 / 1 / 1). There is no `PreCompact` and no statusline event. The host has no `FileChanged` event — the `FileChanged` semantic (hot-reload on `config.json` edits) takes effect equivalently through the PostToolUse `write|edit` channel: every in-session write|edit that hits `config.json` hot-reloads and injects a "GSD config reloaded" summary; out-of-session edits (external editors / bash) are not covered — the host has no file-watch events — and the blind spot is documented as such. The summary fires on the file hit alone, and does not judge whether the write itself succeeded or was blocked. The package carries 17 command hooks / 14 trigger groups.
 
 **Both modes are bound by it - the shell script and the plugin alike.** Switching to the plugin does **not** buy more events: the plugin only moves the same configuration from a machine-level absolute path into the package (`configPath` self-located), and the event set is unchanged word for word. The script's hooks switches (`GSD_FORCE_HOOKS_PATCH` / `GSD_NO_BRIDGE_SYNC` / `GSD_HOOKS_SANDBOX_PATCH`) likewise have **no equivalent** on the plugin side.
 

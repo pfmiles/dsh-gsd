@@ -780,15 +780,27 @@ test('㉑ MIGRATION ③′/fix-path 双语同口径守卫:两半零逐字禁用�
 // 盲区句。零硬编码版本号（D-04）。半本切分复用文件顶部的 readmeZh / readmeEn 常量
 // （第二个 `# dsh-gsd` H1 切分，勿自造）。断言消息点名「哪半残留哪个字面」。
 test('㉒ README 双语 hooks 新口径：旧口径字面零残留、17 hooks/通道等效句/盲区句 per-half', () => {
+  // IN-04 迭代 2：盲区句新半句同样按半本互扫——zh 半句禁入 en 半、en 半句禁入 zh 半
+  //（半句只许长在本半，漂到对半即半改半留死锚，同 ㉒ 既有 per-half 负向结构）。
   const BANNED = {
-    zh: ['只有两类事件不触发', '16 个 hook', '16 个守卫/状态 hook'],
-    en: ['Only two event types do not fire', '16 hooks', '16 guard/state hooks'],
+    zh: [
+      '只有两类事件不触发',
+      '16 个 hook',
+      '16 个守卫/状态 hook',
+      'does not judge whether the write itself succeeded', // en 半句
+    ],
+    en: [
+      'Only two event types do not fire',
+      '16 hooks',
+      '16 guard/state hooks',
+      '不推断写入工具成败', // zh 半句
+    ],
   }
   for (const [name, half] of [['zh', readmeZh], ['en', readmeEn]]) {
     for (const lit of BANNED[name]) {
       assert.ok(
         !half.includes(lit),
-        `README ${name} 半仍含旧口径字面 '${lit}'（CFG-05：半改半留即死锚，D-04 Pitfall 5 血缘）`,
+        `README ${name} 半仍含禁用字面 '${lit}'（CFG-05 旧口径或 IN-04 跨界半句泄漏；D-04 Pitfall 5 血缘）`,
       )
     }
   }
@@ -802,6 +814,10 @@ test('㉒ README 双语 hooks 新口径：旧口径字面零残留、17 hooks/�
     'README zh 半缺通道等效句正锚「经 PostToolUse `write|edit` 通道等效生效」',
   )
   assert.ok(readmeZh.includes('盲区'), 'README zh 半缺盲区句正锚「盲区」')
+  assert.ok(
+    readmeZh.includes('不推断写入工具成败'),
+    'README zh 半缺盲区句新半句正锚「不推断写入工具成败」（IN-04：摘要由文件命中触发、不推写入工具成败）',
+  )
   assert.ok(readmeEn.includes('17 hooks'), 'README en 半缺新计数正锚 "17 hooks"')
   assert.ok(
     readmeEn.includes('16 guard/state + 1 config-reload hook, 17 in total'),
@@ -812,6 +828,10 @@ test('㉒ README 双语 hooks 新口径：旧口径字面零残留、17 hooks/�
     'README en 半缺通道等效句正锚 "takes effect equivalently through the PostToolUse `write|edit` channel"',
   )
   assert.ok(readmeEn.includes('Blind spot'), 'README en 半缺盲区句正锚 "Blind spot"')
+  assert.ok(
+    readmeEn.includes('does not judge whether the write itself succeeded'),
+    'README en 半缺盲区句新半句正锚 "does not judge whether the write itself succeeded"（IN-04）',
+  )
 })
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -840,15 +860,24 @@ test('㉓ MIGRATION 双语 FileChanged 等效句口径：旧否定连词零残�
   // (i) 负向按半本旧否定连词：zh/en 旧句字面不同，单字面跨半扫必有一半是空扫（WR-05）。
   //     IN-05 追加负向：旧计数口径字面「14 个 matcher」/「14 matchers」（14 是触发组行数，
   //     不是 JSON 里 `matcher` 键数 11——该语句曾让 node -e 复核者误判文档失真）。
+  //     IN-04 迭代 2 追加：盲区句新半句按半本互扫（zh 半句禁入 en 半、en 半句禁入 zh 半）。
   const BANNED = {
-    zh: ['没有 `FileChanged`、也没有', '14 个 matcher'],
-    en: ['no `FileChanged`, and no', '14 matchers'],
+    zh: [
+      '没有 `FileChanged`、也没有',
+      '14 个 matcher',
+      'does not judge whether the write itself succeeded', // en 半句
+    ],
+    en: [
+      'no `FileChanged`, and no',
+      '14 matchers',
+      '不推断写入工具成败', // zh 半句
+    ],
   }
   for (const [name, half] of [['zh', halves.zh], ['en', halves.en]]) {
     for (const lit of BANNED[name]) {
       assert.ok(
         !half.includes(lit),
-        `MIGRATION ${name} 半仍含旧否定连词 '${lit}'（CFG-05：半改半留即死锚）`,
+        `MIGRATION ${name} 半仍含禁用字面 '${lit}'（CFG-05 旧口径或 IN-04 跨界半句泄漏）`,
       )
     }
   }
@@ -874,6 +903,10 @@ test('㉓ MIGRATION 双语 FileChanged 等效句口径：旧否定连词零残�
     halves.zh.includes('盲区如实成文'),
     'MIGRATION zh 半缺盲区句正锚「盲区如实成文」',
   )
+  assert.ok(
+    halves.zh.includes('不推断写入工具成败'),
+    'MIGRATION zh 半缺盲区句新半句正锚「不推断写入工具成败」（IN-04）',
+  )
 
   // (iii) en 半正锚（成对镜像）。
   assert.ok(
@@ -895,5 +928,9 @@ test('㉓ MIGRATION 双语 FileChanged 等效句口径：旧否定连词零残�
   assert.ok(
     halves.en.includes('the blind spot is documented as such'),
     'MIGRATION en 半缺盲区句正锚 "the blind spot is documented as such"',
+  )
+  assert.ok(
+    halves.en.includes('does not judge whether the write itself succeeded'),
+    'MIGRATION en 半缺盲区句新半句正锚 "does not judge whether the write itself succeeded"（IN-04）',
   )
 })
