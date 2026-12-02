@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v2.1
 milestone_name: FileChanged 补齐与 GSD 1.24.0 追齐
-current_phase: 11
-current_phase_name: FileChanged 等效补齐
-status: executing
-stopped_at: Phase 10 complete, ready to plan Phase 11
-last_updated: "2026-12-02T19:48:51.696Z"
+current_phase: 12
+current_phase_name: 发布与验证 (Release & UAT)
+status: planning
+stopped_at: Phase 11 complete, ready to plan Phase 12
+last_updated: "2026-12-02T21:30:55.232Z"
 last_activity: 2026-12-03
-last_activity_desc: Phase 10 complete, transitioned to Phase 11
-state_head: 3dce3fc3dbdef55567cf832ecd58238eaaab799d
+last_activity_desc: Phase 11 complete, transitioned to Phase 12
+state_head: bee58ef7ccca23e5cb91698ec454c49f22e47eb4
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 7
-  completed_plans: 4
+  completed_plans: 7
   percent: 33
 ---
 
@@ -22,18 +22,18 @@ progress:
 
 ## Current Position
 
-Phase: 11 (FileChanged 等效补齐) — READY TO EXECUTE
+Phase: 12 — 发布与验证 (Release & UAT)
 Plan: Not started
-Status: Ready to execute
-Last activity: 2026-12-03 — Phase 10 complete, transitioned to Phase 11
+Status: Ready to plan
+Last activity: 2026-12-03 — Phase 11 complete, transitioned to Phase 12
 
 
 ## Project Reference
 
-See: [.planning/PROJECT.md](PROJECT.md)（2026-12-03 after Phase 10 — GSD 1.24.0 追齐收官）
+See: [.planning/PROJECT.md](PROJECT.md)（2026-12-03 after Phase 11 — FileChanged 等效补齐收官）
 
 **Core value:** 一条命令装好、声明式可回滚的 GSD —— 如果其他都失败，`dsh plugin add dsh-gsd` → 重启 → `/gsd-health` 可用这条链路必须成立。
-**Current focus:** Phase 11 — FileChanged 等效补齐
+**Current focus:** Phase 12 — 发布与验证 (Release & UAT)
 
 ## Artifacts
 
@@ -44,6 +44,9 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-12-03 after Phase 10 — GSD 1.24
 
 ## Key Decisions（已锁定）
 
+0. [Phase 11] 适配器注册直挂 `node ${CLAUDE_PLUGIN_ROOT}/hooks/dsh-config-reload.cjs`（不经 run.cjs 转发），upgrade-surface ① 给直挂豁免；DSH 方言 PostToolUse 载荷信封经桥源码三级核对（hook_event_name / tool_input.exec.arguments.file_path / cwd 注入），输出恒 `hookEventName: "PostToolUse"`
+0a. [Phase 11] 执行期跨计划守卫旋转纪律：BUILD.md:16 任何旋转须同波旋转 build-docs-rotation ⑤ 的活体令牌锚；plan-error 停驻（11-02）由编排器闭环修复，修复件计入 phase 提交组
+0b. [Phase 11] IN-04 归档口径：tool_response 不消费属执行级细节（11-01-PLAN A.2 + 11-RESEARCH OQ4 RESOLVED），代码分支延后至 Phase 12 live 载荷定型+负向用例；盲区半句「摘要由文件命中触发,不推断写入工具成败」入 README/MIGRATION 双语并㉒㉓ 锚点钉死
 0. [Phase 10] 自主模式执行契约（LSUS-G）：执行波零 git 写、编排器在波界后将每计划分组原子提交（footprint gates 按未提交携带面校准）；震级验证 hooks 全链（nyquist/security/code-review）由编排器编排器逐子代理驱动
 0a. [Phase 10] README/docs 版本字样口径经实测落定：README/DOC 零 1.23.0-1.dsh022 字样（docs-consistency ⑨ 已载），UPG-03 docs 面为空集，版本旋转面 = 9 tracked 文件 + compat-matrix.yml 7 格（pins 轴乘锁）
 0b. [Phase 10] 计划 gate 缺陷处置口径：执行期发现的两条 gate 缺陷（build-smoke stdio pipe 吞 stdout；50/65/75 字样在 1.24 上游档位表本无）不改计划、以同日等档代偿证据闭环并如实记账（verifier 复核查证）
@@ -72,8 +75,8 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-12-03 after Phase 10 — GSD 1.24
 
 ## Session
 
-**Last session:** 2026-12-03T02:35:00.000Z
-**Stopped at:** Phase 10 complete, ready to plan Phase 11
+**Last session:** 2026-12-03T05:40:00.000Z
+**Stopped at:** Phase 11 complete, ready to plan Phase 12
 **Resume file:** None
 
 ## Performance Metrics

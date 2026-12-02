@@ -15,11 +15,11 @@
 
 ### FileChanged 等效补齐
 
-- [ ] **CFG-01** 新增 DSH 方言适配器(canonical `build/assets/` + 构建拷贝进 `hooks/`):PostToolUse 载荷中仅当 `tool_input.file_path` 解析为 `<cwd>/.planning/config.json` 时输出「GSD config reloaded」摘要(runtime / mode / hooks / workflow / models 行);其余任何路径零输出
-- [ ] **CFG-02** 注册面:`build/assets/gsd-hooks.json` 的 PostToolUse `write|edit` 行追加第二命令(timeout 5s),产物 `config/gsd-hooks.json` 构建期同步;输出恒为 `hookEventName: "PostToolUse"`(桥按 expectedEventName 消费);总数 17 hooks / 14 触发组
-- [ ] **CFG-03** 失败语义 fail-open:非 JSON / 无输入 / 解析异常 / 不可读一律 exit 0 不阻塞会话;ENOENT →「deleted, falling back to defaults」、坏 JSON →「could not be parsed」;stdin 停滞 8s 保护(测试注入可覆盖)
-- [ ] **CFG-04** 测试与防漂移:`tests/hooks-config-reload.test.mjs` 8 用例(目标命中 / 非目标静默 / 跨目录同名校验 / 坏 JSON / ENOENT / envelope 字段 / stdin 停滞 / 异常 exit 0)全绿;docs-consistency 锚点同步;连跑两次构建字节等值(适配器不被构建抹掉)
-- [ ] **CFG-05** 文档诚实口径:README 中英两半改为「仅 `PreCompact` 不触发;`FileChanged` 经 PostToolUse `write|edit` 通道等效生效」,盲区(外部编辑器 / bash 直改,宿主无 file-watch 事件)如实成文;`docs/MIGRATION.md` 401/835 两半同步;`docs/dshmarket/README.md` 复核
+- [x] **CFG-01** 新增 DSH 方言适配器(canonical `build/assets/` + 构建拷贝进 `hooks/`):PostToolUse 载荷中仅当 `tool_input.file_path` 解析为 `<cwd>/.planning/config.json` 时输出「GSD config reloaded」摘要(runtime / mode / hooks / workflow / models 行);其余任何路径零输出
+- [x] **CFG-02** 注册面:`build/assets/gsd-hooks.json` 的 PostToolUse `write|edit` 行追加第二命令(timeout 5s),产物 `config/gsd-hooks.json` 构建期同步;输出恒为 `hookEventName: "PostToolUse"`(桥按 expectedEventName 消费);总数 17 hooks / 14 触发组
+- [x] **CFG-03** 失败语义 fail-open:非 JSON / 无输入 / 解析异常 / 不可读一律 exit 0 不阻塞会话;ENOENT →「deleted, falling back to defaults」、坏 JSON →「could not be parsed」;stdin 停滞 8s 保护(测试注入可覆盖)
+- [x] **CFG-04** 测试与防漂移:`tests/hooks-config-reload.test.mjs` 8 用例(目标命中 / 非目标静默 / 跨目录同名校验 / 坏 JSON / ENOENT / envelope 字段 / stdin 停滞 / 异常 exit 0)全绿;docs-consistency 锚点同步;连跑两次构建字节等值(适配器不被构建抹掉)
+- [x] **CFG-05** 文档诚实口径:README 中英两半改为「仅 `PreCompact` 不触发;`FileChanged` 经 PostToolUse `write|edit` 通道等效生效」,盲区(外部编辑器 / bash 直改,宿主无 file-watch 事件)如实成文;`docs/MIGRATION.md` 401/835 两半同步;`docs/dshmarket/README.md` 复核
 
 ### 发布与验证
 
@@ -43,11 +43,11 @@
 | UPG-02 | Phase 10 | validated |
 | UPG-03 | Phase 10 | validated |
 | UPG-04 | Phase 10 | validated |
-| CFG-01 | Phase 11 | planned |
-| CFG-02 | Phase 11 | planned |
-| CFG-03 | Phase 11 | planned |
-| CFG-04 | Phase 11 | planned |
-| CFG-05 | Phase 11 | planned |
+| CFG-01 | Phase 11 | validated |
+| CFG-02 | Phase 11 | validated |
+| CFG-03 | Phase 11 | validated |
+| CFG-04 | Phase 11 | validated |
+| CFG-05 | Phase 11 | validated |
 | PUB-01 | Phase 12 | planned |
 | PUB-02 | Phase 12 | planned |
 | PUB-03 | Phase 12 | planned |
