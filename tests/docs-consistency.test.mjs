@@ -773,15 +773,16 @@ test('㉑ MIGRATION ③′/fix-path 双语同口径守卫:两半零逐字禁用�
 })
 
 // ─────────────────────────────────────────────────────────────────────────────
-// ㉒（Phase 11 CFG-05）：README 双语 hooks 差异新口径锚。旧口径四条禁语按半本字面
-// 负向（zh/en 旧句字面不同、不可互扫——D-04 Pitfall 5）；新口径正向 per-half：17 hooks、
-// PostToolUse `write|edit` 通道等效句、盲区句。零硬编码版本号（D-04）。半本切分复用
-// 文件顶部的 readmeZh / readmeEn 常量（第二个 `# dsh-gsd` H1 切分，勿自造）。
-// 断言消息点名「哪半残留哪个字面」。
+// ㉒（Phase 11 CFG-05）：README 双语 hooks 差异新口径锚。旧口径禁语按半本字面
+// 负向（zh/en 旧句字面不同、不可互扫——D-04 Pitfall 5；WR-01 追加两条幸存旧字面
+// 「16 个守卫/状态 hook」/「16 guard/state hooks」——半改半留死锚防线盲区实证）；
+// 新口径正向 per-half：17 hooks、特性段新字面、PostToolUse `write|edit` 通道等效句、
+// 盲区句。零硬编码版本号（D-04）。半本切分复用文件顶部的 readmeZh / readmeEn 常量
+// （第二个 `# dsh-gsd` H1 切分，勿自造）。断言消息点名「哪半残留哪个字面」。
 test('㉒ README 双语 hooks 新口径：旧口径字面零残留、17 hooks/通道等效句/盲区句 per-half', () => {
   const BANNED = {
-    zh: ['只有两类事件不触发', '16 个 hook'],
-    en: ['Only two event types do not fire', '16 hooks'],
+    zh: ['只有两类事件不触发', '16 个 hook', '16 个守卫/状态 hook'],
+    en: ['Only two event types do not fire', '16 hooks', '16 guard/state hooks'],
   }
   for (const [name, half] of [['zh', readmeZh], ['en', readmeEn]]) {
     for (const lit of BANNED[name]) {
@@ -793,11 +794,19 @@ test('㉒ README 双语 hooks 新口径：旧口径字面零残留、17 hooks/�
   }
   assert.ok(readmeZh.includes('17 个 hook'), 'README zh 半缺新计数正锚「17 个 hook」')
   assert.ok(
+    readmeZh.includes('16 个守卫/状态 + 1 个配置热重载,共 17 个 hook'),
+    'README zh 半特性段缺 WR-01 新字面「16 个守卫/状态 + 1 个配置热重载,共 17 个 hook」',
+  )
+  assert.ok(
     readmeZh.includes('经 PostToolUse `write|edit` 通道等效生效'),
     'README zh 半缺通道等效句正锚「经 PostToolUse `write|edit` 通道等效生效」',
   )
   assert.ok(readmeZh.includes('盲区'), 'README zh 半缺盲区句正锚「盲区」')
   assert.ok(readmeEn.includes('17 hooks'), 'README en 半缺新计数正锚 "17 hooks"')
+  assert.ok(
+    readmeEn.includes('16 guard/state + 1 config-reload hook, 17 in total'),
+    'README en 半特性段缺 WR-01 新字面 "16 guard/state + 1 config-reload hook, 17 in total"',
+  )
   assert.ok(
     readmeEn.includes('takes effect equivalently through the PostToolUse `write|edit` channel'),
     'README en 半缺通道等效句正锚 "takes effect equivalently through the PostToolUse `write|edit` channel"',

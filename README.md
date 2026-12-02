@@ -9,7 +9,7 @@ GSD(Spec-Driven Development)是一套规格驱动的 AI 编码工作流:72 个 s
 ## 为什么用 dsh-gsd
 
 - **DSH 原生插件**。经 DSH 插件管理器安装、升级、禁用与卸载;所有内容都在插件包内,不写你的 DSH 配置与 home 目录内容;卸载即无痕。
-- **完整移植 GSD**。72 个 `gsd-*` skills(覆盖 GSD 全部工作流与命令)、GSD 引擎(workflows / templates / agents / commands / references)、以及全部守卫与生命周期 hooks 随包自带。skills 同时以 `/gsd-*` 斜杠命令直接可用,与 Claude Code 版的 `gsd:xxx` 命令集一一对应;hooks 按 DSH 侧实际工具名接好线(SessionStart / PreToolUse / PostToolUse / SubagentStop / Stop,共 16 个守卫/状态 hook),Claude Code 版的拦截纪律原样生效。
+- **完整移植 GSD**。72 个 `gsd-*` skills(覆盖 GSD 全部工作流与命令)、GSD 引擎(workflows / templates / agents / commands / references)、以及全部守卫与生命周期 hooks 随包自带。skills 同时以 `/gsd-*` 斜杠命令直接可用,与 Claude Code 版的 `gsd:xxx` 命令集一一对应;hooks 按 DSH 侧实际工具名接好线(SessionStart / PreToolUse / PostToolUse / SubagentStop / Stop,16 个守卫/状态 + 1 个配置热重载,共 17 个 hook),Claude Code 版的拦截纪律原样生效。
 - **一条命令安装,裸名即最新版**:
 
   ```bash
@@ -128,7 +128,7 @@ GSD (Spec-Driven Development) is a spec-driven AI coding workflow: 72 skills, a 
 ## Why dsh-gsd
 
 - **A native DSH plugin.** Installed, upgraded, disabled, and removed through DSH's plugin manager; everything ships inside the plugin package — nothing is written to your DSH config or home directory; removal leaves no trace.
-- **A complete GSD port.** All 72 `gsd-*` skills (covering every GSD workflow and command), the GSD engine (workflows / templates / agents / commands / references), and all guard & lifecycle hooks ship inside the package. Skills are directly usable as `/gsd-*` slash commands — a 1:1 match with the Claude Code edition's `gsd:xxx` command set; hooks are wired by actual DSH-side tool names (SessionStart / PreToolUse / PostToolUse / SubagentStop / Stop — 16 guard/state hooks), so the Claude Code edition's guard discipline applies unchanged.
+- **A complete GSD port.** All 72 `gsd-*` skills (covering every GSD workflow and command), the GSD engine (workflows / templates / agents / commands / references), and all guard & lifecycle hooks ship inside the package. Skills are directly usable as `/gsd-*` slash commands — a 1:1 match with the Claude Code edition's `gsd:xxx` command set; hooks are wired by actual DSH-side tool names (SessionStart / PreToolUse / PostToolUse / SubagentStop / Stop — 16 guard/state + 1 config-reload hook, 17 in total), so the Claude Code edition's guard discipline applies unchanged.
 - **One-command install; the bare name is always the latest:**
 
   ```bash
