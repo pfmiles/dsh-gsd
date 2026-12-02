@@ -4,7 +4,8 @@
 //
 // 覆盖 UPG-01（构建契约文档面）与 UPG-03（文档联动面）：
 // ① 旋转计数：'1.23.0' 锚行零残留、'1.24.0' 锚 ≥ 11；
-// ② :26 成功形态逐字（76 trees / N files / 72 total）+ gates 行在位；
+// ② :26 成功形态逐字（76 trees / N files / 72 total，N 与 CHANGELOG 当前条目
+// 「路径改写面 X → Y 个文件」的 Y 机械联动，\d+ 任意放行已关闭）+ gates 行在位；
 // ③ canonical 表四锚：sha1 / sha512 / 2026-12-02 / 回滚命令；
 // ④ 历史回归文档保留：'1.20.1' 字样仍在（回归档叙事不可顺手动）；
 // ⑤ :16 活体计数行 '预期 89' 活体令牌与 prepack/test 的 '--test-concurrency=1' 令牌未被动。
@@ -17,6 +18,14 @@ import { fileURLToPath } from 'node:url'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const BUILD = readFileSync(join(ROOT, 'BUILD.md'), 'utf8')
 const LINES = BUILD.split('\n')
+const CHANGELOG = readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8')
+const BUILD_MJS = readFileSync(join(ROOT, 'build.mjs'), 'utf8')
+// IN-03（10-REVIEW）：改写文件数（本版 298）的真值 = build.mjs ⑥ 每轮实算 counter，
+// 静态侧无法离线重算（产物树 gitignored）。声明值锚在 CHANGELOG 当前条目
+// 「路径改写面 X → Y 个文件」的 Y（新条目永远在最上，首个匹配即当前条目）；② 据此
+// 要求 BUILD.md 成功形态逐字同 Y，防两处文档互漂。真实 counter 的最终对账在
+// tests/build-smoke.test.mjs ①′（real build 输出 N === BUILD.md 声明 N）。
+const REWRITE_RANGE = /路径改写面 (\d+) → (\d+) 个文件/.exec(CHANGELOG)
 
 const count = (hay, needle) => {
   let n = 0
@@ -33,13 +42,28 @@ test('① 旋转计数：1.23.0 锚零残留、1.24.0 锚 ≥ 11', () => {
   assert.ok(count(BUILD, '1.24.0') >= 11, '1.24.0 anchors too few (want >= 11)')
 })
 
-test('② :26 成功形态逐字：76 trees / N files / 72 total + gates 行', () => {
+test('② :26 成功形态逐字：76 trees / N files / 72 total + gates 行（N 与 CHANGELOG 路径改写面联动）', () => {
+  assert.ok(
+    REWRITE_RANGE,
+    'CHANGELOG.md 当前条目缺「路径改写面 X → Y 个文件」声明（改写文件数的声明真源已丢失）',
+  )
+  const declared = REWRITE_RANGE[2]
+  const form = new RegExp(
+    'fetched @opengsd/gsd-core@1\\.24\\.0, copied 76 trees, rewrote paths in '
+      + declared + ' files, injected notes into 72 skills \\(72 total\\)',
+  )
   assert.match(
     BUILD,
-    /fetched @opengsd\/gsd-core@1\.24\.0, copied 76 trees, rewrote paths in \d+ files, injected notes into 72 skills \(72 total\)/,
-    ':26 success form wrong (76/72 invariants or version drifted)',
+    form,
+    `:26 success form wrong (76/72 invariants or version drifted) — rewrite count must equal the CHANGELOG 路径改写面 declaration (Y=${declared}); \\d+ non-committal matching is closed (IN-03)`,
   )
   assert.ok(BUILD.includes('gates: all passed (A/B/C)'), ':26 gate evidence line missing')
+  // 观测通道必须在场：文档声明的 N 唯二来源 = 真实构建输出（build-smoke ①′ 对账）与
+  // 本模板；模板里的 counter 若被删，数字就变成无人可核的散文。
+  assert.ok(
+    BUILD_MJS.includes('rewrote paths in ${counters.rewritten} files'),
+    'build.mjs success template lost its rewrite counter — BUILD.md/CHANGELOG rewrite counts have no observable channel',
+  )
 })
 
 test('③ canonical 表四锚：sha1 / sha512 / 日期 / 回滚命令', () => {

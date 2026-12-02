@@ -62,7 +62,32 @@ test('真实构建 → 产物断言（76 树 / identity / 零 ~/.dsh / adapter 7
 
   // ① 真实构建成功（离线 .build-cache 暖缓存档；gates 内嵌于 build 且已通过，
   //    失败即非零 exit → execFileSync 抛错）
-  execFileSync('node', ['build.mjs'], { cwd: ROOT, env: buildEnv(), stdio: 'pipe' })
+  const buildOut = execFileSync('node', ['build.mjs'], { cwd: ROOT, env: buildEnv(), stdio: 'pipe', encoding: 'utf8' })
+
+  // ①′ IN-03（10-REVIEW）改写文件数真值对账：文档面只做 CHANGELOG↔BUILD 互核
+  //     （build-docs-rotation ②），真实 counter 只有这次构建知道——build-smoke 是唯一
+  //     每轮真跑的守卫，在此把「BUILD.md 成功形态声明的 N」钉到真实输出上。下轮升级
+  //     若只改版本锚而忘记同步改写文件数，rotation ② 不红、这里是红的。
+  {
+    const realN = Number((/rewrote paths in (\d+) files/.exec(buildOut) ?? [])[1])
+    assert.ok(
+      Number.isInteger(realN) && realN > 0,
+      `real build output lacks 'rewrote paths in N files': ${buildOut.slice(-160).trim()}`,
+    )
+    const declN = Number(
+      (/fetched @opengsd\/gsd-core@\d+\.\d+\.\d+, copied \d+ trees, rewrote paths in (\d+) files/
+        .exec(readFileSync(join(ROOT, 'BUILD.md'), 'utf8')) ?? [])[1],
+    )
+    assert.ok(
+      Number.isInteger(declN) && declN > 0,
+      'BUILD.md success form lacks a rewrite count to reconcile against (build-docs-rotation ② should have flagged this)',
+    )
+    assert.equal(
+      realN,
+      declN,
+      `BUILD.md success form declares ${declN} rewritten files, but this real build rewrote ${realN} — rotate the 路径改写面 numbers in BUILD.md/CHANGELOG with the new engine`,
+    )
+  }
 
   // ② 76 棵树：skills/ 过滤 ^gsd- 后恰 72 + 其余 4 树显式固化断言。
   //    口径继承 01-01：1.20.1 staged 树无 gsd-core/package.json，版本锚点为
