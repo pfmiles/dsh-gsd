@@ -14,8 +14,8 @@
 // BUILD.md:16 的套件计数不受影响）。
 // 11-01 追加 ⑩：DSH PostToolUse 配置热重载适配器 `hooks/dsh-config-reload.cjs` ——
 // 对抗性 pre-rm + 构建#1 后存在性 + 与 canonical 字节等值 + 注册表 17 command /
-// 5 事件键 / 14 行 / 11 matcher 键 + write|edit 行 2 元断言 + 构建#2 字节稳定
-// （同样不新增 test(，BUILD.md:16 套件计数不受影响）。
+// 5 事件键 / 14 行 / 11 matcher 键 + write|edit 行 2 元断言 + 构建#2 与构建#1
+// 产物字节相等（重放确定性；同样不新增 test(，BUILD.md:16 套件计数不受影响）。
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -323,14 +323,17 @@ test('真实构建 → 产物断言（76 树 / identity / 零 ~/.dsh / adapter 7
     5,
     'write|edit row 2nd command timeout drifted from 5',
   )
-  // (e) 构建#2：再跑一次真实构建后重读产物——字节必须稳定。源里藏着
-  //     staging-root 字面（⑥ 每轮按本轮 staging 根改写）或拷贝步与捕获序错，
-  //     都会在这里现形。
+  // (e) 构建#2：再跑一次真实构建后重读产物——与构建#1 的产物字节必须相等。
+  //     这里只守重放拷贝的确定性（built① ≡ built②）：canonical 里藏可改写字面
+  //     会在 (c)（构建#1 后的 canonical==built）先现形，(e) 不宣称比 (c) 多检出
+  //     任何漂移面，它防的是同一份源在两次构建里字节互相漂移（拷贝步/⑥ rewrite
+  //     的非确定性）。
+  const builtAfter1 = readFileSync(RELOAD_BUILT, 'utf8')
   execFileSync('node', ['build.mjs'], { cwd: ROOT, env: buildEnv(), stdio: 'pipe', encoding: 'utf8' })
   assert.equal(
-    readFileSync(RELOAD_CANONICAL, 'utf8'),
     readFileSync(RELOAD_BUILT, 'utf8'),
-    'adapter bytes drifted on the second build — the canonical source contains a staging-root literal that the ⑥ rewrite pass rewrites per build, or the copy step moved relative to the walk',
+    builtAfter1,
+    'adapter bytes drifted between the two builds — the replay copy or the ⑥ rewrite mutated the product non-deterministically across runs',
   )
 })
 
