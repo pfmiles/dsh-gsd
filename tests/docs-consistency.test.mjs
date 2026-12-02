@@ -838,9 +838,11 @@ test('㉓ MIGRATION 双语 FileChanged 等效句口径：旧否定连词零残�
   }
 
   // (i) 负向按半本旧否定连词：zh/en 旧句字面不同，单字面跨半扫必有一半是空扫（WR-05）。
+  //     IN-05 追加负向：旧计数口径字面「14 个 matcher」/「14 matchers」（14 是触发组行数，
+  //     不是 JSON 里 `matcher` 键数 11——该语句曾让 node -e 复核者误判文档失真）。
   const BANNED = {
-    zh: ['没有 `FileChanged`、也没有'],
-    en: ['no `FileChanged`, and no'],
+    zh: ['没有 `FileChanged`、也没有', '14 个 matcher'],
+    en: ['no `FileChanged`, and no', '14 matchers'],
   }
   for (const [name, half] of [['zh', halves.zh], ['en', halves.en]]) {
     for (const lit of BANNED[name]) {
@@ -861,8 +863,12 @@ test('㉓ MIGRATION 双语 FileChanged 等效句口径：旧否定连词零残�
     'MIGRATION zh 半缺 FileChanged 等效从句正锚「宿主没有 `FileChanged` 事件」',
   )
   assert.ok(
-    halves.zh.includes('17 个 command hook / 14 个 matcher'),
-    'MIGRATION zh 半缺 17/14 计数正锚「17 个 command hook / 14 个 matcher」',
+    halves.zh.includes('17 个 command hook / 14 个触发组'),
+    'MIGRATION zh 半缺 17/14 计数正锚「17 个 command hook / 14 个触发组」',
+  )
+  assert.ok(
+    halves.zh.includes('合计 14 个触发组，分布 1 / 7 / 4 / 1 / 1'),
+    'MIGRATION zh 半缺五类事件分布句正锚「合计 14 个触发组，分布 1 / 7 / 4 / 1 / 1」',
   )
   assert.ok(
     halves.zh.includes('盲区如实成文'),
@@ -879,8 +885,12 @@ test('㉓ MIGRATION 双语 FileChanged 等效句口径：旧否定连词零残�
     'MIGRATION en 半缺 FileChanged 等效从句正锚 "The host has no `FileChanged` event"',
   )
   assert.ok(
-    halves.en.includes('17 command hooks / 14 matchers'),
-    'MIGRATION en 半缺 17/14 计数正锚 "17 command hooks / 14 matchers"',
+    halves.en.includes('17 command hooks / 14 trigger groups'),
+    'MIGRATION en 半缺 17/14 计数正锚 "17 command hooks / 14 trigger groups"',
+  )
+  assert.ok(
+    halves.en.includes('14 trigger groups in total, distributed 1 / 7 / 4 / 1 / 1'),
+    'MIGRATION en 半缺五类事件分布句正锚 "14 trigger groups in total, distributed 1 / 7 / 4 / 1 / 1"',
   )
   assert.ok(
     halves.en.includes('the blind spot is documented as such'),
