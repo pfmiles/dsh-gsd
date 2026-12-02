@@ -401,9 +401,11 @@ async function main() {
   await cp(join(root, 'build', 'assets', 'dsh-gsd-suite-run.cjs'), join(root, 'hooks', 'dsh-gsd-suite', 'run.cjs'))
   // DSH PostToolUse 配置热重载适配器（11-01）：build/assets/dsh-config-reload.cjs →
   // hooks/dsh-config-reload.cjs，与上面 run.cjs 同款静默 cp。npm tarball 不 ship 它，
-  // 所以必须在 ⑤ 捕获段后重放；**不递增 `counters.copied`**（`copied 76 trees` 被
-  // build-smoke 钉死，加一即红）；⑥ 的 rewrite walk 会走 hooks/ 树里的这个文件，
-  // 因此适配器源内零 from-pattern 字面（含 staging-root 形态会逐次构建漂移）。
+  // 所以必须在 ⑤ 捕获段后重放；**不递增 `counters.copied`**（树数只有 BUILD.md
+  // 成功形态的声明口径——从未被 machine-reconciled：build-smoke ② 断的是 4 树的
+  // **存在性**、①′ 只对账 rewrite 数，别依赖「加一即红」）；⑥ 的 rewrite walk 会走
+  // hooks/ 树里的这个文件，因此适配器源内零 from-pattern 字面（含 staging-root
+  // 形态会逐次构建漂移）。
   await cp(join(root, 'build', 'assets', 'dsh-config-reload.cjs'), join(root, 'hooks', 'dsh-config-reload.cjs'))
   // D-10-5：上游 `@opengsd/gsd-core@1.20.1` 的 UI 证据采集把本仓的构建 scratch 目录
   // （`./.gsd-build-tmp/`，`.gitignore:3`）当成用户源码走一遍——它的 `SKIP_DIRS`
@@ -415,9 +417,11 @@ async function main() {
   // `$DSH_HOME` / `${CLAUDE_PLUGIN_ROOT}` 归一化（该文件在 gsd-core/ 这棵被重写的树里）。
   // 它是**整文件覆盖**、不是路径改写：`rewrites` 那张表做的是 from→to 前缀替换，用它
   // 打补丁会在上游重排缩进/引号时静默失效。代价是钉住上游内容，告诫写在覆盖件文件头。
-  // **不递增 `counters.copied`**：`copied N trees` 被 build-smoke 断成 76（72 skills +
-  // gsd-core + hooks + scripts + config/gsd-hooks.json），加一即红；上面 hooks 适配器
-  // 那次拷贝是同样的先例。`gsd-core/bin/lib/` 已由 ⑤ 的捕获建好，不需要 mkdir。
+  // **不递增 `counters.copied`**：`copied N trees` 的 76（72 skills + gsd-core + hooks +
+  // scripts + config/gsd-hooks.json）只是 BUILD.md 成功形态的声明口径，真实输出从未
+  // 与声明对账（build-smoke ② 断 4 树存在性、①′ 只对账 rewrite 数），不是「加一即红」；
+  // 上面 hooks 适配器那次拷贝是同样的先例。`gsd-core/bin/lib/` 已由 ⑤ 的捕获建好，
+  // 不需要 mkdir。
   await cp(join(root, 'build', 'assets', 'ui-frontend-evidence.cjs'), join(root, 'gsd-core', 'bin', 'lib', 'ui-frontend-evidence.cjs'))
 
   // ⑥ rewrite: from-basis = THIS run's staging root（不是任何部署前缀，无 /Users/
