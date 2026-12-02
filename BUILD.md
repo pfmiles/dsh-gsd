@@ -19,7 +19,10 @@ npm test
 # 发布前全链（gates 内嵌 build）——预期 exit 0
 npm run prepack
 
-# 上游完整性交叉核对（对照 THIRD-PARTY-NOTICES.md 表）
+# 上游完整性交叉核对（对照 THIRD-PARTY-NOTICES.md 表）——当前口径示例
+npm view @opengsd/gsd-core@1.24.0 dist.integrity dist.shasum --registry=https://registry.npmjs.org
+
+# 历史归档示例（1.20.1 交叉核对审计叙事，勿动行——测试④守护其保留）；按此行字面照抄会核对错版本
 npm view @opengsd/gsd-core@1.20.1 dist.integrity dist.shasum --registry=https://registry.npmjs.org
 ```
 
@@ -134,6 +137,10 @@ GSD_VERSION=1.20.1 GSD_TARBALL=/tmp/gsd-tampered.tgz node build.mjs
 采样核对命令（canonical）：
 
 ```bash
+# 当前口径示例（目标版本 = 下文 1.24.0 canonical 记录表）
+npm view @opengsd/gsd-core@1.24.0 dist.integrity dist.shasum --registry=https://registry.npmjs.org
+
+# 历史归档示例（1.20.1 交叉核对审计叙事，勿动行——测试④守护其保留）；按此行字面照抄会核对错版本
 npm view @opengsd/gsd-core@1.20.1 dist.integrity dist.shasum --registry=https://registry.npmjs.org
 ```
 
