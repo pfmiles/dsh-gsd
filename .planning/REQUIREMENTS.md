@@ -39,4 +39,15 @@
 
 | REQ-ID | Phase | Status |
 | --- | --- | --- |
-| (roadmap 阶段回填) | | |
+| UPG-01 | Phase 10 | planned |
+| UPG-02 | Phase 10 | planned |
+| UPG-03 | Phase 10 | planned |
+| UPG-04 | Phase 10 | planned |
+| CFG-01 | Phase 11 | planned |
+| CFG-02 | Phase 11 | planned |
+| CFG-03 | Phase 11 | planned |
+| CFG-04 | Phase 11 | planned |
+| CFG-05 | Phase 11 | planned |
+| PUB-01 | Phase 12 | planned |
+| PUB-02 | Phase 12 | planned |
+| PUB-03 | Phase 12 | planned |
