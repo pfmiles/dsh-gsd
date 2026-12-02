@@ -8,10 +8,10 @@
 
 ### GSD 1.24.0 追齐
 
-- [ ] **UPG-01** 三档取件各至少一次构建 exit 0,字节双哈希与 `THIRD-PARTY-NOTICES.md` 的 `@opengsd/gsd-core@1.24.0` 行逐字节一致(canonical npmjs 核对后写入);`fetched == staged == 1.24.0`(gate A 双锚:VERSION + runtime-identity),gates A/B/C 全绿
-- [ ] **UPG-02** 1.24 差异面回归:5 个变更 hook(`gsd-workflow-guard` / `gsd-agent-isolation-guard` / `gsd-secret-read-guard` / `gsd-context-monitor` / `gsd-read-injection-scanner`)+ 3 个共享 lib 以 1.24 形态通过桥接行为回归(uat-harness / bridge-gate);`GSD_SECRET_READ_GUARD_ON_CRASH=deny` 在 DSH 的可用性判明并记入差异表
-- [ ] **UPG-03** tracked 面版本联动:`package.json` / `build/assets/pins.json` / `build.mjs` 默认值 / `tests` 4 处锚点 / README 与 docs 中 `1.23.0-1.dsh022` 字样统一为 `1.24.0-1.dsh022` 且 `check-pins` 通过;全量测试 77 registered / fail 0(9 环境 skip 维持)
-- [ ] **UPG-04** 升级不变式守恒:72 skills == 72 commands(仅 capture/execute-phase/pause-work/resume-work 4 份内容变化);`references/context-budget.md` 与 50/65/75 阈值体系零改动;`read_context_budget` 在 1.24 引擎包上可用
+- [x] **UPG-01** 三档取件各至少一次构建 exit 0,字节双哈希与 `THIRD-PARTY-NOTICES.md` 的 `@opengsd/gsd-core@1.24.0` 行逐字节一致(canonical npmjs 核对后写入);`fetched == staged == 1.24.0`(gate A 双锚:VERSION + runtime-identity),gates A/B/C 全绿
+- [x] **UPG-02** 1.24 差异面回归:5 个变更 hook(`gsd-workflow-guard` / `gsd-agent-isolation-guard` / `gsd-secret-read-guard` / `gsd-context-monitor` / `gsd-read-injection-scanner`)+ 3 个共享 lib 以 1.24 形态通过桥接行为回归(uat-harness / bridge-gate);`GSD_SECRET_READ_GUARD_ON_CRASH=deny` 在 DSH 的可用性判明并记入差异表
+- [x] **UPG-03** tracked 面版本联动:`package.json` / `build/assets/pins.json` / `build.mjs` 默认值 / `tests` 4 处锚点 / README 与 docs 中 `1.23.0-1.dsh022` 字样统一为 `1.24.0-1.dsh022` 且 `check-pins` 通过;全量测试 77 registered / fail 0(9 环境 skip 维持)
+- [x] **UPG-04** 升级不变式守恒:72 skills == 72 commands(仅 capture/execute-phase/pause-work/resume-work 4 份内容变化);`references/context-budget.md` 与 50/65/75 阈值体系零改动;`read_context_budget` 在 1.24 引擎包上可用
 
 ### FileChanged 等效补齐
 
@@ -39,10 +39,10 @@
 
 | REQ-ID | Phase | Status |
 | --- | --- | --- |
-| UPG-01 | Phase 10 | planned |
-| UPG-02 | Phase 10 | planned |
-| UPG-03 | Phase 10 | planned |
-| UPG-04 | Phase 10 | planned |
+| UPG-01 | Phase 10 | validated |
+| UPG-02 | Phase 10 | validated |
+| UPG-03 | Phase 10 | validated |
+| UPG-04 | Phase 10 | validated |
 | CFG-01 | Phase 11 | planned |
 | CFG-02 | Phase 11 | planned |
 | CFG-03 | Phase 11 | planned |

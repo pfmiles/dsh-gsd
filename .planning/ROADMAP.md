@@ -40,7 +40,7 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
 
 ## 🚧 v2.1 FileChanged 补齐与 GSD 1.24.0 追齐（Phases 10–12）— 进行中
 
-- [ ] **Phase 10: GSD 1.24.0 追齐** — `UPG-01, UPG-02, UPG-03, UPG-04`
+- [x] **Phase 10: GSD 1.24.0 追齐** — `UPG-01, UPG-02, UPG-03, UPG-04` (completed 2026-12-03)
 - [ ] **Phase 11: FileChanged 等效补齐** — `CFG-01, CFG-02, CFG-03, CFG-04, CFG-05`
 - [ ] **Phase 12: 发布与验证 (Release & UAT)** — `PUB-01, PUB-02, PUB-03`
 
@@ -88,4 +88,3 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
   3. 发布面三件沿 v2.0 先例：npm `latest` + `1.23.0-1.dsh022` deprecate、GitHub Release `--target` 发布树、dshmarket 条目/PR
   4. 发布字节验证沿用 v2.0 口径（registry tgz sha1 == dist.shasum 等）
   5. README / CHANGELOG / PROJECT / MILESTONES 状态句更新为 v2.1 已发布
-
