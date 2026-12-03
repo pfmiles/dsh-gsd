@@ -12,15 +12,34 @@ git -c credential.helper= -c credential.helper='!gh auth git-credential' push ht
 
 ## ② CI 七格 first-green 复核
 
-- compat-matrix 七格全绿后，用实测 run 数回填 BUILD.md:16 CI 子句两处「待矩阵实跑回填」注记并单行提交；把该 CI 首绿的 headSha 记为「发布树 sha」供第 ⑦ 步。
+- compat-matrix 七格全绿后，用实测 run 数回填 BUILD.md:16 CI 子句两处「待矩阵实跑回填」注记并单行提交；把该 CI 首绿的 headSha（CI 实跑所针对的那次提交）记为「发布树 sha」供第 ⑦ 步，并如实复制进下方 `CI_GREEN_SHA` 与第 ③ 步发布树纯性守卫、第 ⑦ 步 `--target`（三处同一值）：
+
+```bash
+CI_GREEN_SHA=<第 ② 步 CI first-green 的 headSha（compat-matrix run 页读回，40 位）>
+```
 
 ## ③ npm 发布
+
+- 发布树纯性守卫（先跑，任一断言不符即中止、不得进入 publish。依据 PROJECT:97「发布字节 = CI-green 树构建产物」；两个豁免面——`.planning/` 记账与 ② 的 BUILD.md 回填——经 files 白名单+build 链核证均不入 tgz，字节零扰动；若守卫红：收起改动 → 重推 → 重取 CI first-green headSha → 重进本步）：
+
+```bash
+# ① CI 首绿 sha 必须是当前 HEAD 的祖先（发布树只能建在 CI 实测过的那棵树上；② 的 BUILD.md 回填单行是允许存在的唯一后续提交）：
+git merge-base --is-ancestor "$CI_GREEN_SHA" HEAD \
+  || { echo 'HEAD 不是 CI 首绿树的后代（树被改写）：发布中止'; exit 1; }
+# ② CI first-green → HEAD 之间除两个豁免面外零漂移（任何其他路径变动 = 发布字节不再是 CI 测过的字节）：
+git diff --name-only "$CI_GREEN_SHA" HEAD | grep -Ev '^(BUILD\.md|\.planning/)' | grep -q . \
+  && { echo 'CI first-green 后出现非豁免源码改动：'; git diff --name-only "$CI_GREEN_SHA" HEAD | grep -Ev '^(BUILD\.md|\.planning/)'; echo '先收起再重推 → 重取 first-green → 重进本步'; exit 1; }
+# ③ 工作树未提交面同口径（npm publish 的 prepack 构建的是工作树；.planning 脏面不入 tgz、可容忍，其余脏文件即中止）：
+git status --porcelain | grep -Ev '^.. \.planning/' | grep -q . \
+  && { echo '工作树含非 .planning 未提交改动：'; git status --porcelain; echo '发布中止'; exit 1; }
+echo "发布树纯性守卫 PASS: CI first-green=$CI_GREEN_SHA HEAD=$(git rev-parse HEAD)"
+```
 
 ```bash
 npm publish --registry https://registry.npmjs.org/
 ```
 
-- 提示时输入 OTP；publishConfig tag=latest 自动升 latest；字节 = 收盘前最后一次 prepack 的产物。
+- 提示时输入 OTP；publishConfig tag=latest 自动升 latest；字节 = 收盘前最后一次 prepack 的产物（即上方守卫确认过的发布树）。
 
 ## ④ 传播窗口
 
