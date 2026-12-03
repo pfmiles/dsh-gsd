@@ -18,6 +18,12 @@ git -c credential.helper= -c credential.helper='!gh auth git-credential' push ht
 CI_GREEN_SHA=<第 ② 步 CI first-green 的 headSha（compat-matrix run 页读回，40 位）>
 ```
 
+- 回填单行提交后**随即**以第 ① 步同命令推上远端（先于第 ③ 步 publish；该提交只动 BUILD.md 注记、不入 tgz、不改 CI 面，远端 main 由此始终等于发布树）：
+
+```bash
+git -c credential.helper= -c credential.helper='!gh auth git-credential' push https://github.com/pfmiles/dsh-gsd.git HEAD:main
+```
+
 ## ③ npm 发布
 
 - 发布树纯性守卫（先跑，任一断言不符即中止、不得进入 publish。依据 PROJECT:97「发布字节 = CI-green 树构建产物」；两个豁免面——`.planning/` 记账与 ② 的 BUILD.md 回填——经 files 白名单+build 链核证均不入 tgz，字节零扰动；若守卫红：收起改动 → 重推 → 重取 CI first-green headSha → 重进本步）：
@@ -95,6 +101,11 @@ gh release create 1.24.0-1.dsh022 --target <发布树 sha>
 ## ⑨ 状态翻转（发布执行日）
 
 - 发布日晚于 2026-12-02 → CHANGELOG 1.24.0-1.dsh022 条目日期改实际执行日并单行提交（0.0.0-stage 警示行不动）；PROJECT/MILESTONES 状态句翻「已发布」、MILESTONES 补 Shipped 行与 Closeout；README 零动作（其版本声明节即终态）。
+- 翻转提交落盘后、进入第 ⑩ 步前，以第 ① 步同命令再推一次（不得 origin SSH；远端 main 由此与翻转后状态同步，第 ⑩ 步 milestone tag 的推送与远端解引用均依赖此步先行）：
+
+```bash
+git -c credential.helper= -c credential.helper='!gh auth git-credential' push https://github.com/pfmiles/dsh-gsd.git HEAD:main
+```
 
 ## ⑩ 里程碑收尾
 
