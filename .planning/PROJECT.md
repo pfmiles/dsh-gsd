@@ -14,7 +14,7 @@
 
 ## Current Milestone: v2.1 FileChanged 补齐与 GSD 1.24.0 追齐
 
-**Status**：已就绪待发布——发布面三件待用户按 [docs/RELEASE-1.24.0-1.dsh022.md](docs/RELEASE-1.24.0-1.dsh022.md) 执行（里程碑归档 2026-12-03，READY-TO-SHIP）。
+**Status**：已就绪待发布——发布面三件待用户按本地执行清单 /Users/yue.weny/frontWorkspace/gsd-on-dsh/RELEASE-1.24.0-1.dsh022.md 执行（该清单属本地流程文件，已移出 git 仓库、不随 push 上远端；里程碑归档 2026-12-03，READY-TO-SHIP）。
 
 **Goal:** 补齐 FileChanged（`.planning/config.json` 热重载）的 DSH 等效通道，并把 gsd-core 升到 1.24.0，把与 Claude Code 版的残余差距压到只剩 PreCompact 一类宿主事件。
 
@@ -22,7 +22,7 @@
 - **GSD 1.24.0 追齐**（三档取件双哈希取证 + THIRD-PARTY-NOTICES 新行 + 构建再生成 + tracked 面版本联动 + 全量回归；预研已清点差异面）
 - **FileChanged 等效补齐**（PostToolUse `write|edit` 通道热重载 `.planning/config.json` 并注入摘要 → 17 hooks / 14 触发组不变；盲区=外部编辑器/bash 直改，如实入档）
 - **文档/测试联动**（README 中英两半与 MIGRATION 差异表收口为「仅 PreCompact 不触发」口径）
-- **Status**：已就绪待发布——发布前本地门 8/8 全绿（证据册 /tmp/dsh-uat12-evidence/）与发布字节候选已证（sha1/sha512 存档）；发布面三件待用户执行，10 步命令清单见 docs/RELEASE-1.24.0-1.dsh022.md（dshmarket v2.0 条目 PR #20286 已合并 2026-12-01，v2.1 条目更新 = 新 PR）
+- **Status**：已就绪待发布——发布前本地门 8/8 全绿（证据册 /tmp/dsh-uat12-evidence/）与发布字节候选已证（sha1/sha512 存档）；发布面三件待用户执行，10 步命令清单见本地文件 /Users/yue.weny/frontWorkspace/gsd-on-dsh/RELEASE-1.24.0-1.dsh022.md （本地执行清单，已移出仓库）（dshmarket v2.0 条目 PR #20286 已合并 2026-12-01，v2.1 条目更新 = 新 PR）
 
 ## Business Context
 
@@ -56,7 +56,7 @@
 
 _（全部完成——UPG/CFG/PUB 均已判定，见上方 Validated 列表。）_
 
-> 下一里程碑目标：待用户设定（`/gsd-new-milestone`）。发布面三件为 v2.1 归档后的用户执行项，见 [docs/RELEASE-1.24.0-1.dsh022.md](docs/RELEASE-1.24.0-1.dsh022.md)。
+> 下一里程碑目标：待用户设定（`/gsd-new-milestone`）。发布面三件为 v2.1 归档后的用户执行项，见本地执行清单 /Users/yue.weny/frontWorkspace/gsd-on-dsh/RELEASE-1.24.0-1.dsh022.md （本地执行清单，已移出仓库）。
 
 > v2.0 需求已全部判定,归档于 [`milestones/v2.0-REQUIREMENTS.md`](milestones/v2.0-REQUIREMENTS.md)。
 
@@ -131,4 +131,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-03 — Milestone v2.1 archived（READY-TO-SHIP 2026-12-03；3 phases / 10 plans 全部验证通过，发布面三件待用户执行）。历史注记（2026-12-03 after Phase 12 — 发布与验证收官：发布前本地门 8/8 全绿（99 registered / 0 fail）、发布字节候选已证（sha1/sha512 存档 + dry-run 清单互核）、四件状态句已就绪待发布——发布面三件待用户执行（10 步发布命令清单见 docs/RELEASE-1.24.0-1.dsh022.md）。历史注记（2026-12-03 after Phase 11 — FileChanged 等效补齐完成（v2.1 2/3：PostToolUse 通道热重载适配器上线，verifier passed 13/13，code review 收敛 clean，全量 99 registered / 0 fail / 9 env skip）。历史注记（2026-12-03 after Phase 10 — GSD 1.24.0 追齐完成（v2.1 1/3：引擎升 1.24.0，verifier passed 25/25，code review 收敛 clean，全量 89 registered / 0 fail / 9 env skip）。历史注记（2026-12-02 — Milestone v2.1 started（FileChanged 补齐与 GSD 1.24.0 追齐；需求见 REQUIREMENTS.md，预研固化于 research/）。历史注记（2026-12-01 after Phase 9 — 真实验证与发布收官：发布面三件齐（npm latest=1.23.0-1.dsh022 + 1.20.1-1.dsh022 deprecated；GitHub Release --target 07f522a；dshmarket PR #20286 待人类合并）；VER-02 在 3091 真实会话 UAT passed（百分比口径 usedPct 54.8% ≥ 50 ∧ level notice，实测窗口 1048576 同源）；VER-03 本地门 + CI 七格 first-green（run 46504710895）；字节门经用户裁定 accept-content-comparator——tar 级 sha1 对构建 nonce 按构造不可达，发布字节=CI-green 树构建产物（哨兵归一化 diff 0 ∧ 985/985）；code review 0 crit / WR-01..04 fixed（99ff936）/ IN-01..03 open advisory。历史注记（2026-11-30 after Phase 08.1 — 桥接层兼容自持收官（4 plans / 3 waves + gap-closure 波；`engines.dsh "*"` + 桥行改指本包导出 + 七格阳性备忘矩阵 + 双语 D-04 文档；verifier `passed` 28/28；CI 七格 first-green 待首次 push 复核、1.20.1-1.dsh022 deprecate 登记 Phase 9）。历史注记（2026-11-30 after Phase 8）：skill 接线与分层文档收官（3 plans / 3 waves，verifier passed；3 条行为级 backstop 经 UAT 显式移交 Phase 9 VER-02）。历史注记（2026-11-29 after Phase 7）：工具本体与现场证据收官；quarry（2026-11-27 after v1.0 milestone）：v1.0 归档（5 phases / 18 plans / 48 tasks / 132 must-haves passed），npm + GitHub Release + dshmarket 三处对外动作全部落地；两件不抹掉的事：10 个需求 ID 从未被任何 phase 承保（能力有证据、ID 无判定，见 MILESTONES.md § Known gaps）；5 份 VERIFICATION 的 `covered_digest` 在收官时全部过期（不是判定被推翻，是共享文件被后续 phase 合法修改；本次未重跑 verifier，也未重算 digest 去「刷新」报告 —— 见 MILESTONES.md § Known verification overrides）。*
+*Last updated: 2026-12-03 — Milestone v2.1 archived（READY-TO-SHIP 2026-12-03；3 phases / 10 plans 全部验证通过，发布面三件待用户执行）。历史注记（2026-12-03 after Phase 12 — 发布与验证收官：发布前本地门 8/8 全绿（99 registered / 0 fail）、发布字节候选已证（sha1/sha512 存档 + dry-run 清单互核）、四件状态句已就绪待发布——发布面三件待用户执行（10 步发布命令清单原本位于 docs/RELEASE-1.24.0-1.dsh022.md，后移出仓库至本机 /Users/yue.weny/frontWorkspace/gsd-on-dsh/RELEASE-1.24.0-1.dsh022.md）。历史注记（2026-12-03 after Phase 11 — FileChanged 等效补齐完成（v2.1 2/3：PostToolUse 通道热重载适配器上线，verifier passed 13/13，code review 收敛 clean，全量 99 registered / 0 fail / 9 env skip）。历史注记（2026-12-03 after Phase 10 — GSD 1.24.0 追齐完成（v2.1 1/3：引擎升 1.24.0，verifier passed 25/25，code review 收敛 clean，全量 89 registered / 0 fail / 9 env skip）。历史注记（2026-12-02 — Milestone v2.1 started（FileChanged 补齐与 GSD 1.24.0 追齐；需求见 REQUIREMENTS.md，预研固化于 research/）。历史注记（2026-12-01 after Phase 9 — 真实验证与发布收官：发布面三件齐（npm latest=1.23.0-1.dsh022 + 1.20.1-1.dsh022 deprecated；GitHub Release --target 07f522a；dshmarket PR #20286 待人类合并）；VER-02 在 3091 真实会话 UAT passed（百分比口径 usedPct 54.8% ≥ 50 ∧ level notice，实测窗口 1048576 同源）；VER-03 本地门 + CI 七格 first-green（run 46504710895）；字节门经用户裁定 accept-content-comparator——tar 级 sha1 对构建 nonce 按构造不可达，发布字节=CI-green 树构建产物（哨兵归一化 diff 0 ∧ 985/985）；code review 0 crit / WR-01..04 fixed（99ff936）/ IN-01..03 open advisory。历史注记（2026-11-30 after Phase 08.1 — 桥接层兼容自持收官（4 plans / 3 waves + gap-closure 波；`engines.dsh "*"` + 桥行改指本包导出 + 七格阳性备忘矩阵 + 双语 D-04 文档；verifier `passed` 28/28；CI 七格 first-green 待首次 push 复核、1.20.1-1.dsh022 deprecate 登记 Phase 9）。历史注记（2026-11-30 after Phase 8）：skill 接线与分层文档收官（3 plans / 3 waves，verifier passed；3 条行为级 backstop 经 UAT 显式移交 Phase 9 VER-02）。历史注记（2026-11-29 after Phase 7）：工具本体与现场证据收官；quarry（2026-11-27 after v1.0 milestone）：v1.0 归档（5 phases / 18 plans / 48 tasks / 132 must-haves passed），npm + GitHub Release + dshmarket 三处对外动作全部落地；两件不抹掉的事：10 个需求 ID 从未被任何 phase 承保（能力有证据、ID 无判定，见 MILESTONES.md § Known gaps）；5 份 VERIFICATION 的 `covered_digest` 在收官时全部过期（不是判定被推翻，是共享文件被后续 phase 合法修改；本次未重跑 verifier，也未重算 digest 去「刷新」报告 —— 见 MILESTONES.md § Known verification overrides）。*

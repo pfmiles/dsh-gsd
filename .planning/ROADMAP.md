@@ -6,7 +6,7 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
 
 **v2.0 上下文预算已发布（2026-11-27 → 2026-12-01）**：基线抬到 DSH `0.2.2-rc.5` + GSD `1.23.0`；插件把 `ctx.tokenMeter` 的真数字经 `read_context_budget` 工具交给 agent（全百分比口径判据），GSD skill 在波界按 50% advisory 腾挪，宿主 ~80% 的 lossy 压缩只作兜底。npm `dsh-gsd@1.23.0-1.dsh022`（`dist-tags.latest`）+ GitHub Release + dshmarket PR #20286（2026-12-01 已合并）。
 
-**v2.1 FileChanged 补齐与 GSD 1.24.0 追齐（2026-12-02 → 2026-12-03，READY-TO-SHIP）**：引擎追齐 `1.24.0`（升级不变式守恒）+ PostToolUse `write|edit` 通道的 `FileChanged` 等效（`config.json` 热重载摘要）全部落地并验证（verifier 25/25 + 13/13 + 16/16，code review 三轮收敛 clean，全量 99 registered / 0 fail）；发布候选 `1.24.0-1.dsh022` 字节自证完成，发布面三件待用户按 [docs/RELEASE-1.24.0-1.dsh022.md](../docs/RELEASE-1.24.0-1.dsh022.md) 执行。
+**v2.1 FileChanged 补齐与 GSD 1.24.0 追齐（2026-12-02 → 2026-12-03，READY-TO-SHIP）**：引擎追齐 `1.24.0`（升级不变式守恒）+ PostToolUse `write|edit` 通道的 `FileChanged` 等效（`config.json` 热重载摘要）全部落地并验证（verifier 25/25 + 13/13 + 16/16，code review 三轮收敛 clean，全量 99 registered / 0 fail）；发布候选 `1.24.0-1.dsh022` 字节自证完成，发布面三件待用户按本机执行清单 /Users/yue.weny/frontWorkspace/gsd-on-dsh/RELEASE-1.24.0-1.dsh022.md （本地执行清单，已移出仓库） 执行。
 
 ## Milestones
 

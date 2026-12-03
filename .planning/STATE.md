@@ -24,7 +24,7 @@ progress:
 Phase: Milestone v2.1 complete
 Plan: —
 Status: Milestone v2.1 archived (READY-TO-SHIP 2026-12-03)
-Last activity: 2026-12-03 — Milestone v2.1 archived; publish deed deferred to user checklist（docs/RELEASE-1.24.0-1.dsh022.md）
+Last activity: 2026-12-03 — Milestone v2.1 archived; publish deed deferred to user checklist（本机 /Users/yue.weny/frontWorkspace/gsd-on-dsh/RELEASE-1.24.0-1.dsh022.md，已移出仓库）
 
 
 ## Project Reference
@@ -70,7 +70,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-12-03 after Phase 11 — FileChan
 
 ## Operator Next Steps
 
-- v2.1 发布面三件：按 [docs/RELEASE-1.24.0-1.dsh022.md](docs/RELEASE-1.24.0-1.dsh022.md) 第 ③-⑩ 步执行（npm publish OTP → deprecate → GitHub Release --target → dshmarket v2.1 新 PR → 状态句翻转 → milestone-2.1 tag → web/headless 升级），发布执行日顺带回填 BUILD.md:16 两处 CI 实测注记与 read_context_budget live 读数档
+- v2.1 发布面三件：按本机执行清单 /Users/yue.weny/frontWorkspace/gsd-on-dsh/RELEASE-1.24.0-1.dsh022.md （本地执行清单，已移出仓库） 第 ③-⑩ 步执行（npm publish OTP → deprecate → GitHub Release --target → dshmarket v2.1 新 PR → 状态句翻转 → milestone-2.1 tag → web/headless 升级），发布执行日顺带回填 BUILD.md:16 两处 CI 实测注记与 read_context_budget live 读数档
 - 下个里程碑：`/gsd-new-milestone` 启动（REQUIREMENTS.md 已随本归档移除，新里程碑定义全新需求时重建）
 
 ## Session
