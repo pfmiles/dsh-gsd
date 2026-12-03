@@ -23,9 +23,9 @@
 
 ### 发布与验证
 
-- [ ] **PUB-01** 版本与发布规则:`1.24.0-1.dsh022` 命名过 `check-pins`;发布面三件沿 v2.0 先例(npm `latest` + `1.23.0-1.dsh022` deprecate、GitHub Release `--target` 发布树、dshmarket 条目/PR)
-- [ ] **PUB-02** 发布前本地门:全量测试 + `build-smoke` + `row-probe` + `plugin-boot` + `pack-contents` + 测试 profile 实装(72 skills 可见、`read_context_budget` 可用、新 hook 载荷 live probe)
-- [ ] **PUB-03** 状态句与发布字节:README / CHANGELOG / PROJECT / MILESTONES 状态句更新;发布字节验证沿用 v2.0 口径(registry tgz sha1 == dist.shasum 等)
+- [x] **PUB-01** 版本与发布规则:`1.24.0-1.dsh022` 命名过 `check-pins`;发布面三件沿 v2.0 先例(npm `latest` + `1.23.0-1.dsh022` deprecate、GitHub Release `--target` 发布树、dshmarket 条目/PR)
+- [x] **PUB-02** 发布前本地门:全量测试 + `build-smoke` + `row-probe` + `plugin-boot` + `pack-contents` + 测试 profile 实装(72 skills 可见、`read_context_budget` 可用、新 hook 载荷 live probe)
+- [x] **PUB-03** 状态句与发布字节:README / CHANGELOG / PROJECT / MILESTONES 状态句更新;发布字节验证沿用 v2.0 口径(registry tgz sha1 == dist.shasum 等)
 
 ## Out of Scope
 
@@ -48,6 +48,6 @@
 | CFG-03 | Phase 11 | validated |
 | CFG-04 | Phase 11 | validated |
 | CFG-05 | Phase 11 | validated |
-| PUB-01 | Phase 12 | planned |
-| PUB-02 | Phase 12 | planned |
-| PUB-03 | Phase 12 | planned |
+| PUB-01 | Phase 12 | validated (ready-state; publish deferred) |
+| PUB-02 | Phase 12 | validated (ready-state; publish deferred) |
+| PUB-03 | Phase 12 | validated (ready-state; publish deferred) |
