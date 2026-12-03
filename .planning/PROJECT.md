@@ -14,7 +14,7 @@
 
 ## Current Milestone: v2.1 FileChanged 补齐与 GSD 1.24.0 追齐
 
-**Status**：**已发布**——npm `dsh-gsd@1.24.0-1.dsh022`（2026-12-03，`dist-tags.latest`；发布字节经内容三腿验证：diff 0 / 990 / 15）+ GitHub Release [`1.24.0-1.dsh022`](https://github.com/pfmiles/dsh-gsd/releases/tag/1.24.0-1.dsh022)（双语 release notes，中文在前）。旧版本按项目惯例**不 deprecate**（用户裁定，此后一直适用）。
+**Status**：**已发布**——npm `dsh-gsd@1.24.0-1.dsh022`（2026-12-03，`dist-tags.latest`；发布字节经内容三腿验证：diff 0 / 990 / 15）+ GitHub Release [`1.24.0-1.dsh022`](https://github.com/pfmiles/dsh-gsd/releases/tag/1.24.0-1.dsh022)（双语 release notes）。旧版本按项目惯例**不 deprecate**（用户裁定，此后一直适用）。
 
 **Goal:** 补齐 FileChanged（`.planning/config.json` 热重载）的 DSH 等效通道，并把 gsd-core 升到 1.24.0，把与 Claude Code 版的残余差距压到只剩 PreCompact 一类宿主事件。
 

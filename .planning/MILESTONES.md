@@ -2,7 +2,7 @@
 
 ## v2.1 FileChanged 补齐与 GSD 1.24.0 追齐 (Shipped: 2026-12-03)
 
-**Status:** **已发布 2026-12-03**。本地门 8/8 全绿（check-pins / 全量 99 registered 0 fail / build-smoke / row-probe / plugin-boot / pack-contents / profile 实装 / prepack；证据册 /tmp/dsh-uat12-evidence/）；发布字节候选已证（单次 prepack+pack 产出 candidate.shas 双行 hash + dry-run 清单互核）；发布面完成——npm latest = 1.24.0-1.dsh022（旧版本不 deprecate：用户裁定，此后一直适用）、GitHub Release 1.24.0-1.dsh022（双语 notes，中文在前）、dshmarket v2.1 新 PR（v2.0 条目 PR #20286 已合并 2026-12-01）。10 步发布命令清单为本机执行清单 /Users/yue.weny/frontWorkspace/gsd-on-dsh/RELEASE-1.24.0-1.dsh022.md （本地执行清单，已移出仓库）；发布执行日翻 CHANGELOG 日期与状态句后补 Shipped 行与 Closeout（先例：v2.0「CHANGELOG 折叠成带执行日日期的 dated 首条目 + 双语『已发布』状态句」条与 v2.0 § Closeout——锚段名不锚行号，防止后续插入再漂移）。
+**Status:** **已发布 2026-12-03**。本地门 8/8 全绿（check-pins / 全量 99 registered 0 fail / build-smoke / row-probe / plugin-boot / pack-contents / profile 实装 / prepack；证据册 /tmp/dsh-uat12-evidence/）；发布字节候选已证（单次 prepack+pack 产出 candidate.shas 双行 hash + dry-run 清单互核）；发布面完成——npm latest = 1.24.0-1.dsh022（旧版本不 deprecate：用户裁定，此后一直适用）、GitHub Release 1.24.0-1.dsh022（双语 notes）、dshmarket v2.1 新 PR（v2.0 条目 PR #20286 已合并 2026-12-01）。10 步发布命令清单为本机执行清单 /Users/yue.weny/frontWorkspace/gsd-on-dsh/RELEASE-1.24.0-1.dsh022.md （本地执行清单，已移出仓库）；发布执行日翻 CHANGELOG 日期与状态句后补 Shipped 行与 Closeout（先例：v2.0「CHANGELOG 折叠成带执行日日期的 dated 首条目 + 双语『已发布』状态句」条与 v2.0 § Closeout——锚段名不锚行号，防止后续插入再漂移）。
 
 ### Closeout
 
