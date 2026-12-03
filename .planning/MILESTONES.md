@@ -2,7 +2,7 @@
 
 ## v2.1 FileChanged 补齐与 GSD 1.24.0 追齐（已就绪待发布——发布面三件待用户执行）
 
-**Status:** 已就绪待发布。本地门 8/8 全绿（check-pins / 全量 99 registered 0 fail / build-smoke / row-probe / plugin-boot / pack-contents / profile 实装 / prepack；证据册 /tmp/dsh-uat12-evidence/）；发布字节候选已证（单次 prepack+pack 产出 candidate.shas 双行 hash + dry-run 清单互核）；发布面三件待用户执行——npm latest + 1.23.0-1.dsh022 deprecate、GitHub Release --target 发布树、dshmarket v2.1 新 PR（v2.0 条目 PR #20286 已合并 2026-12-01）。10 步发布命令清单见 docs/RELEASE-1.24.0-1.dsh022.md；发布执行日翻 CHANGELOG 日期与状态句后补 Shipped 行与 Closeout（先例 :28-32）。
+**Status:** 已就绪待发布。本地门 8/8 全绿（check-pins / 全量 99 registered 0 fail / build-smoke / row-probe / plugin-boot / pack-contents / profile 实装 / prepack；证据册 /tmp/dsh-uat12-evidence/）；发布字节候选已证（单次 prepack+pack 产出 candidate.shas 双行 hash + dry-run 清单互核）；发布面三件待用户执行——npm latest + 1.23.0-1.dsh022 deprecate、GitHub Release --target 发布树、dshmarket v2.1 新 PR（v2.0 条目 PR #20286 已合并 2026-12-01）。10 步发布命令清单见 docs/RELEASE-1.24.0-1.dsh022.md；发布执行日翻 CHANGELOG 日期与状态句后补 Shipped 行与 Closeout（先例：v2.0「CHANGELOG 折叠成带执行日日期的 dated 首条目 + 双语『已发布』状态句」条与 v2.0 § Closeout——锚段名不锚行号，防止后续插入再漂移）。
 
 ### Closeout
 
