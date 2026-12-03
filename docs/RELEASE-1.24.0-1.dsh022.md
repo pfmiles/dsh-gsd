@@ -57,26 +57,66 @@ npm view dsh-gsd@1.24.0-1.dsh022 version dist.shasum --registry https://registry
 
 - 读到才进下一步。
 
-## ⑤ 字节对照（accept-content-comparator 口径）
+## ⑤ 内容对照（accept-content-comparator 三腿主判式，v2.0 已裁定口径）
 
 ```bash
-# 主判式（非重言式）：用发布执行日实时读回的 registry dist.shasum 对**本地候选 tgz**重算 sha1，不等即中止。
-# dist.shasum 只描述 registry 那份 tarball，不与本地候选比就是恒真式——防篡改对照全靠这一比，registry 读数=权威外部锚。
+# ⑤ 执行判据 = 下方三腿全绿（依据 PROJECT.md:97：发布字节 = CI-green 树构建产物；tar 级
+#    逐字节 sha1 对每构建随机 heredoc 哨兵按构造不可达，已移出判据——口径见本步脚注）。
+# 腿1 registry 自洽（只证发布物自身一致：下载件 sha1 == dist.shasum，不作防篡改判据）：
 EXPECTED=$(npm view dsh-gsd@1.24.0-1.dsh022 dist.shasum --registry https://registry.npmjs.org/)
-CANDIDATE=/tmp/dsh-uat12-evidence/dsh-gsd-1.24.0-1.dsh022.tgz
-ACTUAL=$(shasum -a 1 "$CANDIDATE" | cut -d' ' -f1)
-[ "$EXPECTED" = "$ACTUAL" ] || { echo "sha1 mismatch: registry=$EXPECTED vs candidate=$ACTUAL"; exit 1; }
-echo "sha1 match: $ACTUAL"
-# candidate.shas（sha1+sha512 双行存档）必须与 $CANDIDATE 字节一致（重算对照，与 12-02 取证同口径；两行任一不符即中止）：
-FILED1=$(sed -n '1p' /tmp/dsh-uat12-evidence/candidate.shas | cut -d' ' -f1)
-FILED512=$(sed -n '2p' /tmp/dsh-uat12-evidence/candidate.shas | cut -d' ' -f1)
-[ "$ACTUAL" = "$FILED1" ] || { echo "candidate.shas sha1 line != $CANDIDATE bytes"; exit 1; }
-[ "$(shasum -a 512 "$CANDIDATE" | cut -d' ' -f1)" = "$FILED512" ] || { echo "candidate.shas sha512 line != $CANDIDATE bytes"; exit 1; }
-echo "candidate.shas 双行与候选 tgz 字节一致"
+T=$(mktemp -d)
+REG_TGZ=$(npm pack dsh-gsd@1.24.0-1.dsh022 --pack-destination "$T" \
+  --registry https://registry.npmjs.org/ | tail -1)
+[ "$(shasum -a 1 "$T/$REG_TGZ" | cut -d' ' -f1)" = "$EXPECTED" ] \
+  || { echo "registry tgz sha1 != dist.shasum（registry 面自洽性失真）：发布中止"; exit 1; }
+echo "腿1 PASS: registry tgz sha1 == dist.shasum（registry 发布物自洽）"
+# 腿2 防篡改主判式：对 CI_GREEN_SHA 检出树（第 ② 步记录、第 ③ 步守卫过的发布树）跑同一条
+#     prepack 构建链重打包，与 $REG_TGZ 双解包；每构建随机 heredoc 哨兵
+#     GSD_[A-Z_]*_END_[0-9a-f]{32} 归一化后逐文件对照、必须 diff 0
+#     （配方 = .planning/milestones/v2.0-phases/09-real-uat/09-VERIFICATION.md:56 哨兵归一化）。
+P=$(mktemp -d)
+git worktree add --detach "$P/tree" "$CI_GREEN_SHA" \
+  || { echo 'CI_GREEN_SHA 检出失败：发布中止'; exit 1; }
+LOCAL_TGZ=$(cd "$P/tree" && npm pack --pack-destination "$P" \
+  --registry https://registry.npmjs.org/ | tail -1) \
+  || { echo '本地重打包失败（prepack 构建链未全绿）：发布中止'; exit 1; }
+mkdir -p "$P/reg" "$P/local" "$P/regn" "$P/localn"
+tar -xzf "$T/$REG_TGZ" -C "$P/reg"
+tar -xzf "$P/$LOCAL_TGZ" -C "$P/local"
+norm() { sed -E 's/GSD_[A-Z_]*_END_[0-9a-f]{32}/GSD_NONCE/g' "$1"; }
+(cd "$P/reg" && find . -type f | sed 's|^\./||' | sort) > "$P/files.reg"
+(cd "$P/local" && find . -type f | sed 's|^\./||' | sort) > "$P/files.local"
+diff "$P/files.reg" "$P/files.local" >/dev/null \
+  || { echo '文件表不同构（registry 包 vs CI-green 重打包）：发布中止'; diff "$P/files.reg" "$P/files.local"; exit 1; }
+while IFS= read -r f; do
+  mkdir -p "$P/regn/$(dirname "$f")" "$P/localn/$(dirname "$f")"
+  norm "$P/reg/$f" > "$P/regn/$f"
+  norm "$P/local/$f" > "$P/localn/$f"
+done < "$P/files.reg"
+diff -r "$P/regn" "$P/localn" >/dev/null \
+  || { echo '哨兵归一化 diff 非 0（registry 包 ≠ CI-green 树构建产物）：换包/篡改嫌疑，发布中止'; diff -r "$P/regn" "$P/localn" | head -20; exit 1; }
+echo '腿2 PASS: 哨兵归一化 diff 0（registry 包 == CI-green 树构建产物）'
+# 腿3 结构同构：entries / top-level 计数与 12-02 存档三方互核
+#     （v2.0 先例 = 985 文件；本版 = 990 entries / top-level 15 实测口径）。
+LOCAL_ENTRIES=$(tar -tzf "$P/$LOCAL_TGZ" | wc -l | tr -d ' ')
+LOCAL_TOP=$(tar -tzf "$P/$LOCAL_TGZ" | awk -F/ '{print $2}' | sort -u | wc -l | tr -d ' ')
+REG_ENTRIES=$(tar -tzf "$T/$REG_TGZ" | wc -l | tr -d ' ')
+REG_TOP=$(tar -tzf "$T/$REG_TGZ" | awk -F/ '{print $2}' | sort -u | wc -l | tr -d ' ')
+[ "$LOCAL_ENTRIES" = 990 ] && [ "$REG_ENTRIES" = 990 ] \
+  || { echo "entries 同构 FAIL: local=$LOCAL_ENTRIES reg=$REG_ENTRIES（判据 990）"; exit 1; }
+[ "$LOCAL_TOP" = 15 ] && [ "$REG_TOP" = 15 ] \
+  || { echo "top-level 同构 FAIL: local=$LOCAL_TOP reg=$REG_TOP（判据 15）"; exit 1; }
+grep -qx 'entries=990' /tmp/dsh-uat12-evidence/candidate-stats.txt \
+  && grep -qx 'top-level=15' /tmp/dsh-uat12-evidence/candidate-stats.txt \
+  && grep -q 'dry-run-interlock: PASS (990 paths both sides)' /tmp/dsh-uat12-evidence/dry-run-interlock.txt \
+  || { echo '与 12-02 存档 candidate-stats.txt / dry-run-interlock.txt 互核不符：发布中止'; exit 1; }
+echo '腿3 PASS: entries=990 / top-level=15（registry 包 = CI-green 重打包 = 12-02 存档口径）'
+git worktree remove "$P/tree" --force
+rm -rf "$P" "$T"
 ```
 
-- 本地参照 = /tmp/dsh-uat12-evidence/candidate.shas；若发布前重跑过构建，以 publish 同刻树重现取为准（重跑后仍按「shasum -a 1/-a 512 双行写 candidate.shas」同口径重建，`$CANDIDATE` 指该次产物）。
-- 「哨兵归一化 diff 0」是 v2.0 content 三腿之一（registry-tgz sha1 == dist.shasum ∧ 哨兵归一化 diff 0 ∧ 985/985），口径与语义见 .planning/milestones/v2.0-phases/09-real-uat/09-VERIFICATION.md:56——整 tar 逐字节因每构建随机 heredoc 哨兵按构造不可达，故它只作 content-level 佐证；本步骤的执行判据 = 上面的 sha1 主判式 + candidate.shas 双行重算。
+- 执行判据 = 三腿全绿；任一腿红即中止（此时第 ③ 步已 publish，红即真篡改面，不静默放行；`$P`/`$T` 临时树保留取证）。
+- 注（项目裁定，非弱佐证）：哨兵归一化 diff 是本项目人类裁定的 accept-content-comparator 防篡改主判式（裁定与口径见 .planning/milestones/v2.0-phases/09-real-uat/09-VERIFICATION.md:56 与 .planning/PROJECT.md:97——「发布字节 = CI-green 树构建产物 = registry-tgz sha1 == dist.shasum ∧ 哨兵归一化 diff 0 ∧ 985/985」，本版计数面 = 990 entries / top-level 15）。tar 级逐字节等值因每构建随机 heredoc 哨兵 nonce 按构造不可达，已移出判据；「重打包后与自身 hash 存档互比」一类同源自洽对照两侧恒真、外锚失效，禁用。构建状态温热时连续重打包可能复用同一 nonce，哨兵归一化对照因此仍是同一条判式、判定不变。
 
 ## ⑥ deprecate 指新版本
 
