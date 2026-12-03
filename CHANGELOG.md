@@ -6,13 +6,16 @@
 
 ## [Unreleased]
 
-## [1.24.0-1.dsh022] - 2026-12-02
+## [1.24.0-1.dsh022] - 2026-12-03
 
 ### Changed
+- 新增 `FileChanged` 等效（Phase 11）：DSH 方言适配器使会话内 `write|edit` 命中 `<cwd>/.planning/config.json` 时经 PostToolUse 通道热重载并注入「GSD config reloaded」摘要；17 hooks / 14 触发组，失败一律 fail-open 不阻塞会话。
 - 包内引擎升级到 `@opengsd/gsd-core@1.24.0`（skills 仍 72 个；路径改写面 295 → 298 个文件），`build.mjs` 默认 `GSD_VERSION` 1.23.0 → 1.24.0。
 - `THIRD-PARTY-NOTICES.md` 新增 1.24.0 canonical `dist.shasum` / `dist.integrity`（registry.npmjs.org 核对）。
 - compat-matrix 的 GSD 轴由 `[1.23.0, 1.20.1]` 改为 `[1.24.0, 1.23.0]`（当前引擎 + 上一个引擎）。
 - 版本串 `1.23.0-1.dsh022` → `1.24.0-1.dsh022`：换 gsd-ver 时 rev 归 1（延续旧条目叙事）。
+
+- 回归守卫补齐：notices 双哈希字节校验、build/docs 旋转锚、配置热重载 8 用例（hooks-config-reload）、registry 直挂豁免面；全量 99 registered / 0 fail（skip 面如实保持）。
 
 ## [1.23.0-1.dsh022] - 2026-12-01
 
