@@ -14,7 +14,7 @@
 
 ## Current Milestone: v2.1 FileChanged 补齐与 GSD 1.24.0 追齐
 
-**Status**：已就绪待发布——发布面三件待用户按本地执行清单 /Users/yue.weny/frontWorkspace/gsd-on-dsh/RELEASE-1.24.0-1.dsh022.md 执行（该清单属本地流程文件，已移出 git 仓库、不随 push 上远端；里程碑归档 2026-12-03，READY-TO-SHIP）。
+**Status**：**已发布**——npm `dsh-gsd@1.24.0-1.dsh022`（2026-12-03，`dist-tags.latest`；发布字节经内容三腿验证：diff 0 / 990 / 15）+ GitHub Release [`1.24.0-1.dsh022`](https://github.com/pfmiles/dsh-gsd/releases/tag/1.24.0-1.dsh022)（双语 release notes，中文在前）。旧版本按项目惯例**不 deprecate**（用户裁定，此后一直适用）。
 
 **Goal:** 补齐 FileChanged（`.planning/config.json` 热重载）的 DSH 等效通道，并把 gsd-core 升到 1.24.0，把与 Claude Code 版的残余差距压到只剩 PreCompact 一类宿主事件。
 
@@ -22,7 +22,7 @@
 - **GSD 1.24.0 追齐**（三档取件双哈希取证 + THIRD-PARTY-NOTICES 新行 + 构建再生成 + tracked 面版本联动 + 全量回归；预研已清点差异面）
 - **FileChanged 等效补齐**（PostToolUse `write|edit` 通道热重载 `.planning/config.json` 并注入摘要 → 17 hooks / 14 触发组不变；盲区=外部编辑器/bash 直改，如实入档）
 - **文档/测试联动**（README 中英两半与 MIGRATION 差异表收口为「仅 PreCompact 不触发」口径）
-- **Status**：已就绪待发布——发布前本地门 8/8 全绿（证据册 /tmp/dsh-uat12-evidence/）与发布字节候选已证（sha1/sha512 存档）；发布面三件待用户执行，10 步命令清单见本地文件 /Users/yue.weny/frontWorkspace/gsd-on-dsh/RELEASE-1.24.0-1.dsh022.md （本地执行清单，已移出仓库）（dshmarket v2.0 条目 PR #20286 已合并 2026-12-01，v2.1 条目更新 = 新 PR）
+- **Status**：已发布——本地门 8/8 全绿与发布字节三腿验证已过；npm 上线 + GitHub Release [`1.24.0-1.dsh022`](https://github.com/pfmiles/dsh-gsd/releases/tag/1.24.0-1.dsh022)；旧版本不 deprecate，10 步命令清单见本地文件 /Users/yue.weny/frontWorkspace/gsd-on-dsh/RELEASE-1.24.0-1.dsh022.md （本地执行清单，已移出仓库）（dshmarket v2.0 条目 PR #20286 已合并 2026-12-01，v2.1 条目更新 = 新 PR）
 
 ## Business Context
 
@@ -48,7 +48,7 @@
 - ✓ **UPG-01..04 — Phase 10（v2.1）**：GSD 1.24.0 追齐——canonical 双哈希 notices 行、三档构建各 exit 0 + `gates: all passed (A/B/C)`（76 trees / 298 rewrites / 72 skills，三档 stdout 取证）、tracked 面全链旋转 `1.24.0-1.dsh022`（check-pins `all consistent`）、1.24 差异面桥接回归（5 hooks + 3 libs、ON_CRASH 静态推断判定入差异表）+ 升级不变式守恒（72==72、context-budget 字节零 diff、read_context_budget 现场可用）；verifier `passed` 25/25；code review 收敛 clean（WR-01/IN-01..03 全修）；Nyquist 4 gaps 机器化（89 registered / 0 fail / 9 env skip）
 - ✓ **CFG-01..05 — Phase 11（v2.1）**：FileChanged 等效补齐——DSH 方言适配器 `dsh-config-reload.cjs`（PostToolUse `write|edit` 命中 `<cwd>/.planning/config.json` 注入「GSD config reloaded」摘要、basename+resolve 双守卫、payload-cwd 基准、exit-0-only 永不 exit 2、stdin 停滞 clamp 8000ms + env 注入）；注册面 17 command hooks / 14 触发组守恒（第二命令 timeout 5s、config/ 构建期字节同步）；8 用例全绿 + build-smoke 字节等值（canonical==built、built①==built②）+ docs-consistency ㉒㉓ 双语锚点；README/MIGRATION 双语盲区诚实口径；verifier `passed` 13/13；code review 收敛 clean（WR-01..03/IN-01..03/IN-05 全修、IN-04 如实归档：tool_response 不消费属执行级细节，代码分支延后至 Phase 12 live 载荷定型）；Nyquist 1 gap 填平（99 registered / 0 fail / 9 env skip）
 
-- ✓ **PUB-01..03 — Phase 12（v2.1）**：发布与验证——本地门 8/8 全绿（check-pins / 全量 99 registered 0 fail / build-smoke / row-probe / plugin-boot / pack-contents / profile 实装 / prepack）、发布字节候选自证（sha1 `84c34474…` / 4,949,752 B / 990 entries / dry-run 清单互核）、四件状态句「已就绪待发布」收口 + 10 步发布清单（⑤ 三腿内容比较器）；verifier `passed` 16/16；code review 收敛 clean（6 findings 全修 + CR-01 三腿重写）；发布面三件 defer 至用户执行日（milestone 归档 READY-TO-SHIP）
+- ✓ **PUB-01..03 — Phase 12（v2.1）**：发布与验证——本地门 8/8 全绿（check-pins / 全量 99 registered 0 fail / build-smoke / row-probe / plugin-boot / pack-contents / profile 实装 / prepack）、发布字节候选自证（sha1 `84c34474…` / 4,949,752 B / 990 entries / dry-run 清单互核）、四件状态句「已就绪待发布」收口 + 10 步发布清单（⑤ 三腿内容比较器）；verifier `passed` 16/16；code review 收敛 clean（6 findings 全修 + CR-01 三腿重写）；发布面已完成：npm latest 上线 + GitHub Release 双语 notes；deprecate 按用户裁定跳过（旧版本不 deprecate）；milestone 归档 SHIPPED
 
 > **记账缺口（保留，不抹掉）**：上面 7 组里有 **10 个需求 ID**（SKIL-01/02/05、HOOK-01..04、DEV-01/02/04）从未被任何 phase 的 `Requirements:` 行承保 ⇒ 没有 verifier 针对这些 ID 逐条判过。能力有证据（6 条直接、4 条间接），缺的是 ID 级承保。逐条出处见 `MILESTONES.md` § Known gaps。
 
@@ -73,7 +73,7 @@ _（全部完成——UPG/CFG/PUB 均已判定，见上方 Validated 列表。�
 
 ## Technical Context
 
-- **当前版本**：`dsh-gsd@1.24.0-1.dsh022`（已就绪待发布（发布面三件待用户执行）；包内引擎 `@opengsd/gsd-core` 1.24.0）
+- **当前版本**：`dsh-gsd@1.24.0-1.dsh022`（已发布 npm `latest` 2026-12-03；包内引擎 `@opengsd/gsd-core` 1.24.0）
 - **栈**：Node ≥ 24、ESM plugin + cordis patch 层、pnpm（DSH 转发）、bash 构建脚本（`build.mjs`）
 - **宿主契约（自 Phase 08.1 起：安装成功率优先）**：`engines.dsh` 放宽为 `"*"` 全量放行（D-01）——安装不再因宿主 rc 拒绝，未实测组合可安装但不保证 hooks/tool 行为，已实测组合由 `pins.json` 的 `pins.tested`/`matrix` 阳性备忘矩阵声明（D-03 七格）；`dshRc` 仍是发布组合单一真值，`check-pins` 三条 fail-closed 断言守护发布组合确定性（D-06）；宿主升级仍发新 rev（按 `(gsd-ver, 行)` 计数），旧 rev 不再在安装期拒绝新 rc；`FileSystemSkillProvider` 由宿主安装闭包供给（`dsh-skill-filesystem@0.2.2-rc.5`）
 - **资产源**：`@opengsd/gsd-core@<GSD_VERSION>`（默认 1.24.0）npm tarball → 官方安装器 `--claude` staging → staging 根相对改写 + runtime_note 注入 + gates A/B/C（`build.mjs` 已换源生产化，离线三档回退）
