@@ -3,28 +3,28 @@ gsd_state_version: "1.0"
 milestone: v2.1
 milestone_name: FileChanged 补齐与 GSD 1.24.0 追齐
 current_phase: 12
-status: executing
-stopped_at: Phase 12 complete — all phases complete
+status: Awaiting next milestone
+stopped_at: Phase 12 complete — all phases complete; milestone archived (READY-TO-SHIP)
 last_updated: "2026-12-03T02:26:33.364Z"
 last_activity: 2026-12-03
-last_activity_desc: Phase 12 marked complete
-state_head: 0920cfc2e7ce4f560330644e6e349f136e75277f
+last_activity_desc: Milestone v2.1 archived (READY-TO-SHIP; publish deed deferred to user checklist)
+state_head: edd82edb330e8b2563a9a2b7ca4ccfa40f154a37
 progress:
   total_phases: 3
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 10
   completed_plans: 10
-  percent: 67
+  percent: 100
 ---
 
 # STATE: dsh-gsd
 
 ## Current Position
 
-Phase: 12 — COMPLETE
-Plan: Not started
-Status: Phase 12 complete
-Last activity: 2026-12-03 — Phase 12 marked complete
+Phase: Milestone v2.1 complete
+Plan: —
+Status: Milestone v2.1 archived (READY-TO-SHIP 2026-12-03)
+Last activity: 2026-12-03 — Milestone v2.1 archived; publish deed deferred to user checklist（docs/RELEASE-1.24.0-1.dsh022.md）
 
 
 ## Project Reference
@@ -70,12 +70,13 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-12-03 after Phase 11 — FileChan
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- v2.1 发布面三件：按 [docs/RELEASE-1.24.0-1.dsh022.md](docs/RELEASE-1.24.0-1.dsh022.md) 第 ③-⑩ 步执行（npm publish OTP → deprecate → GitHub Release --target → dshmarket v2.1 新 PR → 状态句翻转 → milestone-2.1 tag → web/headless 升级），发布执行日顺带回填 BUILD.md:16 两处 CI 实测注记与 read_context_budget live 读数档
+- 下个里程碑：`/gsd-new-milestone` 启动（REQUIREMENTS.md 已随本归档移除，新里程碑定义全新需求时重建）
 
 ## Session
 
-**Last session:** 2026-12-03T05:40:00.000Z
-**Stopped at:** Phase 12 complete — all phases complete
+**Last session:** 2026-12-03T11:35:00.000Z
+**Stopped at:** Milestone v2.1 archived (READY-TO-SHIP; publish deed deferred)
 **Resume file:** None
 
 ## Performance Metrics

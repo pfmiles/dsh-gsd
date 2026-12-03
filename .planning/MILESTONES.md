@@ -6,7 +6,9 @@
 
 ### Closeout
 
-Closeout 段落留待发布执行日补写（git tag milestone-2.1 注释 tag，沿 v2.0 先例）。
+- **Archived 2026-12-03（READY-TO-SHIP）**——milestone audit `archived-now (ready state)`（12-AUDIT-MILESTONE.md：8/8 集成 seam、12/12 requirements、0 新问题）；归档件 `milestones/v2.1-{ROADMAP,REQUIREMENTS,STATE}.md` + `v2.1-phases/`。
+- Deferred ledger（8 项，owner=用户发布执行日）见 audit 文件与 `docs/RELEASE-1.24.0-1.dsh022.md`：发布面 deed ③-⑩、BUILD.md:16 CI 实测回填、v2.1 dshmarket 新 PR（#20286 已合并）、ON_CRASH 宿主级 live 探针、uat ③-⑨ live 会话、实时读数档 live 半面。
+- Closeout（Shipped 行 + git tag `milestone-2.1` 注释 tag + 状态句翻「已发布」）留待发布执行日补写。
 
 ## v2.0 上下文预算 (Shipped: 2026-12-01)
 
