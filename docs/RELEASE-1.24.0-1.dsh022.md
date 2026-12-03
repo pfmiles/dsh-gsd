@@ -34,7 +34,24 @@ npm view dsh-gsd@1.24.0-1.dsh022 version dist.shasum --registry https://registry
 
 ## ⑤ 字节对照（accept-content-comparator 口径）
 
-- registry-tgz tar 级 sha1 == ④的 dist.shasum ∧ 哨兵归一化 diff 0；本地参照 = /tmp/dsh-uat12-evidence/candidate.shas（若发布前重跑过构建，以 publish 同刻树重现取为准）。
+```bash
+# 主判式（非重言式）：用发布执行日实时读回的 registry dist.shasum 对**本地候选 tgz**重算 sha1，不等即中止。
+# dist.shasum 只描述 registry 那份 tarball，不与本地候选比就是恒真式——防篡改对照全靠这一比，registry 读数=权威外部锚。
+EXPECTED=$(npm view dsh-gsd@1.24.0-1.dsh022 dist.shasum --registry https://registry.npmjs.org/)
+CANDIDATE=/tmp/dsh-uat12-evidence/dsh-gsd-1.24.0-1.dsh022.tgz
+ACTUAL=$(shasum -a 1 "$CANDIDATE" | cut -d' ' -f1)
+[ "$EXPECTED" = "$ACTUAL" ] || { echo "sha1 mismatch: registry=$EXPECTED vs candidate=$ACTUAL"; exit 1; }
+echo "sha1 match: $ACTUAL"
+# candidate.shas（sha1+sha512 双行存档）必须与 $CANDIDATE 字节一致（重算对照，与 12-02 取证同口径；两行任一不符即中止）：
+FILED1=$(sed -n '1p' /tmp/dsh-uat12-evidence/candidate.shas | cut -d' ' -f1)
+FILED512=$(sed -n '2p' /tmp/dsh-uat12-evidence/candidate.shas | cut -d' ' -f1)
+[ "$ACTUAL" = "$FILED1" ] || { echo "candidate.shas sha1 line != $CANDIDATE bytes"; exit 1; }
+[ "$(shasum -a 512 "$CANDIDATE" | cut -d' ' -f1)" = "$FILED512" ] || { echo "candidate.shas sha512 line != $CANDIDATE bytes"; exit 1; }
+echo "candidate.shas 双行与候选 tgz 字节一致"
+```
+
+- 本地参照 = /tmp/dsh-uat12-evidence/candidate.shas；若发布前重跑过构建，以 publish 同刻树重现取为准（重跑后仍按「shasum -a 1/-a 512 双行写 candidate.shas」同口径重建，`$CANDIDATE` 指该次产物）。
+- 「哨兵归一化 diff 0」是 v2.0 content 三腿之一（registry-tgz sha1 == dist.shasum ∧ 哨兵归一化 diff 0 ∧ 985/985），口径与语义见 .planning/milestones/v2.0-phases/09-real-uat/09-VERIFICATION.md:56——整 tar 逐字节因每构建随机 heredoc 哨兵按构造不可达，故它只作 content-level 佐证；本步骤的执行判据 = 上面的 sha1 主判式 + candidate.shas 双行重算。
 
 ## ⑥ deprecate 指新版本
 
