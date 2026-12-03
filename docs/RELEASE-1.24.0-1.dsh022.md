@@ -80,10 +80,12 @@ gh release create 1.24.0-1.dsh022 --target <发布树 sha>
 ## ⑩ 里程碑收尾
 
 ```bash
-git tag milestone-2.1
+git tag -a milestone-2.1 -m "Milestone v2.1: FileChanged 补齐与 GSD 1.24.0 追齐"
+git -c credential.helper= -c credential.helper='!gh auth git-credential' \
+  push https://github.com/pfmiles/dsh-gsd.git refs/tags/milestone-2.1
 ```
 
-- annotated，沿 v2.0 先例；web/headless 主 profile 升级走「milestone 稳定后另行安装」惯例；均待用户执行。
+- annotated（`-a` + 消息；裸 `git tag` 造轻量 tag 不符 v2.0 先例），指向归档提交（即第 ⑨ 步翻转提交后的 HEAD）；tag 推送走第 ① 步同一条 HTTPS + gh credential 通道（不得裸 push / origin SSH），且必须在第 ⑨ 步翻转提交推上远端之后——远端须能解引用该 tag；若本地/远端已存在同名 tag，先人工确认后处置，不静默覆盖。web/headless 主 profile 升级走「milestone 稳定后另行安装」惯例；均待用户执行。
 
 ## 附注
 
