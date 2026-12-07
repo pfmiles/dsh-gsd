@@ -13,7 +13,7 @@ GSD(Spec-Driven Development)是一套规格驱动的 AI 编码工作流:72 个 s
 - **一条命令安装,裸名即最新版**:
 
   ```bash
-  dsh plugin add dsh-gsd
+  dsh plugin --profile web add dsh-gsd
   ```
 
   无需脚本、无需手工步骤、无需全局 npm 包;升级 = 重跑同一条命令。
@@ -23,7 +23,7 @@ GSD(Spec-Driven Development)是一套规格驱动的 AI 编码工作流:72 个 s
 
 ```bash
 # 1. 安装(裸名跟随 npm dist-tags latest,永远装到已发布的最新版)
-dsh plugin add dsh-gsd
+dsh plugin --profile web add dsh-gsd
 
 # 2. 重启 dsh(或目标 profile 的服务)即生效
 ```
@@ -36,16 +36,16 @@ dsh plugin add dsh-gsd
 /gsd-quick       快速执行一个轻量任务
 ```
 
-> 指定 profile:`dsh plugin --profile <name> add dsh-gsd`;从 GitHub 仓库安装:`dsh plugin add github:pfmiles/dsh-gsd`。更多见下方「细节」。
+> 指定 profile（默认 web，可替换为其他 profile 名）:`dsh plugin --profile web add dsh-gsd`;从 GitHub 仓库安装:`dsh plugin --profile web add github:pfmiles/dsh-gsd`。更多见下方「细节」。
 
 ## 卸载与升级
 
 ```bash
 # 卸载:下个进程启动后一切消失
-dsh plugin --profile <name> remove dsh-gsd
+dsh plugin --profile web remove dsh-gsd
 
 # 升级:重跑安装命令即可(裸名跟随 latest)
-dsh plugin --profile <name> add dsh-gsd
+dsh plugin --profile web add dsh-gsd
 ```
 
 需要固定或回退到某个精确版本时,用带版本号的安装形式(见「细节」)——日常版本交给 latest 即可。
@@ -71,9 +71,9 @@ GSD 原版就有一套基于 hooks 的上下文压力纪律:在波界监控用�
 
 ### 安装到指定 profile / 从 GitHub 安装 / 固定版本
 
-- 指定 profile:`dsh plugin --profile <name> add dsh-gsd`
-- GitHub 安装:`dsh plugin add github:pfmiles/dsh-gsd`
-- 固定 / 回退:`dsh plugin add dsh-gsd@<version>`。版本号形态为 `<gsd-ver>-<rev>.dsh<line>`(`gsd-ver` = 打包的 GSD 引擎版本,`dsh<line>` = 适配的 DSH 发布行标签),仅在需要钉版本或回退时使用。占位版本 `0.0.0-stage` 不含任何功能,请勿安装。
+- 指定 profile（默认 web，可替换为其他 profile 名）:`dsh plugin --profile web add dsh-gsd`
+- GitHub 安装:`dsh plugin --profile web add github:pfmiles/dsh-gsd`
+- 固定 / 回退:`dsh plugin --profile web add dsh-gsd@<version>`。版本号形态为 `<gsd-ver>-<rev>.dsh<line>`(`gsd-ver` = 打包的 GSD 引擎版本,`dsh<line>` = 适配的 DSH 发布行标签),仅在需要钉版本或回退时使用。占位版本 `0.0.0-stage` 不含任何功能,请勿安装。
 
 ### 环境要求
 
@@ -132,7 +132,7 @@ GSD (Spec-Driven Development) is a spec-driven AI coding workflow: 72 skills, a 
 - **One-command install; the bare name is always the latest:**
 
   ```bash
-  dsh plugin add dsh-gsd
+  dsh plugin --profile web add dsh-gsd
   ```
 
   No scripts, no manual steps, no global npm packages; upgrading is re-running the same command.
@@ -142,7 +142,7 @@ GSD (Spec-Driven Development) is a spec-driven AI coding workflow: 72 skills, a 
 
 ```bash
 # 1. Install (bare name follows the npm dist-tags latest — always the newest published release)
-dsh plugin add dsh-gsd
+dsh plugin --profile web add dsh-gsd
 
 # 2. Restart dsh (or the target profile's service) — done.
 ```
@@ -155,16 +155,16 @@ From there, just talk to your agent as usual — the 72 `gsd-*` skills drive pla
 /gsd-quick       run a lightweight task fast
 ```
 
-> Target a profile: `dsh plugin --profile <name> add dsh-gsd`; install from GitHub: `dsh plugin add github:pfmiles/dsh-gsd`. More in "Details" below.
+> Target a profile (defaults to `web`; any other profile name works): `dsh plugin --profile web add dsh-gsd`; install from GitHub: `dsh plugin --profile web add github:pfmiles/dsh-gsd`. More in "Details" below.
 
 ## Uninstall / Upgrade
 
 ```bash
 # Uninstall — everything disappears on the next process start
-dsh plugin --profile <name> remove dsh-gsd
+dsh plugin --profile web remove dsh-gsd
 
 # Upgrade — re-run the install command (bare name follows latest)
-dsh plugin --profile <name> add dsh-gsd
+dsh plugin --profile web add dsh-gsd
 ```
 
 To pin or roll back to an exact version, use the versioned install form (see "Details") — day-to-day, leave versions to latest.
@@ -190,9 +190,9 @@ Disable it with a row config override (`id: gsd` → `config: { contextBudget: f
 
 ### Target a profile / install from GitHub / pin a version
 
-- Target a profile: `dsh plugin --profile <name> add dsh-gsd`
-- Install from GitHub: `dsh plugin add github:pfmiles/dsh-gsd`
-- Pin / roll back: `dsh plugin add dsh-gsd@<version>`. Versions look like `<gsd-ver>-<rev>.dsh<line>` (`gsd-ver` = bundled GSD engine version, `dsh<line>` = the targeted DSH release-line label); use it only to pin or roll back. The placeholder `0.0.0-stage` ships no functionality — never install it.
+- Target a profile (defaults to `web`; any other profile name works): `dsh plugin --profile web add dsh-gsd`
+- Install from GitHub: `dsh plugin --profile web add github:pfmiles/dsh-gsd`
+- Pin / roll back: `dsh plugin --profile web add dsh-gsd@<version>`. Versions look like `<gsd-ver>-<rev>.dsh<line>` (`gsd-ver` = bundled GSD engine version, `dsh<line>` = the targeted DSH release-line label); use it only to pin or roll back. The placeholder `0.0.0-stage` ships no functionality — never install it.
 
 ### Requirements
 

@@ -7,7 +7,7 @@
 // ④ 迁移前旧编码零出现；⑤ refuse-by-design：range/tag 安装规格零出现（占位符形态例外放行）；
 // ⑥ Pitfall 7 哨兵（version 已迁新方案且 private 已移除——发布态哨兵，`private` 键必须整键删除）；
 // ⑦ allow-version 风险声明双语存在。⑧⑨⑩：CHANGELOG 首条目/小节闭集、许可徽章与致谢、
-// INST-06 插件管理器元数据。⑪⑫（G-2）：dshmarket 条目 schema 与裸名 install 串逐字一致性；
+// INST-06 插件管理器元数据。⑪⑫（G-2）：dshmarket 条目 schema 与 canonical install 串（--profile web）逐字一致性；
 // ⑬（R-1）：manifest 六个元数据键的全等守卫。catalog 条目亦走行级正则，不引入 YAML 依赖。
 // ⑮（D-10-1）：`--test-concurrency=1` 的三处逐点计数扫描。⑯（05-02）：`BUILD.md:16`
 // 的活体套件计数自校验——读「预期 N」与「N/N」两种形态并断言与 `tests/*.test.mjs` 的
@@ -290,12 +290,13 @@ test('⑪ G-2 dshmarket 条目 schema（4 顶层键 / category 闭集 / 双语 d
   assert.ok(zh.trim().endsWith('。'), `description.zh 未以句号结尾：…${zh.slice(-24)}`)
 })
 
-test('⑫ G-2 裸名 install 串逐字一致（README 两半各 2 行：顶格命令 + 特性区缩进块 / dshmarket ≥1 行 / byte 相等）', () => {
-  // 2026-12-02：canonical 收敛为裸名（不绑 profile、不绑版本）。README 中两种承载形态：
-  // 顶格命令行（快速开始代码块，column 0）与特性区代码块（列表项内缩进 2 格），各按整行
-  // byte 锁定；指定 profile / 钉版形态在 README 细节，不参与本锚。
-  const NAKED_INSTALL = 'dsh plugin add dsh-gsd'
-  const INDENTED_INSTALL = '  dsh plugin add dsh-gsd'
+test('⑫ G-2 canonical install 串（--profile web）逐字一致（README 两半各 3 行：顶格 2 + 特性区缩进 1 / dshmarket ≥1 行 / byte 相等）', () => {
+  // 2026-12-07（quick 261207-otu，D1/D2/D7）：canonical 收敛为 `dsh plugin --profile web add dsh-gsd`
+  //（profile 默认 web，与 dshmarket byte 锁同波）。README 两半各 3 处承载：快速开始顶格命令、
+  // 升级块顶格命令（升级 = 重跑安装，byte 必然同串）、特性区缩进 2 格块；顶格 2 行 + 缩进 1 行
+  // 按整行 byte 锁定。github: / 钉版形态在 README 细节区，不参与本锚。
+  const NAKED_INSTALL = 'dsh plugin --profile web add dsh-gsd'
+  const INDENTED_INSTALL = '  dsh plugin --profile web add dsh-gsd'
   const hitsBy = (s, form) => s.split('\n').filter((l) => l === form)
   const readmeTopHits = hitsBy(readme, NAKED_INSTALL)
   const readmeIndentHits = hitsBy(readme, INDENTED_INSTALL)
@@ -303,8 +304,8 @@ test('⑫ G-2 裸名 install 串逐字一致（README 两半各 2 行：顶格�
 
   for (const [name, half] of [['zh', readmeZh], ['en', readmeEn]]) {
     assert.equal(
-      hitsBy(half, NAKED_INSTALL).length, 1,
-      `README ${name} 段的顶格裸名 install 行应恰 1 行（快速开始块），实际 ${hitsBy(half, NAKED_INSTALL).length} 行`,
+      hitsBy(half, NAKED_INSTALL).length, 2,
+      `README ${name} 段的顶格 canonical install 行应恰 2 行（快速开始 + 升级块——升级本就是重跑安装），实际 ${hitsBy(half, NAKED_INSTALL).length} 行`,
     )
     assert.equal(
       hitsBy(half, INDENTED_INSTALL).length, 1,
@@ -312,29 +313,29 @@ test('⑫ G-2 裸名 install 串逐字一致（README 两半各 2 行：顶格�
     )
   }
   assert.equal(
-    readmeTopHits.length, 2,
-    `README.md 的顶格裸名 install 行应恰 2 行（双半各一），实际 ${readmeTopHits.length} 行`,
+    readmeTopHits.length, 4,
+    `README.md 的顶格 canonical install 行应恰 4 行（双半各 2：快速开始 + 升级块），实际 ${readmeTopHits.length} 行`,
   )
   assert.equal(
     readmeIndentHits.length, 2,
-    `README.md 的特性区缩进裸名 install 行应恰 2 行（双半各一），实际 ${readmeIndentHits.length} 行`,
+    `README.md 的特性区缩进 canonical install 行应恰 2 行（双半各一），实际 ${readmeIndentHits.length} 行`,
   )
-  // 指定 profile 形态必须双语在场（profile 定向安装是裸名命令的对偶面）。
+  // canonical 形态（带 --profile web）必须双语在场。
   for (const [name, half] of [['zh', readmeZh], ['en', readmeEn]]) {
     assert.ok(
-      half.includes('--profile <name>'),
-      `README ${name} 段缺 --profile <name> 定向安装形态`,
+      half.includes('--profile web'),
+      `README ${name} 段缺 --profile web canonical 形态`,
     )
   }
   assert.ok(
     marketHits.length >= 1,
-    `docs/dshmarket/README.md 的裸名 install 整行应 ≥1 行，实际 ${marketHits.length}`,
+    `docs/dshmarket/README.md 的 canonical install 整行应 ≥1 行，实际 ${marketHits.length}`,
   )
   // byte 相等：docs 副本必须逐字节等于 README 顶格副本。
   for (const hit of marketHits) {
     assert.equal(
       hit, readmeTopHits[0],
-      `docs/dshmarket/README.md 的裸名 install 行与 README 顶格副本不 byte 相等：'${hit}' vs '${readmeTopHits[0]}'`,
+      `docs/dshmarket/README.md 的 canonical install 行与 README 顶格副本不 byte 相等：'${hit}' vs '${readmeTopHits[0]}'`,
     )
   }
   assert.ok(
