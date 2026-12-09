@@ -216,3 +216,20 @@ dsh plugin --profile web add dsh-gsd@1.24.0-1.dsh022   # 回滚
 符号链接、**不安装任何依赖**，于是 `gsd-hooks-bridge` 行解析不到桥包（启动时被宿主禁用）。要得到与 registry
 安装一致的"复制 + 装依赖"语义，必须写 `add "file:/abs/path/to/dsh-gsd"`。CI 的行级探针就是这么做的。
 
+## 启动开销（README 一行结论的完整口径）
+
+README 只放一行结论（典型 **270 ms**）并指向本节；本节的完整测量口径与免责是它的真源。
+
+口径固定为**事件时间戳之差**：会话记录里 `session.createdAt` 到首个 `turn/start.time` 的差（两个值都由 DSH 以毫秒写进 `session.v4.jsonl.zstd`）。
+
+| 点 | 含义 | 实测 |
+| -- | ---- | ---- |
+| ① 基线启动 | 无插件 profile | 9 ms |
+| ② 带插件启动 | 同一 home、同一模板 + 插件 | 279 ms |
+| ③ 插件段 | ① → ② 的差 | ≈270 ms |
+
+测量条件：同一 `DSH_HOME`、同一 `--from-default-profile headless` 模板成对造 profile（只差一次插件安装）、两 profile 交替各 3 轮（`n=3`）、单机、暖页缓存。差值是**中位数之差**，不是每轮配对差的中位数。
+
+- **墙钟不可用作开销**。同一轮从进程启动到答案返回的墙钟在 2 560–3 834 ms 之间漂移，而它由 LLM 往返主导——用它算「插件成本」等于在量模型延迟。
+- **技能目录的 watch（长驻进程热重载）是 `not measured`**。一次性会话每次都是新进程、启动时重读技能目录，watcher 对它结构性不适用；而数 fsevents 需要 root。本小节只给启动开销，不给 watch 数字。
+

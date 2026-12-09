@@ -294,7 +294,7 @@ test('⑫ G-2 canonical install 串（--profile web）逐字一致（README 两�
   // 2026-12-07（quick 261207-otu，D1/D2/D7）：canonical 收敛为 `dsh plugin --profile web add dsh-gsd`
   //（profile 默认 web，与 dshmarket byte 锁同波）。README 两半各 3 处承载：快速开始顶格命令、
   // 升级块顶格命令（升级 = 重跑安装，byte 必然同串）、特性区缩进 2 格块；顶格 2 行 + 缩进 1 行
-  // 按整行 byte 锁定。github: / 钉版形态在 README 细节区，不参与本锚。
+  // 按整行 byte 锁定。钉版形态在 README 细节区，不参与本锚（GitHub 源码安装形态已从 README 移除）。
   const NAKED_INSTALL = 'dsh plugin --profile web add dsh-gsd'
   const INDENTED_INSTALL = '  dsh plugin --profile web add dsh-gsd'
   const hitsBy = (s, form) => s.split('\n').filter((l) => l === form)
@@ -341,6 +341,16 @@ test('⑫ G-2 canonical install 串（--profile web）逐字一致（README 两�
   assert.ok(
     !readme.includes('dsh-gsd@latest'),
     "README.md 含 'dsh-gsd@latest'（refuse-by-design：裸名命令不带 tag）",
+  )
+  // 2026-12 文档改造负哨兵：GitHub 源码树不含载荷，`add github:` 安装形态不得回流 README；
+  // docs 副本同理（只禁安装形态，不禁仓库链接等其它 github 字样）。
+  assert.ok(
+    !readme.includes('add github:'),
+    'README.md 重新出现 `add github:…` 安装形态（GitHub 源码树不含载荷，该通道已移除）',
+  )
+  assert.ok(
+    !read(DSHMARKET_README).includes('add github:'),
+    'docs/dshmarket/README.md 重新出现 `add github:…` 安装形态（canonical 面只保留裸名 npm 命令）',
   )
 })
 

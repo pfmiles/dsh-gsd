@@ -16,7 +16,7 @@
 dsh plugin --profile web add dsh-gsd
 ```
 
-它与 README 快速开始 / 升级块顶格命令逐字节一致（特性区缩进块同命令串，仅多 2 格缩进；README 细节另有指定 profile / github 安装 / 钉版本形态）。该命令能否解析取决于 Phase 5 首发时的 `dist-tags.latest`。
+它与 README 快速开始 / 升级块顶格命令逐字节一致（特性区缩进块同命令串，仅多 2 格缩进；README 细节另有指定 profile / 钉版本形态）。该命令能否解析取决于 Phase 5 首发时的 `dist-tags.latest`。
 
 ## 3. 可证事实清单
 

@@ -9,7 +9,7 @@ GSD(Spec-Driven Development)是一套规格驱动的 AI 编码工作流:72 个 s
 ## 为什么用 dsh-gsd
 
 - **DSH 原生插件**。经 DSH 插件管理器安装、升级、禁用与卸载;所有内容都在插件包内,不写你的 DSH 配置与 home 目录内容;卸载即无痕。
-- **完整移植 GSD**。72 个 `gsd-*` skills(覆盖 GSD 全部工作流与命令)、GSD 引擎(workflows / templates / agents / commands / references)、以及全部守卫与生命周期 hooks 随包自带。skills 同时以 `/gsd-*` 斜杠命令直接可用,与 Claude Code 版的 `gsd:xxx` 命令集一一对应;hooks 按 DSH 侧实际工具名接好线(SessionStart / PreToolUse / PostToolUse / SubagentStop / Stop,16 个守卫/状态 + 1 个配置热重载,共 17 个 hook),Claude Code 版的拦截纪律原样生效。
+- **完整移植 GSD**。72 个 `gsd-*` skills、GSD 引擎与全部守卫 hooks 随包自带(16 个守卫/状态 + 1 个配置热重载,共 17 个 hook),Claude Code 版的拦截纪律原样生效。
 - **一条命令安装,裸名即最新版**:
 
   ```bash
@@ -36,7 +36,7 @@ dsh plugin --profile web add dsh-gsd
 /gsd-quick       快速执行一个轻量任务
 ```
 
-> 指定 profile（默认 web，可替换为其他 profile 名）:`dsh plugin --profile web add dsh-gsd`;从 GitHub 仓库安装:`dsh plugin --profile web add github:pfmiles/dsh-gsd`。更多见下方「细节」。
+> 指定 profile（默认 web，可替换为其他 profile 名）:`dsh plugin --profile web add dsh-gsd`。更多见下方「细节」。
 
 ## 卸载与升级
 
@@ -52,9 +52,7 @@ dsh plugin --profile web add dsh-gsd
 
 ## 上下文预算:与 Claude Code 版功能完全一致
 
-**功能与 Claude Code 版完全一致,差异只在实现通道。** 两边的上下文预算纪律完全同源:同样的波界监控与水位动作(≥50% 收尾、≥65% 落盘并换会话、≥75% 停手),同样只告知、不硬拦,用户体感没有差别;差别仅是读数的实现通道(宿主实现细节,非功能差异):Claude Code 由宿主经 statusline 下发真实用量,DSH 没有这条通道,由 dsh-gsd 补齐为模型可直接调用的工具。下面的正文解释这套纪律本身:
-
-GSD 原版就有一套基于 hooks 的上下文压力纪律:在波界监控用量、按水位收缩读取与派发。在 Claude Code 上,这套纪律的读数是宿主经 **statusline 通道**下发的真实用量(context window 与当前 usage,与 `/context` 命令同源)。DSH 没有 statusline 通道,dsh-gsd 在 DSH 上补齐了这块基础设施:插件注册一个名为 **`read_context_budget`** 的 agent 可调用工具,直接返回宿主 `ctx.tokenMeter` 的**真实**读数,让同一套纪律在 DSH 上完整生效、与 Claude Code 版读的是同一类真实读数:
+**两版纪律完全一致,差异只在读数通道。** GSD 原版有一套基于 hooks 的上下文压力纪律——在波界监控用量、按水位收缩读取与派发(≥50% 收尾、≥65% 落盘并换会话、≥75% 停手)、只告知不硬拦。Claude Code 版由宿主经 **statusline 通道**下发真实用量(context window 与当前 usage,与 `/context` 命令同源);DSH 没有 statusline 通道,dsh-gsd 就换一种方式把这个缺口补上:插件注册一个名为 **`read_context_budget`** 的 agent 可调用工具,直接返回宿主 `ctx.tokenMeter` 的**真实**读数,让同一套纪律在 DSH 上完整生效、读的是同一类真实读数:
 
 ```json
 { "available": true, "level": "notice", "usedPct": 50,
@@ -69,10 +67,9 @@ GSD 原版就有一套基于 hooks 的上下文压力纪律:在波界监控用�
 
 ## 细节
 
-### 安装到指定 profile / 从 GitHub 安装 / 固定版本
+### 安装到指定 profile / 固定版本
 
 - 指定 profile（默认 web，可替换为其他 profile 名）:`dsh plugin --profile web add dsh-gsd`
-- GitHub 安装:`dsh plugin --profile web add github:pfmiles/dsh-gsd`
 - 固定 / 回退:`dsh plugin --profile web add dsh-gsd@<version>`。版本号形态为 `<gsd-ver>-<rev>.dsh<line>`(`gsd-ver` = 打包的 GSD 引擎版本,`dsh<line>` = 适配的 DSH 发布行标签),仅在需要钉版本或回退时使用。占位版本 `0.0.0-stage` 不含任何功能,请勿安装。
 
 ### 环境要求
@@ -94,24 +91,13 @@ GSD 原版就有一套基于 hooks 的上下文压力纪律:在波界监控用�
 
 ## 启动开销
 
-插件给每次会话启动加了多少开销?三点测量,口径固定为**事件时间戳之差**:会话记录里 `session.createdAt` 到首个 `turn/start.time` 的差(两个值都由 DSH 以毫秒写进 `session.v4.jsonl.zstd`)。
-
-| 点 | 含义 | 实测 |
-| -- | ---- | ---- |
-| ① 基线启动 | 无插件 profile | **9 ms** |
-| ② 带插件启动 | 同一 home、同一模板 + 插件 | **279 ms** |
-| ③ 插件段 | ① → ② 的差 | **≈270 ms** |
-
-测量条件:同一 `DSH_HOME`、同一 `--from-default-profile headless` 模板成对造 profile(只差一次插件安装)、两 profile 交替各 3 轮(`n=3`)、单机、暖页缓存。差值是**中位数之差**,不是每轮配对差的中位数。
-
-> **墙钟不可用作开销。** 同一轮从进程启动到答案返回的墙钟在 2 560–3 834 ms 之间漂移,而它由 LLM 往返主导 —— 用它算「插件成本」等于在量模型延迟。
-> **技能目录的 watch(长驻进程热重载)是 `not measured`。** 一次性会话每次都是新进程、启动时重读技能目录,watcher 对它结构性不适用;而数 fsevents 需要 root。本段只给启动开销,不给 watch 数字。
+插件给每次会话启动的典型开销约 **270 ms**(无插件基线 9 ms → 带插件 279 ms,中位数之差)。完整口径、测量条件与免责见 [BUILD.md](./BUILD.md)。
 
 ## 自举构建(顺带一提)
 
 这个项目由它自己开发:插件装入验证实例后,由它自带的 skills / 引擎 / hooks 驱动本仓库的全部开发流程(dogfooding)。感兴趣可看 [`.planning/`](./.planning/)。
 
-构建者与复验者见 [BUILD.md](./BUILD.md)——GSD_VERSION 用法、在线/离线四档、exit codes 0/1/2、gates 契约、上游完整性交叉核对与验证实例复验序;上游包元数据(SBOM)见 [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md)。
+构建与复验见 [BUILD.md](./BUILD.md);上游包元数据(SBOM)见 [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md)。
 
 ## License
 
@@ -128,7 +114,7 @@ GSD (Spec-Driven Development) is a spec-driven AI coding workflow: 72 skills, a 
 ## Why dsh-gsd
 
 - **A native DSH plugin.** Installed, upgraded, disabled, and removed through DSH's plugin manager; everything ships inside the plugin package — nothing is written to your DSH config or home directory; removal leaves no trace.
-- **A complete GSD port.** All 72 `gsd-*` skills (covering every GSD workflow and command), the GSD engine (workflows / templates / agents / commands / references), and all guard & lifecycle hooks ship inside the package. Skills are directly usable as `/gsd-*` slash commands — a 1:1 match with the Claude Code edition's `gsd:xxx` command set; hooks are wired by actual DSH-side tool names (SessionStart / PreToolUse / PostToolUse / SubagentStop / Stop — 16 guard/state + 1 config-reload hook, 17 in total), so the Claude Code edition's guard discipline applies unchanged.
+- **A complete GSD port.** All 72 `gsd-*` skills, the GSD engine, and all guard hooks ship inside the package (16 guard/state + 1 config-reload hook, 17 in total), so the Claude Code edition's guard discipline applies unchanged.
 - **One-command install; the bare name is always the latest:**
 
   ```bash
@@ -155,7 +141,7 @@ From there, just talk to your agent as usual — the 72 `gsd-*` skills drive pla
 /gsd-quick       run a lightweight task fast
 ```
 
-> Target a profile (defaults to `web`; any other profile name works): `dsh plugin --profile web add dsh-gsd`; install from GitHub: `dsh plugin --profile web add github:pfmiles/dsh-gsd`. More in "Details" below.
+> Target a profile (defaults to `web`; any other profile name works): `dsh plugin --profile web add dsh-gsd`. More in "Details" below.
 
 ## Uninstall / Upgrade
 
@@ -171,9 +157,7 @@ To pin or roll back to an exact version, use the versioned install form (see "De
 
 ## Context budget: fully on par with the Claude Code edition
 
-**Feature-identical to the Claude Code edition; only the plumbing differs.** Both sides share the same discipline — the same wave-boundary monitoring and tiered actions (≥50% converge, ≥65% persist and switch sessions, ≥75% stop), the same advisory-only stance, no perceivable difference for users. The only difference is the reading channel, a host implementation detail rather than a feature gap: Claude Code hands real usage down through its statusline channel, DSH has no such channel, so dsh-gsd fills it in as a tool the model can call directly. The body below explains the discipline itself:
-
-GSD has always had a hook-based context-pressure discipline: watch usage at wave boundaries and shrink reads/dispatch accordingly. On Claude Code that discipline runs on real readings the host hands down through the **statusline channel** (context window size and current usage — the same numbers `/context` reports). DSH has no statusline channel, so dsh-gsd fills in that infrastructure on DSH: the plugin registers an agent-callable tool, **`read_context_budget`**, that returns the host's `ctx.tokenMeter` — the *real* numbers — so the same discipline runs fully on DSH, on the same kind of data:
+**Feature-identical to the Claude Code edition; only the reading channel differs.** GSD has always had a hook-based context-pressure discipline — watch usage at wave boundaries and shrink reads/dispatch accordingly (≥50% converge, ≥65% persist and switch sessions, ≥75% stop), advisory only. On Claude Code the readings come through the host's **statusline channel** (context window and current usage — the same numbers `/context` reports); DSH has no statusline channel, so dsh-gsd fills that gap: the plugin registers an agent-callable tool, **`read_context_budget`**, that returns the host's `ctx.tokenMeter` — the *real* numbers — so the same discipline runs fully on DSH, on the same kind of data:
 
 ```json
 { "available": true, "level": "notice", "usedPct": 50,
@@ -188,10 +172,9 @@ Disable it with a row config override (`id: gsd` → `config: { contextBudget: f
 
 ## Details
 
-### Target a profile / install from GitHub / pin a version
+### Target a profile / pin a version
 
 - Target a profile (defaults to `web`; any other profile name works): `dsh plugin --profile web add dsh-gsd`
-- Install from GitHub: `dsh plugin --profile web add github:pfmiles/dsh-gsd`
 - Pin / roll back: `dsh plugin --profile web add dsh-gsd@<version>`. Versions look like `<gsd-ver>-<rev>.dsh<line>` (`gsd-ver` = bundled GSD engine version, `dsh<line>` = the targeted DSH release-line label); use it only to pin or roll back. The placeholder `0.0.0-stage` ships no functionality — never install it.
 
 ### Requirements
@@ -213,24 +196,13 @@ Functionality is on par with the Claude Code edition: all 72 skills, the GSD eng
 
 ## Startup overhead
 
-What does the plugin add to session startup? Three points, measured on a fixed clock: the difference between `session.createdAt` and the first `turn/start.time` in the session record (both written by DSH in milliseconds into `session.v4.jsonl.zstd`).
-
-| Point | Meaning | Measured |
-| ----- | ------- | -------- |
-| ① baseline | profile without the plugin | **9 ms** |
-| ② with plugin | same home, same template + plugin | **279 ms** |
-| ③ plugin segment | ① → ② delta | **≈270 ms** |
-
-Setup: one `DSH_HOME`, paired profiles built from the same `--from-default-profile headless` template (differing only by one plugin install), alternated over 3 rounds each (`n=3`), single machine, warm page cache. The delta is a **difference of medians**, not the median of per-round paired differences.
-
-> **Wall clock is not a cost measure.** Time from process start to answer on the same setup drifts between 2 560 and 3 834 ms, dominated by LLM round-trips — using it as "plugin cost" measures model latency.
-> **Skill-directory watch (hot reload in long-lived processes) is `not measured`.** One-shot sessions are a fresh process every time and re-read the skill directory at startup, so a watcher structurally does not apply; counting fsevents needs root. This section reports startup cost only — no watch numbers.
+The plugin adds typically **≈270 ms** to session startup (baseline without the plugin 9 ms → with the plugin 279 ms, difference of medians). Full methodology, measurement setup, and caveats live in [BUILD.md](./BUILD.md).
 
 ## Bootstrapped (a fun aside)
 
 This project is built by itself: once installed into a verification instance, its own skills / engine / hooks drive this repo's entire development process (dogfooding). Curious? See [`.planning/`](./.planning/).
 
-Builders and re-verifiers: [BUILD.md](./BUILD.md) covers GSD_VERSION usage, the four offline/online tiers, exit codes 0/1/2, the gates contract, upstream integrity cross-checks, and the verification-instance re-verify sequence; upstream package metadata (SBOM) lives in [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).
+Builders and re-verifiers: [BUILD.md](./BUILD.md); upstream package metadata (SBOM): [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).
 
 ## License
 
