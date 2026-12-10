@@ -13,11 +13,11 @@ findings:
     title: "⑩ 用例标题“icon 双通道”未随第三通道更新"
   - id: IN-02
     severity: info
-    disposition: open
+    disposition: fixed
     title: "bridge 子路径行仅有 icon 通道，`<specifier>/locale/en.json` 无导出（既有状态，非本波引入）"
-open: 1
+open: 0
 total: 3
-recorded: 2026-12-10T07:54:00.706Z
+recorded: 2026-12-10T07:54:43.938Z
 ---
 
 # Phase 12: Code Review Disposition
@@ -26,7 +26,7 @@ recorded: 2026-12-10T07:54:00.706Z
 |---------|----------|-------------|--------|
 | WR-01 | warning | fixed | 12-REVIEW-FIX.md |
 | IN-01 | info | fixed | 12-REVIEW-FIX.md |
-| IN-02 | info | open | - |
+| IN-02 | info | fixed | 12-REVIEW-FIX.md |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.
