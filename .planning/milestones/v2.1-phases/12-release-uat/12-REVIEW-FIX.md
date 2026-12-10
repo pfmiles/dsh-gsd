@@ -37,7 +37,7 @@ status: all_fixed
 
 标题由「icon 双通道」改为「icon 三通道(pkg.icon/./icon/./bridge/icon)」,直接点明通道名,与断言面一致。
 
-### IN-02: bridge 子路径行仅有 icon 通道，`<specifier>`/locale/en.json 无导出（既有状态，非本波引入）
+### IN-02: bridge 子路径行仅有 icon 通道，`<specifier>/locale/en.json` 无导出（既有状态，非本波引入）
 
 - **Commit:** `be0da64` — `fix(12): IN-02 补 bridge 行 locale 文案通道导出并加第三通道断言`
 - **Files:** `package.json`, `tests/docs-consistency.test.mjs`
