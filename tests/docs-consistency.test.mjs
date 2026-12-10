@@ -215,6 +215,14 @@ test('⑩ INST-06 插件管理器元数据合规（locale 双语键 + icon 三�
     assert.ok(nonEmptyText(meta.description), `locale/${name}.json 的 meta.description 缺失或为空`)
   }
   assert.deepEqual(en.title, zh.title, 'locale 双语 meta.title 漂移（同一产品名应按语言各自呈现）')
+  // bridge 行文案通道（IN-02）：宿主 readPluginMeta 按 `${specifier}/locale/en.json` 解析子路径文案，
+  // 顶层 "./locale/*.json" 模式不覆盖 bridge/locale/*，缺此导出 ⇒ bridge 行 title/description 拿不到本地化。
+  // 目标与顶层 "./locale/*.json" 同目录，满足宿主 dictionariesOf 的 share-directory 校验。
+  assert.equal(
+    pkg.exports['./bridge/locale/*.json'],
+    './locale/*.json',
+    'exports["./bridge/locale/*.json"] 缺失或指向漂移（INST-06 第三文案通道）',
+  )
   assert.equal(pkg.icon, 'icon.svg', 'package.json icon 未指向包内 icon.svg（INST-06 展示通道）')
   assert.equal(pkg.exports['./icon'], './icon.svg', 'exports["./icon"] 缺失或指向漂移（INST-06 第二通道）')
   assert.equal(pkg.exports['./bridge/icon'], './icon.svg', 'exports["./bridge/icon"] 缺失或指向漂移（INST-06 子路径行展示通道）')

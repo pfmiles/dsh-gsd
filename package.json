@@ -8,6 +8,7 @@
     ".": "./index.js",
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
+    "./bridge/locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./bridge": "./bridge.js",
     "./bridge/icon": "./icon.svg"
