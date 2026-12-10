@@ -22,7 +22,7 @@
 // 版本号解析只消费 build/lib/check-pins.mjs 导出（单一真值，02-PATTERNS key_link）。
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -218,6 +218,12 @@ test('⑩ INST-06 插件管理器元数据合规（locale 双语键 + icon 双�
   assert.equal(pkg.icon, 'icon.svg', 'package.json icon 未指向包内 icon.svg（INST-06 展示通道）')
   assert.equal(pkg.exports['./icon'], './icon.svg', 'exports["./icon"] 缺失或指向漂移（INST-06 第二通道）')
   assert.equal(pkg.exports['./bridge/icon'], './icon.svg', 'exports["./bridge/icon"] 缺失或指向漂移（INST-06 子路径行展示通道）')
+  // icon 字节层守卫（WR-01）：宿主 iconOf 对目标文件有格式白名单 + ≤256 KiB 体积上限，
+  // 仅锁 exports 字面量挡不住「同名覆盖成 300 KiB PNG / 损坏字节仍全绿」的漂移。三个通道
+  // （pkg.icon / exports["./icon"] / exports["./bridge/icon"]）同目标，共用此检查。
+  const iconBytes = statSync(join(ROOT, pkg.icon)).size
+  assert.ok(iconBytes <= 256 * 1024, `icon.svg 体积 ${iconBytes}B 超宿主上限 256 KiB（INST-06 字节层）`)
+  assert.match(read(pkg.icon), /^<svg[\s>]/i, 'icon.svg 不是以 <svg 开头的 SVG 文档（INST-06 字节层）')
   assert.ok(pkg.files.includes('locale'), 'files 未收录 locale/ ⇒ 宿主静默降级为技术名与英文兜底')
   assert.ok(pkg.files.includes('icon.svg'), 'files 未收录 icon.svg ⇒ 宿主静默降级为默认头像')
 })
