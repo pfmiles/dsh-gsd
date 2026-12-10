@@ -1,59 +1,70 @@
 ---
 phase: 12-release-uat
-reviewed: 2026-12-03T01:20:00Z
+reviewed: 2026-12-10T07:17:32Z
 depth: standard
-files_reviewed: 3
+files_reviewed: 2
 files_reviewed_list:
-  - .planning/PROJECT.md
-  - .planning/MILESTONES.md
-  - docs/RELEASE-1.24.0-1.dsh022.md
+  - package.json
+  - tests/docs-consistency.test.mjs
 findings:
   critical: 0
-  warning: 0
-  info: 0
-  total: 0
-status: clean
+  warning: 1
+  info: 2
+  total: 3
+  necessity: 0
+status: issues_found
 ---
-
-# Phase 12: Code Review Report（FINAL 收敛终判，iteration 3 —— CR-01 closed 确认）
-
-**Reviewed:** 2026-12-03T01:20:00Z
+# Phase 12: Code Review Report
+**Reviewed:** 2026-12-10T07:17:32Z
 **Depth:** standard
-**Files Reviewed:** 3
-**Status:** clean
+**Files Reviewed:** 2
+**Status:** issues_found
 
 ## Summary
 
-CR-01 收敛核实（HEAD = commit `7415415` `fix(12): CR-01 step-5 sentinel-normalized content comparator`；工作树 `docs/RELEASE-1.24.0-1.dsh022.md` 与 HEAD 逐字节一致，未改动）：
+本轮审查对象为本波仅有的两处改动：`package.json` exports 新增 `"./bridge/icon": "./icon.svg"`（package.json:13），及 `tests/docs-consistency.test.mjs` ⑩ INST-06 用例新增相等断言（tests/docs-consistency.test.mjs:220）。`pkg` 变量来源已确认：`JSON.parse(read('package.json'))`（tests/docs-consistency.test.mjs:31-34），直接锁定磁盘 manifest、每次运行现读现解析，无缓存。
 
-**1. ⑤ = v2.0 content-level 三腿比较器（RELEASE:60-119，与 v2.0 人类裁定一致）**
-- 腿1 registry 自洽（:65-72）：实时 `npm view … dist.shasum` → `npm pack dsh-gsd@1.24.0-1.dsh022` 下载件 `shasum -a 1` 与 `dist.shasum` 相等，注释明示「只证发布物自身一致……不作防篡改判据」。
-- 腿2 防篡改主判式（:73-98）：`git worktree add --detach "$CI_GREEN_SHA"`（fail-closed）→ 在该 CI-green 检出树上跑同一条 prepack 构建链重打包 → 双解包 → 文件表 diff → `sed -E 's/GSD_[A-Z_]*_END_[0-9a-f]{32}/GSD_NONCE/g'` 哨兵归一化后 `diff -r == 0`，红即「换包/篡改嫌疑……中止」。引文双核已对位：09-VERIFICATION:56（accept-content-comparator 裁定段，行号精确）与 PROJECT:97（「发布字节 = CI-green 树构建产物（registry-tgz sha1 == dist.shasum ∧ 哨兵归一化 diff 0 ∧ 985/985）」bullet，行号精确）。
-- 腿3 结构同构（:99-113）：local 与 registry 双面 `entries == 990`、`top-level == 15`，并与 12-02 存档 `candidate-stats.txt`（`entries=990`/`top-level=15`）、`dry-run-interlock.txt` 三方互核。
-- :118-119 诚实标注时序与语义：「③ publish 之后 ⑤ 才执行，红即真篡改面、不静默放行、`$P`/`$T` 临时树保留取证」；清理语句（:114-115）只在全绿路径后执行，与注释口径一致。上轮 CR-01 指出的恒真式（本地 `$CANDIDATE` 重算 == registry sha1 的按构造必红主判式）与 `candidate.shas` 双行同源自洽对照已整体移除，同源自洽对照在 :119 明令「禁用」。
+**通道成立性验证（回答“这条新导出是否会让该通道成立”）——逐条对照安装版宿主源码，结论：成立。**
+1. 宿主契约：安装版 DSH 0.2.2-rc.5 的 `dsh-app-boot/src/package-meta.ts` 中，子路径 specifier（`dsh-gsd/bridge`）**从不读 package.json**——manifest 分支仅限 package-root（`manifestPath = packageName === specifier ? … : undefined`，package-meta.ts:181）；icon 仅走 `<specifier>/icon` 导出资源解析（iconOf 的 else 分支，package-meta.ts:41-45），解析失败（`ERR_PACKAGE_PATH_NOT_EXPORTED` 等）静默回退默认头像而非回退 package.json（package-meta.ts:82-95）。新导出恰好供给该键，通道语义与 dsh-doc skill `references/host-plugin.md` 的契约（“A subpath plugin … exports `./search/icon`”）完全一致。
+2. Node 解析实验：用与本次 package.json 完全一致的 exports 形态在 /tmp 实测，`require.resolve` 与 `import.meta.resolve` 均把 `dsh-gsd/bridge/icon` 解析到包根 `icon.svg`，且 `dsh-gsd/bridge` 自身解析不受新增键影响（最长精确匹配，无模式键冲突）。
+3. 图标约束：`icon.svg` 541 B、`file` 判定 SVG、`files` 收录（package.json:46），npm 安装后 realpath 仍留在 package.json name 为 `dsh-gsd` 的包目录内，满足宿主 `iconOf` 的格式白名单/≤256 KiB 体积上限/`assertPackageOwned` 归属三查（package-meta.ts:15-64）。
+4. 测试实跑：docs-consistency 23/23 pass（含新断言）、pack-contents 4/4 pass；`git diff` 确认仅两处改动，JSON 语法合法。
 
-**2. 禁用串扫查（全文，HEAD 字节）**：`CANDIDATE=` absent；`重跑后重建` absent；`sha1 match` absent。现存 `sha1` 字样共 4 处（:64/:65/:71/:72），全部限于腿1 registry 自洽语义，无一充当防篡改判据。
+**整体评估**：两块改动正确、最小、与宿主契约精确对齐，无 critical。新断言对 key 删除/值漂移两层防得住，目标文件的存在性由 pack-contents ③ 交叉兜底。仍发现 1 个 warning（图标字节有效性零守卫——存在可证伪的全绿漂移模式）与 2 个 info（⑩ 标题未随通道数更新；bridge 行 locale 通道缺导出，属既有状态、非本波引入）。necessity（#4100）已读 necessity-review.md 并按 rubric 检查：本次改动不包含“防御不可能状态”的代码，无适用项（necessity=0）。
 
-**3. ①-④ ⑥-⑩ intact vs b9985dd**：`git diff b9985dd 7415415` 仅一个 hunk（@@ -57,26 +57,66 @@），严格落在「⑤ 字节对照」标题起至「⑥」标题止的区间内；其余九步与 b9985dd 逐字一致。②/③ `CI_GREEN_SHA` 三处同值链、⑦ `--target`、⑨/⑩ push 与 tag 时序（前轮 WR 系列收敛面）均无变动。
+## Warnings
 
-**4. 正/负向 proof 产物现场复核（/tmp）**
-- `/tmp/cr01-proof2.xJ4hC5`：两次真实构建 A/B（`A.stdout`/`B.stdout` 各约 17KB 构建日志，`duration_ms` 13661/13099；warm-state 连续打包字节一致、nonce 复用 `GSD_ARGS_END_2404ee4f…`，与 :119 注明的 nonce 复用行为吻合）；归一化树 `An` vs `Bn` diff 0（正向）。负向：注入构建 F 在 `package/index.js` 第 72-73 行插入 `// CR-01 negative probe: injected tamper byte in a non-nonce file`，`An` vs `Fn` 红且**仅红 index.js 一处**（4 行），无 flood。
-- `/tmp/cr01-proof.oAL1FP`：两次真实构建（`buildA.stdout`/`buildB.stdout` + `nameA.txt`/`nameB.txt`，A=B warm 同 nonce `GSD_ARGS_END_8e14bb11…`）；`B` vs `C` 全树 990 文件仅 `package/index.js` 一文件不同（注入 `// CR-01 negative probe … (non-nonce file)`，3 diff 行、0 哨兵行）。独立按清单 norm 配方复算：`An` vs norm(B) exit 0；`An` vs norm(C) exit 1 且红面仅 index.js。
-- 跨目录：proof2 nonce `2404ee4f…`（09:04 构建）≠ oAL1FP nonce `8e14bb11…`（08:58 构建），`diff -r /tmp/cr01-proof2.xJ4hC5/An /tmp/cr01-proof.oAL1FP/An` exit 0 ——「两次真实构建、不同 nonce、哨兵归一化 diff 0」成立；单文件非 nonce 注入只红该文件，判式灵敏且无假 flood。
-- 附注（非 finding）：oAL1FP 的 `C.tgz`（重打包产物）entries=1146 = 990 files + 156 dirs，base tgz entries=990，系打包器目录条目口径差异，不触及判据。
+### WR-01: 新断言只锁 exports 字面量，icon.svg 的字节有效性（格式/体积）仍零守卫
 
-**5. 三文件口径与 range**：`.planning/PROJECT.md`、`.planning/MILESTONES.md` 自 b9985dd 起未再变更（其 WR-04/IN-01 前轮已收敛）；`12-REVIEW-FIX.md` 为 fixer 报告、不入本判据（orchestrator 负责处置）。orchestrator 已重跑 25/0（quick 门）+ check-pins + 99/0（全量），本 pass 按指示免跑。
+**File:** `tests/docs-consistency.test.mjs:220`
+**Issue:** 新断言只比较字符串 `pkg.exports['./bridge/icon'] === './icon.svg'`，锁住 key/value 两层漂移；但该 guard 的目标通道（插件管理器展示）还依赖「目标文件字节可用」这一层。可证伪：同名覆盖的 `icon.svg` 变成 300 KiB PNG 或损坏字节时，⑩（本行与 :218/:219/:221/:222）照常通过，pack-contents ③ 只断言存在性（照常入库），per-commit 回路全绿而 tarball 静默发出坏图标；宿主端 `iconOf` 随后拒绝该文件（package-meta.ts:46-53：格式白名单 + statSync 体积上限），bridge 行退化为默认头像并带诊断（package-meta.ts:191-195）。这与本仓“每条展示通道都要断言防漂移”的纪律存在一个未覆盖维度。
+**Fix:** 在 ⑩ 用例内对导出目标文件补两层静态检查（存在性已由 pack-contents ③ 兜底，此处只补字节层）：
+```js
+import { statSync } from 'node:fs'   // 并入既有 node:fs 导入行
 
-**发现统计**：本轮无新增 Critical/Warning/Info/necessity 发现（necessity 计数省略：本机 `~/.claude/gsd-core/references/necessity-review.md` 不存在，同上轮口径）。
+const bridgeIcon = pkg.exports['./bridge/icon']
+assert.ok(bridgeIcon, 'exports["./bridge/icon"] 缺失')
+const iconBytes = statSync(join(ROOT, bridgeIcon)).size
+assert.ok(iconBytes <= 256 * 1024, `icon.svg 体积 ${iconBytes}B 超宿主上限 256 KiB`)
+assert.match(read(bridgeIcon), /^<svg[\s>]/i, 'icon.svg 不是以 <svg 开头的 SVG 文档')
+```
+（渲染正确性仍属宿主实时校验，静态门只防体积/格式类漂移；`pkg.icon` 与 `exports['./icon']` 同目标，可共用此检查。）
 
-## 裁定
+## Info
 
-- **status：clean**
-- **severity 计数：critical 0 / warning 0 / info 0（total 0）**
-- **剩余发现：0（全部 closed）**。CR-01（⑤ 执行判式按构造不可满足 + 防篡改归零）经 `7415415` 三腿比较器重写后收敛；历史漏网面 WR-01..04 / IN-01..02 均已在早前迭代 closed 并复核实存于源。12-REVIEW 收敛闭环，可交由 orchestrator 归档。
+### IN-01: ⑩ 用例标题“icon 双通道”未随第三通道更新
+
+**File:** `tests/docs-consistency.test.mjs:200`
+**Issue:** 用例标题仍写「icon 双通道」，但本波新增 :220 后断言面已是三个 icon 通道（package.json `icon` 字段、`exports["./icon"]`、`exports["./bridge/icon"]`）。标题与断言面漂移，会让后续维护者误判该用例覆盖面。
+**Fix:** 标题改为「icon 三通道」或直接点明通道名，如 `（locale 双语键 + icon 三通道（pkg.icon/./icon/./bridge/icon） + files 收录）`。
+
+### IN-02: bridge 子路径行仅有 icon 通道，`<specifier>/locale/en.json` 无导出（既有状态，非本波引入）
+
+**File:** `package.json:10-13`
+**Issue:** 宿主 `readPluginMeta` 对子路径 specifier 的文案通道解析 `${specifier}/locale/en.json`（dsh-app-boot `package-meta.ts:179`；实测同形 exports 下 `dsh-gsd/bridge/locale/en.json` 报 `ERR_PACKAGE_PATH_NOT_EXPORTED`）。现有 `"./locale/*.json"` 模式（package.json:10）只匹配顶层 `locale/*`，不覆盖 `bridge/locale/*`，因此 `gsd-hooks-bridge` 行拿不到本地化 title/description（`readPluginMeta` 返回的二者均为 undefined——字典为空时 `localizedText` 返回 fallback=undefined，package-meta.ts:154），插件管理器该行的文案表现退化为技术性回退（UI 层渲染在本机无浏览器控制、未实测）。本波改动只承诺 icon 通道，该缺口属既有状态、不影响 icon 通道判定；仅作完整性提示，是否补档由计划决定。
+**Fix**（若计划要求 bridge 行本地化文案）: 追加 `"./bridge/locale/*.json": "./locale/*.json"`（目标文件与顶层 `en.json` 同目录，满足 `dictionariesOf` 的 share-directory 校验），并在 ⑩ 或新用例断言之。
 
 ---
-
-_Reviewed: 2026-12-03T01:20:00Z_
-_Reviewer: gsd-code-reviewer（FINAL pass，iteration 3）_
+_Reviewed: 2026-12-10T07:17:32Z_
+_Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
