@@ -197,7 +197,7 @@ test('⑨ 许可徽章与上游致谢可见性（防漂移）', () => {
   }
 })
 
-test('⑩ INST-06 插件管理器元数据合规（locale 双语键 + icon 双通道 + files 收录）', () => {
+test('⑩ INST-06 插件管理器元数据合规（locale 双语键 + icon 三通道（pkg.icon/./icon/./bridge/icon） + files 收录）', () => {
   // 宿主 schema（dsh-plugin-manager 0.2.2-rc.1）：string 或 { en: string } 联合形态。
   const nonEmptyText = (v) => {
     if (typeof v === 'string') return v.trim().length > 0
