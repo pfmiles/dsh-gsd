@@ -9,7 +9,8 @@
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
-    "./bridge": "./bridge.js"
+    "./bridge": "./bridge.js",
+    "./bridge/icon": "./icon.svg"
   },
   "icon": "icon.svg",
   "license": "MIT",

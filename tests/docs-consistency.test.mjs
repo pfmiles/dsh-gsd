@@ -217,6 +217,7 @@ test('⑩ INST-06 插件管理器元数据合规（locale 双语键 + icon 双�
   assert.deepEqual(en.title, zh.title, 'locale 双语 meta.title 漂移（同一产品名应按语言各自呈现）')
   assert.equal(pkg.icon, 'icon.svg', 'package.json icon 未指向包内 icon.svg（INST-06 展示通道）')
   assert.equal(pkg.exports['./icon'], './icon.svg', 'exports["./icon"] 缺失或指向漂移（INST-06 第二通道）')
+  assert.equal(pkg.exports['./bridge/icon'], './icon.svg', 'exports["./bridge/icon"] 缺失或指向漂移（INST-06 子路径行展示通道）')
   assert.ok(pkg.files.includes('locale'), 'files 未收录 locale/ ⇒ 宿主静默降级为技术名与英文兜底')
   assert.ok(pkg.files.includes('icon.svg'), 'files 未收录 icon.svg ⇒ 宿主静默降级为默认头像')
 })
