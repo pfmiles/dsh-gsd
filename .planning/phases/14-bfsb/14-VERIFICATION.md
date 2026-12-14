@@ -4,7 +4,7 @@ verified: 2026-12-14T09:20:00Z
 status: passed
 score: 20/20 must-haves verified
 covered_files: [".planning/PROJECT.md", ".planning/phases/14-bfsb/14-01-PLAN.md", ".planning/phases/14-bfsb/14-01-SUMMARY.md", ".planning/phases/14-bfsb/14-02-PLAN.md", ".planning/phases/14-bfsb/14-02-SUMMARY.md", ".planning/phases/14-bfsb/14-03-PLAN.md", ".planning/phases/14-bfsb/14-03-SUMMARY.md", "BUILD.md", "CHANGELOG.md", "README.md", "build/assets/pins.json", "build/lib/check-pins.mjs", "docs/GSD-UPGRADE-PLAYBOOK.md", "docs/dshmarket/README.md", "tests/build-docs-rotation.test.mjs", "tests/docs-consistency.test.mjs", "tests/version.test.mjs"]
-covered_digest: "v4:sha256:fbf4e6a7ff7ebefeaf4d5bba494d569d72125ac705f1e85e5134484e990ac2f5"
+covered_digest: "v4:sha256:36ed83a8d43f43c36c36e45f138f593ba46c098c39a63ee12ba34c1f1d7369db"
 behavior_unverified: 0
 overrides_applied: 0
 ---
