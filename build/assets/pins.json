@@ -1,6 +1,7 @@
 {
   "node": ">=24",
   "version": "1.25.0-1",
+  "currentLine": "022",
   "lines": {
     "022": {
       "dsh": "0.2.2-rc.5",

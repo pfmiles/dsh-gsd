@@ -3,7 +3,7 @@
 // 覆盖 plan 02-02 Task 2 的①-⑦断言面：① VER-04 engines.node ↔ README 双语 Node ≥ 24；
 // ② PKG-02 engines.dsh === "*" 且 README 双语含 D-04 无闸声明与实测系列句锚（值读自 pins.tested，
 // 08.1-03 重写——旧体 includes(range)/split(range) 在 "*" 下是假绿/荒谬锚，与替代锚同波落地，Pitfall 5）；
-// ③ README/BUILD 全部 dsh-gsd@ 示例 parseDeclaredVersion 合法（README 的 <version> 占位符形态单独放行；
+// ③ README/BUILD 全部 dsh-gsd@ 示例 parseVersion 双形态合法（README 的 <version> 占位符形态单独放行；
 //    13-03 Plan A 起双形态门面：旧 .dsh<line> 形态与新方案无后缀形态均合法）；
 // ④ 迁移前旧编码零出现；⑤ refuse-by-design：range/tag 安装规格零出现（占位符形态例外放行）；
 // ⑥ Pitfall 7 哨兵（version 已迁新方案且 private 已移除——发布态哨兵，`private` 键必须整键删除）；
@@ -27,7 +27,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { parseDeclaredVersion } from '../build/lib/check-pins.mjs'
+import { parseVersion } from '../build/lib/check-pins.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (p) => readFileSync(join(ROOT, p), 'utf8')
@@ -82,7 +82,7 @@ test('② PKG-02：engines.dsh === "*" 且 README 双语含 D-04 无闸声明与
   }
 })
 
-test('③ 示例方案合法性：README/BUILD 全部 dsh-gsd@ 示例可被 parseDeclaredVersion 拆解（<version> 占位符放行）', () => {
+test('③ 示例方案合法性：README/BUILD 全部 dsh-gsd@ 示例可被 parseVersion 拆解（<version> 占位符放行）', () => {
   const caps = specCaptures()
   assert.ok(caps.length > 0, 'README/BUILD 未见任何 dsh-gsd@ 安装示例')
   for (const m of caps) {
@@ -98,7 +98,7 @@ test('③ 示例方案合法性：README/BUILD 全部 dsh-gsd@ 示例可被 pars
       continue
     }
     assert.notEqual(
-      parseDeclaredVersion(v),
+      parseVersion(v),
       null,
       `示例版本 '${m[1]}' 不符合声明版双形态（<gsd-ver>-<rev>.dsh<line> 或新方案 <gsd-ver>-<rev>，行号去点、rev 纯数字）`,
     )

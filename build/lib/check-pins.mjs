@@ -22,37 +22,52 @@ const finish = (code, msg) => {
   process.exit(code)
 }
 
-// Parse a plugin version of the form <gsd-ver>-<rev>.dsh<line> where <gsd-ver>
-// is x.y.z, <rev> is a pure numeric id, and <line> is a 3-digit dotless DSH
-// line label (e.g. 1.20.1-2.dsh022). Returns { gsd, rev, line } or null.
+// Parse a plugin version — the single parser, dual form (grammar only, never
+// policy; VER-01):
+//   new scheme <gsd-ver>-<rev>            → { gsd, rev, line: null }   (1.25.0-1)
+//   legacy     <gsd-ver>-<rev>.dsh<line>  → { gsd, rev, line }        (1.20.1-1.dsh022)
+// <gsd-ver> is x.y.z (no leading zeros), <rev> is a pure numeric id ≥ 1
+// (no leading zeros), <line> is a 3-digit dotless DSH line label.
+// Anything else → null.
 export function parseVersion(v) {
   if (typeof v !== 'string') return null
-  const m = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-([1-9]\d*)\.dsh(\d{3})$/.exec(v)
-  if (!m) return null
-  return { gsd: `${m[1]}.${m[2]}.${m[3]}`, rev: Number(m[4]), line: m[5] }
-}
-
-// 双形态门面（13-03 Plan A，FLAGGED）：旧形态与 parseVersion 同 regex 同解；新形态
-// <gsd-ver>-<rev>（无 .dsh<line> 后缀）返回 line: null——行定位由 (e) 段唯键规则
-// 承接（顶层行指示字段归 Phase 14 VER-01/02）。其余形态 → null。
-export function parseDeclaredVersion(v) {
-  if (typeof v !== 'string') return null
-  const m = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-([1-9]\d*)\.dsh(\d{3})$/.exec(v)
-  if (m) return { gsd: `${m[1]}.${m[2]}.${m[3]}`, rev: Number(m[4]), line: m[5] }
+  const o = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-([1-9]\d*)\.dsh(\d{3})$/.exec(v)
+  if (o) return { gsd: `${o[1]}.${o[2]}.${o[3]}`, rev: Number(o[4]), line: o[5] }
   const n = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-([1-9]\d*)$/.exec(v)
   if (n) return { gsd: `${n[1]}.${n[2]}.${n[3]}`, rev: Number(n[4]), line: null }
   return null
 }
 
-// True when v names a published-supportable pair: parseable, its DSH line
-// exists in pins, and its gsd-ver sits on the matrix GSD axis. Pure
-// string/table judgment — never local semver math.
+// Legacy-form exact-string whitelist = the complete set of legacy scheme
+// `## [...]` release headers in CHANGELOG.md. version.test ⑤ machine-cross-
+// checks this constant against the CHANGELOG heads: any drift turns the test
+// red and forces a same-wave constant update.
+export const LEGACY_RELEASES = ['1.20.1-1.dsh022', '1.20.1-2.dsh022', '1.23.0-1.dsh022', '1.24.0-1.dsh022']
+
+// True when v names a published-supportable pair (strategy, not grammar —
+// parse=文法/validate=策略): new scheme (line: null) → gsd-ver sits on the
+// matrix GSD axis; legacy form → exact-string membership in LEGACY_RELEASES
+// (the legacy-release whitelist above). Pure string/table judgment — never
+// local semver math, zero IO.
 export function validateVersion(v, pins) {
   const p = parseVersion(v)
   if (!p) return false
-  const line = pins && pins.lines && typeof pins.lines === 'object' ? pins.lines[p.line] : undefined
-  if (!line || typeof line !== 'object') return false
-  return Boolean(pins && pins.matrix && Array.isArray(pins.matrix.gsd) && pins.matrix.gsd.includes(p.gsd))
+  if (p.line === null) {
+    return Boolean(pins && pins.matrix && Array.isArray(pins.matrix.gsd) && pins.matrix.gsd.includes(p.gsd))
+  }
+  return LEGACY_RELEASES.includes(v)
+}
+
+// VER-02 line resolution — single exit for version→line mapping: legacy form
+// resolves its own line label; new scheme resolves the top-level
+// pins.currentLine (must be a non-empty string, else null → caller fails
+// closed). Pure data judgment, decoupled from main()/finish
+// (matrixTraceability 样板).
+export function resolveLine(pv, pins) {
+  if (pv.line !== null) return pv.line
+  const cur = pins && pins.currentLine
+  if (typeof cur !== 'string' || cur.trim() === '') return null
+  return cur
 }
 
 // WR-06(Phase 02 code review 遗留)矩阵轴回溯判定(导出纯函数,不 finish):
@@ -132,7 +147,7 @@ async function main() {
   }
 
   // (d) version format whitelist → exit 2
-  const pv = parseDeclaredVersion(pkg.version)
+  const pv = parseVersion(pkg.version)
   if (!pv) {
     finish(2, `check-pins: invalid version format '${pkg.version}' (must match <gsd-ver>-<rev>.dsh<line> e.g. 1.20.1-1.dsh022, or new-scheme <gsd-ver>-<rev> e.g. 1.25.0-1 — rev is a pure numeric id, line is dotless)`)
   }
@@ -146,17 +161,16 @@ async function main() {
     finish(2, `check-pins: version mismatch — package.json '${pkg.version}' vs pins.json version '${pins.version}' (upgrade/rollback changes the version in one place)`)
   }
 
-  // (e) version.line must exist in pins.json lines → exit 2。旧形态路径不变；新形态
-  // line:null 走唯键规则：pins.lines 恰一键才放行（多行 + 顶层指示字段 = Phase 14
-  // VER-01/02，本 phase 不引入）。
+  // (e) version line must exist in pins.json lines → exit 2。旧形态路径不变（自身行标签
+  // 直查）；新形态 line:null 走 resolveLine 单一出口 → pins.currentLine（VER-02，
+  // 缺失/非 string/空白 → fail-closed exit 2），lines[<key>] 缺失仍走下方 not-present 文案。
   let line
   let lineKey = pv.line
   if (pv.line === null) {
-    const lineKeys = Object.keys(pins.lines)
-    if (lineKeys.length !== 1) {
-      finish(2, `check-pins: new-scheme version '${pkg.version}' requires exactly one pins.lines entry (multi-line + top-level indicator = Phase 14 VER-01/02)`)
+    lineKey = resolveLine(pv, pins)
+    if (lineKey === null) {
+      finish(2, 'check-pins: pins.json currentLine missing or not a non-empty string (new-scheme line resolution, VER-02)')
     }
-    lineKey = lineKeys[0]
     line = pins.lines[lineKey]
   } else {
     line = pins.lines[pv.line]
