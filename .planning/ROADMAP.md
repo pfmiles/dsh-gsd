@@ -52,7 +52,7 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
 
 ## 🚧 v2.2 GSD 1.25.0 追齐与版本串简化（Phases 13–15）— 进行中
 
-- [ ] **Phase 13: GSD 1.25.0 追齐** — `UPG-01, UPG-02, UPG-03`
+- [x] **Phase 13: GSD 1.25.0 追齐** — `UPG-01, UPG-02, UPG-03` (completed 2026-12-14)
 - [ ] **Phase 14: 版本串简化** — `VER-01, VER-02, VER-03, VER-04`
 - [ ] **Phase 15: 发布与收尾 (Release & Close-out)** — `PUB-01, PUB-02, PUB-03`
 
@@ -107,6 +107,6 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
 | v2.1 | 10 | 4/4 | complete | 2026-12-03 |
 | v2.1 | 11 | 3/3 | complete | 2026-12-03 |
 | v2.1 | 12 | 3/3 | complete | 2026-12-03 |
-| v2.2 | 13 | — | pending | — |
+| v2.2 | 13 | 3/3 | Complete    | 2026-12-14 |
 | v2.2 | 14 | — | pending | — |
 | v2.2 | 15 | — | pending | — |

@@ -8,9 +8,9 @@
 
 ### GSD 1.25.0 追齐（UPG）
 
-- [ ] **UPG-01** 差异清点与分类决策：以 1.25.0 canonical tarball 双解包 `diff -rq` 为唯一事实源，产出差异清单并逐行 tier 标注（实测/静态推断/未实测）——skills 数量变化、`hooks/hooks.json` 字节比对、`references/context-budget.md` 阈值字节、新 env / 命令行形态 / 宿主联动新特性；每类明确落入「纯引擎升级直追平」或「DSH 方言等效 / 显式承保」两分支（playbook §3-A/B；先例 = 1.24 轮 ON_CRASH 三段链与 FileChanged 切 phase）
-- [ ] **UPG-02** canonical 锁定与取证：`dist.shasum` / `dist.integrity` 以 registry.npmjs.org 核对后先行写入 `THIRD-PARTY-NOTICES.md` 新版本行（新增在旧行之上、旧行与协议段逐字节不动）；三档取件（① `GSD_TARBALL` / ② `.build-cache` / ④ 在线 `npm pack`）各至少一次构建 exit 0 且 stdout 含 `gates: all passed (A/B/C)`（gate A 双锚 `fetched == staged == 1.25.0`）；①/② 档逐字节双哈希等于 canonical（playbook 铁律 1/3/4/5/6）
-- [ ] **UPG-03** 全链锁步：`build.mjs` 默认 `GSD_VERSION` → `pins.json`（version + matrix.gsd 轴 `[1.25.0, 1.24.0]`）→ `package.json` → tests 锚点 → CHANGELOG 新 dated 首条目（== pkg.version）→ compat-matrix.yml 七格字面；`check-pins --offline` exit 0；旧版本串白名单宇宙 = CHANGELOG 历史 + version.test 回归样本（playbook §3-C；若 skills/hooks 计数有变，同波旋转 run-gates.sh gate C、README 双语字面、BUILD.md 锚——playbook §3-C.5 计数旋转）
+- [x] **UPG-01** 差异清点与分类决策：以 1.25.0 canonical tarball 双解包 `diff -rq` 为唯一事实源，产出差异清单并逐行 tier 标注（实测/静态推断/未实测）——skills 数量变化、`hooks/hooks.json` 字节比对、`references/context-budget.md` 阈值字节、新 env / 命令行形态 / 宿主联动新特性；每类明确落入「纯引擎升级直追平」或「DSH 方言等效 / 显式承保」两分支（playbook §3-A/B；先例 = 1.24 轮 ON_CRASH 三段链与 FileChanged 切 phase）
+- [x] **UPG-02** canonical 锁定与取证：`dist.shasum` / `dist.integrity` 以 registry.npmjs.org 核对后先行写入 `THIRD-PARTY-NOTICES.md` 新版本行（新增在旧行之上、旧行与协议段逐字节不动）；三档取件（① `GSD_TARBALL` / ② `.build-cache` / ④ 在线 `npm pack`）各至少一次构建 exit 0 且 stdout 含 `gates: all passed (A/B/C)`（gate A 双锚 `fetched == staged == 1.25.0`）；①/② 档逐字节双哈希等于 canonical（playbook 铁律 1/3/4/5/6）
+- [x] **UPG-03** 全链锁步：`build.mjs` 默认 `GSD_VERSION` → `pins.json`（version + matrix.gsd 轴 `[1.25.0, 1.24.0]`）→ `package.json` → tests 锚点 → CHANGELOG 新 dated 首条目（== pkg.version）→ compat-matrix.yml 七格字面；`check-pins --offline` exit 0；旧版本串白名单宇宙 = CHANGELOG 历史 + version.test 回归样本（playbook §3-C；若 skills/hooks 计数有变，同波旋转 run-gates.sh gate C、README 双语字面、BUILD.md 锚——playbook §3-C.5 计数旋转）
 
 ### 版本串简化（VER）
 
@@ -36,9 +36,9 @@
 
 | REQ-ID | Phase | Status |
 | --- | --- | --- |
-| UPG-01 | Phase 13 | Pending |
-| UPG-02 | Phase 13 | Pending |
-| UPG-03 | Phase 13 | Pending |
+| UPG-01 | Phase 13 | Complete |
+| UPG-02 | Phase 13 | Complete |
+| UPG-03 | Phase 13 | Complete |
 | VER-01 | Phase 14 | Pending |
 | VER-02 | Phase 14 | Pending |
 | VER-03 | Phase 14 | Pending |

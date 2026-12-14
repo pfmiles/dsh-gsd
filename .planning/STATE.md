@@ -2,33 +2,38 @@
 gsd_state_version: "1.0"
 milestone: v2.2
 milestone_name: GSD 1.25.0 追齐与版本串简化
+current_phase: 14
+current_phase_name: 版本串简化
 status: planning
-last_updated: "2026-12-14T04:00:24.617Z"
+stopped_at: Phase 13 complete, ready to plan Phase 14
+last_updated: "2026-12-14T07:57:31.871Z"
 last_activity: 2026-12-14
+last_activity_desc: Phase 13 complete, transitioned to Phase 14
+state_head: 7759566b689ad3e03c6b25b5ba51890dfe3cc028
 progress:
-  total_phases: 0
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  total_phases: 3
+  completed_phases: 1
+  total_plans: 3
+  completed_plans: 3
+  percent: 33
 ---
 
 # STATE: dsh-gsd
 
 ## Current Position
 
-Phase: Phase 13 — GSD 1.25.0 追齐（v2.2 首 phase，未开始）
-Plan: —（待 `/gsd-discuss-phase` → `/gsd-plan-phase`）
-Status: Roadmap ready — 路线图已成（Phase 13–15，REQ 10/10 全映射），awaiting 讨论/计划
-Last activity: 2026-12-14 — Milestone v2.2 roadmap created
+Phase: 14 — 版本串简化
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-14 — Phase 13 complete, transitioned to Phase 14
 
 
 ## Project Reference
 
-See: [.planning/PROJECT.md](PROJECT.md)（2026-12-03 after Phase 11 — FileChanged 等效补齐收官）
+See: [.planning/PROJECT.md](PROJECT.md)（updated 2026-12-14 after Phase 13 — GSD 1.25.0 追齐收官）
 
 **Core value:** 一条命令装好、声明式可回滚的 GSD —— 如果其他都失败，`dsh plugin add dsh-gsd` → 重启 → `/gsd-health` 可用这条链路必须成立。
-**Current focus:** Phase 12 — 发布与验证 (Release & UAT)
+**Current focus:** Phase 14 — 版本串简化（VER-01..04）
 
 ## Artifacts
 
@@ -66,13 +71,14 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-12-03 after Phase 11 — FileChan
 
 ## Operator Next Steps
 
-- v2.1 发布面三件：按本机执行清单 /Users/yue.weny/frontWorkspace/gsd-on-dsh/RELEASE-1.24.0-1.dsh022.md （本地执行清单，已移出仓库） 第 ③-⑩ 步执行（npm publish OTP → deprecate → GitHub Release --target → dshmarket v2.1 新 PR → 状态句翻转 → milestone-2.1 tag → web/headless 升级），发布执行日顺带回填 BUILD.md:16 两处 CI 实测注记与 read_context_budget live 读数档
-- 下个里程碑：`/gsd-new-milestone` 启动（REQUIREMENTS.md 已随本归档移除，新里程碑定义全新需求时重建）
+- Phase 13 ✅ complete（UPG-01..03 全绿，REQ 勾齐）→ Phase 14「版本串简化」：`/gsd-plan-phase 14` → 执行（VER-01..04；注意沿用 Phase 13 的 Plan A 门面与 (e) 唯键规则，VER-02 落地 pins 顶层 `currentLine` 并负向 fixture）
+- Phase 15 发布面：npm publish `1.25.0-1`（OTP 用户终端）+ GitHub Release（双语中文在前）+ `milestone-2.2` tag；旧版本不 deprecate、dshmarket 无 PR（用户裁定）
+- 旧 v2.1 步骤已全部完成（发布面 SHIPPED 2026-12-03；web/headless 主 profile 升级维持「milestone 稳定后另行安装」转交口径）
 
 ## Session
 
-**Last session:** 2026-12-03T11:35:00.000Z
-**Stopped at:** Milestone v2.1 archived (READY-TO-SHIP; publish deed deferred)
+**Last session:** 2026-12-14T08:02:00.000Z
+**Stopped at:** Phase 13 complete, ready to plan Phase 14
 **Resume file:** None
 
 ## Performance Metrics
@@ -161,6 +167,8 @@ See: [.planning/PROJECT.md](PROJECT.md)（2026-12-03 after Phase 11 — FileChan
 ## Accumulated Context
 
 ### Roadmap Evolution
+
+- Phase 13 complete (2026-12-14): v2.2 1/3 —— 3 plans / 3 waves，verifier `passed`（code-review 修复后重验证 digest 刷新）；code review 收敛 clean（WR-01/02 fixed，IN-01 移交 Phase 14）；全量 99 tests / 92 pass / 0 fail / 7 skip（build-smoke 真跑）；引擎 1.25.0 + 全链锁步 `1.25.0-1`（Plan A 文法共生），canonical 双哈希 notices 行、三档构建取证 N=300、compat 七格与 gate C 计数旋转同波；UPG-01..03 REQ 全判 Complete；Phase 14 承接面（parseDeclaredVersion 临时门面/(e) 唯键规则/顶层 currentLine 负向 fixture/IN-01 BUILD:201-202 示例对）见 13-VERIFICATION.md Residual 与 13-REVIEW-DISPOSITION.md
 
 - Phase 8.1 complete (2026-11-30): 桥接层兼容自持收官 —— 4 plans / 4 waves + gap-closure 波（08.1-04：MIGRATION en 半 D-04 镜像 + ㉑ 双语守卫 + BUILD.md:16 76→77）。verifier `passed` 28/28（gap #1 closed；fingerprint 28 项，08.1-04-SUMMARY 由编排器按 #2648 完成闸补写）；code review 0 crit / 0 warn / 3 info（WR-05/06 已修，IN-01..03 open advisory）；security 10/10 closed；nyquist round-2 0 new gaps；CI 七格 first-green 待首次 push 复核（Phase 9）
 - Phase 8.1 inserted after Phase 8: 桥接层兼容自持（PKG-01..03）：把 hooks 行的兼容声明权收回本包，第三方向安装一次成功；排期在 Phase 9 发布之前、Phase 8 之后，非紧急
