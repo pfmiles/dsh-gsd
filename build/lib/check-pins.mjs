@@ -134,7 +134,7 @@ async function main() {
   // (d) version format whitelist → exit 2
   const pv = parseDeclaredVersion(pkg.version)
   if (!pv) {
-    finish(2, `check-pins: invalid version format '${pkg.version}' (must match <gsd-ver>-<rev>.dsh<line> e.g. 1.20.1-1.dsh022 — rev is a pure numeric id, line is dotless)`)
+    finish(2, `check-pins: invalid version format '${pkg.version}' (must match <gsd-ver>-<rev>.dsh<line> e.g. 1.20.1-1.dsh022, or new-scheme <gsd-ver>-<rev> e.g. 1.25.0-1 — rev is a pure numeric id, line is dotless)`)
   }
 
   // package version must equal the pins single source (upgrade/rollback =
