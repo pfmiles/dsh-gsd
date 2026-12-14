@@ -126,11 +126,11 @@ Phase 14 把对外版本串文法从 `<gsd-ver>-<rev>.dsh<line>` 收窄为新方
 | --- | --- | --- |
 | README.md:76（zh 钉版细节） | `版本号形态为 <gsd-ver>-<rev>.dsh<line>（…dsh<line> = 适配的 DSH 发布行标签）` | `版本号形态为 <gsd-ver>-<rev>（rev = bug 修订位；gsd-ver = 打包的 GSD 引擎版本）；自 1.25.0-1 起版本串不再携带行<line> 标签`（行与版本解耦口径；不引入任何具体版本字面——README 无版本串不变式守恒） |
 | README.md:183（en 镜像） | `Versions look like <gsd-ver>-<rev>.dsh<line> (…)` | 对称英译 |
-| CHANGELOG.md:5-6 | `版本方案为 <gsd-ver>-<rev>.dsh<line>` + `（如 1.20.1-1.dsh022…）` 例句 | `版本方案为 <gsd-ver>-<rev>（自 1.25.0-1 起；更早版本为 <gsd-ver>-<rev>.dsh<line>，历史条目原样保留）`；`[1.25.0-1]` 起的全部历史条目（含 `1.20.1-1/2.dsh022` 等）**零字节改动** |
+| CHANGELOG.md:4-5（头部版本方案段 + 发布约定 tag 例句） | `版本方案为 <gsd-ver>-<rev>.dsh<line>`（:4）+ tag 例句 `1.20.1-1.dsh022`（:5） | `版本方案为 <gsd-ver>-<rev>（自 1.25.0-1 起；更早版本为 <gsd-ver>-<rev>.dsh<line>，历史条目原样保留）`；tag 例句改 `1.25.0-1`；`:6 ## [Unreleased]` 起全部历史条目**零字节改动**——`## [...]` 头行总数保持 6（Unreleased + 5 条） |
 | BUILD.md:173（§⑨ 首句） | `插件版本号方案 <gsd-ver>-<rev>.dsh<line> 与桥接 pin 对齐…` | `插件版本号方案 <gsd-ver>-<rev> 与桥接 pin/内部行对齐…` |
 | BUILD.md:176-180（三字段表） | 三行 gsd-ver/rev/`dsh<line>`（:180 讲 dsh022=dsh 0.2.2 行标签去点） | 改两行表：`gsd-ver`/`rev`（rev 语义 = 同一 gsd-ver 内 bug 修订 +1；换 gsd-ver 归 1）；新增「内部行代号」说明行：`lines.<key>`/`currentLine` = 内部工程键，不进入版本串（dsh022 标签叙述在此转职为内部行语义） |
 | BUILD.md:184-186（行对照表「定位 Position」列） | 022（dsh022）发行行定位叙述 | 「定位」列改为 currentLine 指示语义（值 `"022"` 由 pins.top-level `currentLine` 指示；行代号与版本串无机械关系） |
-| BUILD.md:200-203（升级/回滚示例对，IN-01 承接） | `:201 dsh-gsd@1.20.2-1.dsh022 #升级`、`:202 dsh-gsd@1.25.0-1 #回滚`（回滚指向最新字面，自相矛盾） | **重排**：升级 = `dsh plugin --profile web add dsh-gsd@1.25.0-1   # 升级`；回滚 = `dsh plugin --profile web add dsh-gsd@1.24.0-1.dsh022   # 回滚`（13-REVIEW-DISPOSITION 承接点 4） |
+| BUILD.md:200-203（升级/回滚示例对，IN-01 承接） | `:201 dsh-gsd@1.20.2-1.dsh022 #升级`、`:202 dsh-gsd@1.25.0-1 #回滚`（回滚指向最新字面，自相矛盾） | **重排**：升级 = `dsh plugin --profile web add dsh-gsd@1.25.0-1   # 升级`；回滚 = `dsh plugin --profile web add dsh-gsd@1.24.0-1.dsh022   # 回滚`（13-REVIEW-DISPOSITION 承接点 4；**联动守卫旋转 = FL-07**：build-docs-rotation ① 零「1.24.0」闸 → 恰 1 且恰为回滚全字面） |
 | BUILD.md:205 | `pins: all consistent (line dsh022)` 口径句 + 失败面清单 | 保留 (line dsh022) 字面（运行时 lineKey=currentLine 解析键，实值即 022——与 13-VERIFICATION Anti-Patterns 齐口）；追加一句「line = 顶层 currentLine 的解析行键（VER-02）」 |
 | BUILD.md:206 | refresh 手续 ⑤ `(gsd-ver, 行) 对 rev 递增` | 改为「同 gsd-ver bug 修复 → rev +1；换 gsd-ver → rev 归 1；改目标发布行 = 翻转 pins.currentLine（版本串不变）」 |
 | .planning/PROJECT.md:19/:139 | Status 句与 footer「v2.2 1/3」注记 | 14-02 收官时：Status 句补「Phase 14 已完成」、footer 旋转为 Phase 14 注记（v2.2 2/3），历史注记嵌套形制沿用 :139 |
@@ -160,6 +160,7 @@ Phase 14 把对外版本串文法从 `<gsd-ver>-<rev>.dsh<line>` 收窄为新方
 | FL-04 | docs-consistency「README 无版本串」不变式 | 只改形态句措辞，零具体版本字面；③⑤ `<version>` 占位符路径不变更（F-6） |
 | FL-05 | 发布清单模板在 docs/ 的实际形态 | RELEASE-*.md 已移出仓库 → 零触碰；dshmarket/README 两处过期事实校正；yml 冻结（F-6） |
 | FL-06 | IN-01 BUILD.md:201/202 示例对 | 升级=1.25.0-1、回滚=1.24.0-1.dsh022（F-6） |
+| FL-07 | 回滚示例字面 `1.24.0-1.dsh022` vs build-docs-rotation ①「BUILD 零 1.24.0」硬闸（[VERIFIED: tests/build-docs-rotation.test.mjs:41] `assert.equal(count(BUILD,'1.24.0'),0)`，HEAD 实测 count=0） | **require 守卫旋转**：① 从 `count('1.24.0')==0` 旋转为 `count('1.24.0')==1 ∧ count('1.24.0-1.dsh022')==1`（唯一允许 = 回滚示例全字面）——IN-01 承接点 4（回滚=上一版本串）与 ① 零残留闸不可同真，旋转 ① 是「历史保留 vs 当前版本单极性」之间的正确裁量：回滚档字面必须携带上一引擎版本号，13-VERIFICATION truth 12「BUILD 零 1.24.0」是 13 轮的单极性快照、不是永恒不变式（把该旋转与 FL 条款显式写入 14-02） |
 
 ## Architecture Patterns
 
