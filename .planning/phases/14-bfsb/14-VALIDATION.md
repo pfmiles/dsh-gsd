@@ -58,7 +58,7 @@ created: "2026-12-14"
 
 - [ ] `tests/version.test.mjs` ⑤ 白名单机器门（CHANGELOG 头 == LEGACY_RELEASES）——14-01 内落地
 - [ ] `tests/version.test.mjs` ⑥ resolveLine 负向矩阵（5 态 doctored pins）——14-01 内落地
-- [ ] `tests/version.test.mjs` ④ 内 currentLine 存在/值断言——14-01 内落地
+- [ ] pins.currentLine 存在/值断言 = 14-01 Task 2 内嵌 node 门（键面精确门）——14-01 内落地
 
 *（无独立新测试文件、无新框架——全部在既有 version.test.mjs 注册体内闭环。）*
 
