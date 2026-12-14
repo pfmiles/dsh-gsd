@@ -4,7 +4,7 @@
 // 六段注册:① 解析正样本(新方案 + 旧形态回归)② 非法判 null(排序病理 + 迁移前旧编码
 // + 新方案病理)③④ validateVersion 真值(新方案轴判定 → 分轴:新=matrix.gsd 轴 / 旧=
 // LEGACY_RELEASES 白名单)⑤ 白名单宇宙机器门(CHANGELOG 旧形态历史头 == 常量)
-// ⑥ resolveLine 负向矩阵(五态 fail-closed 全枚举)。
+// ⑥ resolveLine 负向矩阵(五态契约 + 退化输入全枚举:空串/纯空白/非 string/pins 缺失)。
 // parse=文法(双形态持久)、validate=策略(新=轴/旧=白名单)、resolveLine=行定位;
 // 单一实现 = build/lib/check-pins.mjs。本测试只消费导出、不复刻正则
 // （02-PATTERNS key_link:共享解析真值）。
@@ -92,11 +92,21 @@ test('⑤ 白名单宇宙机器门:LEGACY_RELEASES == CHANGELOG 旧形态历史�
   }
 })
 
-test('⑥ resolveLine 负向矩阵:五态 fail-closed 全枚举', () => {
+test('⑥ resolveLine 负向矩阵:五态契约 + 退化输入全枚举(空串/纯空白/非 string/pins 缺失 → null)', () => {
+  const pvNew = { gsd: '1.25.0', rev: 1, line: null }
   const base = { currentLine: '022', lines: { '022': { dsh: 'x' }, '023': { dsh: 'y' } } }
-  assert.equal(resolveLine({ gsd: '1.25.0', rev: 1, line: null }, base), '022', '① multi-line+currentLine→放行')
-  assert.equal(resolveLine({ gsd: '1.25.0', rev: 1, line: null }, { lines: base.lines }), null, '② currentLine 缺失→fail-closed')
-  assert.equal(resolveLine({ gsd: '1.25.0', rev: 1, line: null }, { currentLine: '999', lines: base.lines }), '999', '③ currentLine 悬空→纯函数返回指示键(main() 的 lines[<k>] 缺失才 exit 2)')
+  assert.equal(resolveLine(pvNew, base), '022', '① multi-line+currentLine→放行')
+  assert.equal(resolveLine(pvNew, { lines: base.lines }), null, '② currentLine 缺失→fail-closed')
+  assert.equal(resolveLine(pvNew, { currentLine: '999', lines: base.lines }), '999', '③ currentLine 悬空→纯函数返回指示键(main() 的 lines[<k>] 缺失才 exit 2)')
   assert.equal(resolveLine({ gsd: '1.24.0', rev: 1, line: '022' }, base), '022', '④ 旧形态直查')
-  assert.equal(resolveLine({ gsd: '1.25.0', rev: 1, line: null }, { currentLine: '022', lines: { '022': { dsh: 'x' } } }), '022', '⑤ 单行等价')
+  assert.equal(resolveLine(pvNew, { currentLine: '022', lines: { '022': { dsh: 'x' } } }), '022', '⑤ 单行等价')
+  // 退化输入全枚举(VER-02 fail-closed 分支面):空串/纯空白/非 string 一律 null,
+  // pins 整体缺失/为 null 也 null——resolveLine 只容「非空 string」键值。
+  assert.equal(resolveLine(pvNew, { currentLine: '' }), null, '⑥ currentLine 空串→fail-closed')
+  assert.equal(resolveLine(pvNew, { currentLine: '   ' }), null, '⑦ currentLine 纯空白→fail-closed')
+  assert.equal(resolveLine(pvNew, { currentLine: 22 }), null, '⑧ currentLine 非 string(数字)→fail-closed')
+  assert.equal(resolveLine(pvNew, { currentLine: {} }), null, '⑨ currentLine 非 string(对象)→fail-closed')
+  assert.equal(resolveLine(pvNew, undefined), null, '⑩ pins 缺失→fail-closed')
+  assert.equal(resolveLine(pvNew, null), null, '⑪ pins 为 null→fail-closed')
+  assert.equal(resolveLine({ gsd: '1.24.0', rev: 1, line: '022' }, undefined), '022', '⑫ 旧形态直查零 pins 依赖')
 })
