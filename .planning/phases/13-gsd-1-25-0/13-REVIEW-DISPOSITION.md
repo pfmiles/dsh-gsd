@@ -76,7 +76,7 @@ status: all_dispositioned
 | --- | --- |
 | `c865f48` | fix(13): WR-01(见上) |
 | `a8f14b6` | fix(13): WR-02(见上) |
-| `9c6e5a0`(本文件同波) | docs(13): code review artifacts — 13-REVIEW.md(clean) + 13-REVIEW-DISPOSITION.md |
+| `42c2203` | docs(13): code-review loop closed — 13-REVIEW.md(clean) + 13-REVIEW-DISPOSITION.md |
 
 ## Phase 14 承接注意点(check-pins 双形态门面 × VER-01/02 接口面)
 
