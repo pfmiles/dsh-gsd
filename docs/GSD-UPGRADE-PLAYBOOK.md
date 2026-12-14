@@ -33,7 +33,7 @@
 - **GitHub Release**:标题 = 纯版本号;正文 = 双语(中文段在前、英文段在后,内容镜像),按 `### Added / Changed / Fixed` 分类(没有的类不设空段);正文取 CHANGELOG 对应条目 + 英文镜像。
 - **dshmarket**:描述版本无关、不写版本号与可变数字;仅「核心能力新增」时才开描述 PR(例行版本变化不再触发)。
 - **发布树 sha**:= CI first-green 的 headSha,同一值贯穿 push/publish/Release(`--target`),简称 `CI_GREEN_SHA`。
-- **版本串**:`<gsd-ver>-<rev>.dsh<line>`;换 gsd-ver 时 rev 归 1;`dsh` 线号定宽 3 位,prerelease 不进版本串(DSH 线号若 >3 位,需一次性同改文法+pins 键+测试)。**`dsh<line>` 是手写的「发布行标签」,不从执行宿主自动探测**:在哪个 DSH 版本上执行指南都与后缀无关(字面源 = package.json + pins.json,机器只验证不生成)。新宿主版本(如 0.2.3)的正确消化 = 加进 pins.tested/matrix 实测备忘 + CI 真装跑绿;只有决定切换「目标发布行」时才改字面(旋转清单:package.json:3 / pins.json version+lines 键 / version.test.mjs 锚 / CHANGELOG 白名单,021 退役是先例)。
+- **版本串**:`<gsd-ver>-<rev>`;换 gsd-ver 时 rev 归 1;同 gsd-ver bug 修复时 rev 逐次 +1;prerelease 不进版本串。版本串**不含** DSH 发布行标签(自 1.25.0-1 起;更早版本为带 `.dsh<line>` 后缀的历史形态,按历史白名单放行)。发布行标签已内部化:目标发布行 = pins.json 顶层 `currentLine` + `lines.<key>` 纯代号键面;新宿主版本(如 0.2.3)的正确消化 = 加进 pins.tested/matrix 实测备忘 + CI 真装跑绿;切换目标发布行时只改 `currentLine`(版本串不变)并跑 `check-pins --offline` 全绿(改动清单:pins.json currentLine 单点 → check-pins (g)-(k) 复跑,line 标签由 currentLine 解析)——字面源 = package.json + pins.json,机器只验证不生成。
 
 ---
 
@@ -58,8 +58,8 @@
 1. canonical pack 双哈希核验(`node:crypto`,勿用管道类工具)→ `.build-cache/opengsd-gsd-core-<版本>.tgz` 落位(gitignored)→ `rm -rf .gsd-build-tmp` 防 staging 残留合并 → `build.mjs` 默认值 + 陈旧注释切换(版本锚 regex 行与历史叙事行零触碰)。
 2. 三档取件分档取证:① `GSD_TARBALL` / ② `.build-cache` / ④ 在线 `npm pack` 各证一次;④ 无完整性门,事后对残留 tgz 双哈希是唯一字节判据;缓存「临时移开 → 构建 → `;` 无条件归位 → 复算」单块串行(禁用 trap、禁用并发)。
 3. 版本全链同波锁步:pins.json(version + matrix.gsd 轴)→ package.json → tests 锚点(version.test、docs-consistency)→ CHANGELOG 新 dated 首条目(== pkg.version,历史零改写)→ compat-matrix.yml 七格字面 → BUILD.md 全员锚行 + canonical 表 + 实测数。
-4. `check-pins --offline` exit 0;旧版本串白名单宇宙 = CHANGELOG 历史 + version.test 回归样本,恰两文件。
-5. **计数旋转(仅当上游计数变化)**。build 拷贝机制是全树再生:上游新增/删除 skills 会**自动**进包、自动注入 adapter、自动成为 `/gsd-*`(无需手工加文件);hooks 树同理。但以下硬编码计数是 fail-closed 门,上游计数一变构建即 exit 2,必须同波旋转:`tests/run-gates.sh` gate C 的 skills 总数(现“72”,三处字面)、README 双语字面、BUILD.md 锚(76 树/N×1 锚)。F-1..F-9 锚普查表就是为点名这类字面而建的。
+4. `check-pins --offline` exit 0;旧形态版本串只由 check-pins.mjs 的 `LEGACY_RELEASES` 常量放行(恰等于 CHANGELOG 全部旧形态历史头,version.test 机器跨检恒定同步)。
+5. **计数旋转(仅当上游计数变化)**。build 拷贝机制是全树再生:上游新增/删除 skills 会**自动**进包、自动注入 adapter、自动成为 `/gsd-*`(无需手工加文件);hooks 树同理。但以下硬编码计数是 fail-closed 门,上游计数一变构建即 exit 2,必须同波旋转:`tests/run-gates.sh` gate C 的 skills 总数(现“73”,三处字面)、README 双语字面、BUILD.md 锚(76 树/N×1 锚)。F-1..F-9 锚普查表就是为点名这类字面而建的。
 6. **`"*"` 回缩断言是最大容忍度的机器门**:`check-pins` 里 `engines.dsh` 必须严格等于 `pins.json` 的 `dshRange`,且 `dshRange` 硬等 `"*"`(除 `"*"` 外一切形态 exit 2,收窄需先改断言本身)——任何把 `engines.dsh` 收窄成版本窗的改动会在本步被挡下;矩阵(cI 七格)只是实测备忘、不是闸,负向对照由 bridge-gate doctored fixture 承担。
 
 ### 阶段 D:回归与验证
@@ -106,7 +106,7 @@
 12. 散文数字(如路径改写面 N)要有机器锚(CHANGELOG↔BUILD 互锁 + build-smoke 对账),不写死抄数。
 13. 活体计数旧令牌会失语义:守卫锚随 :16 计数旋转,否则变死锚。
 14. 差异表每行 tier 必须与证据同级,未实测段显式声明(ON_CRASH 宿主段前例)。
-15. 版本串文法:`dsh(\d{3})` 定宽;rc 不入版本串;线号位数变更需文法+pins+测试三处同改。
+15. 版本串文法:`<gsd-ver>-<rev>`(rev 纯数字、≥1、无前导零;rc 不入版本串);旧形态只在 `LEGACY_RELEASES` 白名单内放行——文法+currentLine+测试三处同改的旧纪律现已收敛为 parseVersion + resolveLine 单实现点。
 
 ---
 
@@ -114,7 +114,7 @@
 
 1. **首步倒序**:先动 build.mjs 再补 notices → exit 2,却误读为「升级坏了」。
 2. **compat-matrix.yml 七格没同波换** → compat-matrix.test ② 红(「只差一个文件」型遗漏)。
-3. **旧版本串残留**:whitelist 宇宙仅 CHANGELOG 历史 + version.test 样本;BUILD.md 12 锚、docs-consistency 公文中漏翻/误翻。
+3. **旧版本串残留**:旧形态白名单 = `LEGACY_RELEASES` 恰等于 CHANGELOG 全部旧形态历史头(version.test 承保);README/BUILD 方案句之外零旧文法叙述——BUILD.md 锚、docs-consistency 公文中漏翻/误翻。
 4. **BUILD.md:16 活体计数**:本轮没加测试就不动;加了就同波转 :16 + ⑤ 令牌 + build-docs-rotation。
 5. **`rewrote paths in N files`**:N 必须实测;build-smoke 对账锚会红忘改的数字。
 6. **skip-pass 混淆**:前置(缓存/UAT_LIVE/宿主包)漂移后照抄上一轮数字——证据行必须当轮逐字抄录。
@@ -129,7 +129,7 @@
 
 | 问题 | 保障 | 机制 | 人工动作 | 承保边界 |
 | --- | --- | --- | --- | --- |
-| 上游新增 skills | ✔ 自动进包 | 构建全树再生(gitignored 产物树),新 skills 自动注入 adapter、自动成 `/gsd-*` | 旋转 hard-coded 计数:run-gates.sh gate C(现 72,3 处)、README 双语字面、BUILD.md 锚 | gate C 硬编码→不旋转则 exit 2 fail-closed(错也不是静默错) |
+| 上游新增 skills | ✔ 自动进包 | 构建全树再生(gitignored 产物树),新 skills 自动注入 adapter、自动成 `/gsd-*` | 旋转 hard-coded 计数:run-gates.sh gate C(现 73,3 处)、README 双语字面、BUILD.md 锚 | gate C 硬编码→不旋转则 exit 2 fail-closed(错也不是静默错) |
 | 上游新增宿主联动功能 | ✔ 可支持(有既定工程路径) | 差异扫描(F-1..F-9 + raw diff + hooks.json 字节比对)必发现;「宿主联动新特性」单独切 phase 做 DSH 方言等效(FileChanged→PostToolUse write\|edit 通道先例),或显式 defer 写承保面 | 分类决策 + 等效实现 + tier 证据 | DSH 宿主不存在的事件(如 PreCompact)只能等效或承保,无法原样 |
 | 发布版本真实可用、安装实测 | ✔ 保证(在实测矩阵内) | 10 步发布链;三腿内容对照保证发布字节;CI 七格 install-ok 在 6 个实测 DSH 版本上真装;uat-harness 一次性 profile 真装 + hooks 真跑;live 全量回归 | 证据逐字抄录、不伪装绿 | 未实测 DSH 版本安装放行但行为不保证(README 无闸声明叙事的另一半);第三方市场安装路径在工程闭环外 |
 | 最大安装版本容忍度 | ✔ 有机器门 | `check-pins` 回缩断言:`engines.dsh` === pins `dshRange` === `"*"`,任何收窄 exit 2;矩阵=实测备忘非闸 | 无(升级不碰 pins.lines 即继承) | 容忍度=安装放行,不等于行为保证(同上一行) |
@@ -140,3 +140,4 @@
 
 - **Phase 06(v2.0,1.20.1 → 1.23.0)**:代码先落地后的**举证轮**;tracked diff 极小(workflow 注释 + BUILD.md:201);tests 零新增(58 口径,活体计数联动代价);真实 gsdtest profile 重装复验;README 上下文预算章节与 hooks 桥接自持随轮定型。
 - **Phase 10(v2.1,1.23.0 → 1.24.0)**:阶段内**执行轮**;9 个 tracked 文件四波实翻;差异表 = 里程碑预研 387-file 清点 + F-1..F-9 锚普查 + raw diff 驱动 10-DIFFS(tier 标注);hooks 注册面零改动(上游 hooks.json 字节同);validate 追加 4 文件 12 条注册(→ 89)→ Phase 11 再 +10(→ 99);ON_CRASH 三段链判定、FileChanged 等效切给 Phase 11。
+- **Phase 13/14（v2.2：1.24.0 → 1.25.0 + 版本串简化）**：执行轮。13 轮：Plan A 最小文法共生提前（parseDeclaredVersion 门面 + (d)/(e) 双路径，parseVersion/validateVersion/(g)-(k) 不动）；计数旋转例外前置（build.mjs 内嵌 run-gates.sh 透传 ⇒ gate C 73 必须先转否则三档必死锁）；autopause 承保声明（tier=未实测）；六条计划内门矛盾按 CONTEXT 锁定决议裁决。14 轮：文法终稿（单解析器 parseVersion 双形态 + validateVersion 分轴：新=matrix.gsd 轴 / 旧=LEGACY_RELEASES 白名单恰等于 CHANGELOG 旧形态历史头）；pins.currentLine 显式行定位（唯键规则退役）；README 零版本串不变式在方案句改写中守恒；dshmarket 备料「72/1.20.1」两处滞后事实随轮校正（catalog yml 冻结——版本无关裁定）。
