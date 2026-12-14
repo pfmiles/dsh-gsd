@@ -9,7 +9,7 @@
 // 「路径改写面 X → Y 个文件」的 Y 机械联动，\d+ 任意放行已关闭）+ gates 行在位；
 // ③ canonical 表四锚：sha1 / sha512 / 2026-12-14 / 回滚命令；
 // ④ 历史回归文档保留：'1.20.1' 字样仍在（回归档叙事不可顺手动）；
-// ⑤ :16 活体计数行 '预期 89' 活体令牌与 prepack/test 的 '--test-concurrency=1' 令牌未被动。
+// ⑤ :16 活体计数行 '预期 102' 活体令牌与 prepack/test 的 '--test-concurrency=1' 令牌未被动。
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
