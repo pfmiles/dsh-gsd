@@ -20,8 +20,8 @@ dsh plugin --profile web add dsh-gsd
 
 ## 3. 可证事实清单
 
-- 72 个 `gsd-*` skills（包内 `skills/` 实测计数）。
-- GSD 引擎 `@opengsd/gsd-core` 1.20.1（`THIRD-PARTY-NOTICES.md` 记录 dist 校验值）。
+- 73 个 `gsd-*` skills（包内 `skills/` 实测计数）。
+- GSD 引擎 `@opengsd/gsd-core` 1.25.0（`THIRD-PARTY-NOTICES.md` 记录 dist 校验值）。
 - 双语 `meta.title` / `meta.description`（`locale/en.json`、`locale/zh.json`），文案与本条目的 `description.{en,zh}` 同源。
 - catalog 侧四检（源自目标仓 `contributing.md` 与 `scripts/check-submission.mjs`）：每 PR ≤3 条、根 `package.json` 声明 `dsh.bundle`、仓龄 ≥1 天、`awesome-lint` + site build 通过。
 

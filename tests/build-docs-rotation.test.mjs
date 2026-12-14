@@ -3,7 +3,8 @@
 // 沉淀为自动化测试）。
 //
 // 覆盖 UPG-01（构建契约文档面）与 UPG-03（文档联动面）：
-// ① 旋转计数：'1.24.0' 锚行零残留、'1.25.0' 锚 ≥ 11；
+// ① 旋转计数：'1.24.0' 恰 1 且恰为回滚示例全字面（回滚档携带上一引擎版本号是
+// IN-01 既定口径——14-01/14-02 FL-07 守卫旋转）、'1.25.0' 锚 ≥ 11；
 // ② :29 成功形态逐字（77 trees / N files / 73 total，N 与 CHANGELOG 当前条目
 // 「路径改写面 X → Y 个文件」的 Y 机械联动，\d+ 任意放行已关闭）+ gates 行在位；
 // ③ canonical 表四锚：sha1 / sha512 / 2026-12-14 / 回滚命令；
@@ -37,8 +38,9 @@ const count = (hay, needle) => {
   return n
 }
 
-test('① 旋转计数：1.24.0 锚零残留、1.25.0 锚 ≥ 11', () => {
-  assert.equal(count(BUILD, '1.24.0'), 0, '1.24.0 anchors must be fully rotated out of BUILD.md')
+test('① 旋转计数：1.24.0 恰 1 且恰为回滚全字面、1.25.0 锚 ≥ 11', () => {
+  assert.equal(count(BUILD, '1.24.0-1.dsh022'), 1, 'rollback example must be exactly 1.24.0-1.dsh022')
+  assert.equal(count(BUILD, '1.24.0'), 1, '1.24.0 may appear only as the rollback literal')
   assert.ok(count(BUILD, '1.25.0') >= 11, '1.25.0 anchors too few (want >= 11)')
 })
 
@@ -73,7 +75,7 @@ test('③ canonical 表四锚：sha1 / sha512 / 日期 / 回滚命令', () => {
     'canonical table lacks 1.25.0 integrity',
   )
   assert.ok(BUILD.includes('2026-12-14'), 'canonical table date not corrected to 2026-12-14')
-  assert.ok(BUILD.includes('dsh-gsd@1.25.0-1'), 'rollback example not rotated to dsh-gsd@1.25.0-1')
+  assert.ok(BUILD.includes('dsh-gsd@1.25.0-1'), 'upgrade example not rotated to dsh-gsd@1.25.0-1')
 })
 
 test('④ 历史回归文档保留：1.20.1 交叉核对叙事仍在本（勿动行）', () => {

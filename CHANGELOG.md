@@ -1,8 +1,8 @@
 # Changelog
 
 本文件记录 dsh-gsd 所有值得注意的变更。
-格式基于 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本方案为 `<gsd-ver>-<rev>.dsh<line>`。
-发布约定：每个发布对应一个与版本串逐字相同的 git tag（如 `1.20.1-1.dsh022`，**不加 v 前缀**）；GitHub Release 的正文直接取本文件对应条目。本阶段只把条目成文，Release 本体随首次发布在 Phase 5 执行。
+格式基于 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本方案为 `<gsd-ver>-<rev>`（自 `1.25.0-1` 起；更早版本为 `<gsd-ver>-<rev>.dsh<line>`，历史条目按原样保留）。
+发布约定：每个发布对应一个与版本串逐字相同的 git tag（如 `1.25.0-1`，**不加 v 前缀**）；GitHub Release 的正文直接取本文件对应条目。本阶段只把条目成文，Release 本体随首次发布在 Phase 5 执行。
 
 ## [Unreleased]
 

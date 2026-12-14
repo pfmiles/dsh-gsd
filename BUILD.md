@@ -170,20 +170,20 @@ npm view @opengsd/gsd-core@1.20.1 dist.integrity dist.shasum --registry=https://
 
 ## ⑨ 版本与 pin 对齐（Version & pin alignment，VER-02/HOOK-05 前置）
 
-插件版本号方案 `<gsd-ver>-<rev>.dsh<line>` 与桥接 pin 对齐的维护手续（ROADMAP SC2/SC4 文档位）。
+插件版本号方案 `<gsd-ver>-<rev>` 与桥接 pin / 内部行对齐的维护手续（ROADMAP SC2/SC4 文档位）。
 三层真源：**机器真源** [build/assets/pins.json](./build/assets/pins.json)（行↔pin 对照 / 矩阵轴值 / 期望 package version）→ **执行真值** package.json → **对照器** `build/lib/check-pins.mjs`（漂移 fail-closed exit 2）；README 的[版本号方案](../README.md)承载用户视角示例。
 
 | 字段 Field | 含义 Meaning | 示例 Example |
 | -- | -- | -- |
 | `gsd-ver` | 打包的 GSD Core 引擎版本 | `1.25.0`（`1.25.0-1` 前缀） |
-| `rev` | 修订号：同一 (gsd-ver, DSH 行) 对内从 1 起、逐次 +1（换 gsd-ver 或换行则归 1） | `1`（`1.25.0-1`） |
-| `dsh<line>` | DSH 发布行**去点**标签：dsh022 = DSH 0.2.2 行、dsh021 = DSH 0.2.1 行。rev 后须为独立数字 id（线号带点会产生 prerelease 排序病理） | `dsh022` |
+| `rev` | 修订号：同一 gsd-ver 内从 1 起、逐次 +1（bug 修复）；换 gsd-ver 归 1 | `1`（`1.25.0-1`） |
+| 内部行代号 | 工程内部键：pins.lines.<key> 纯代号（如 `022` = DSH 0.2.2 行），顶层 `currentLine` 指示当前行；**不进入版本串**（与宿主版本无机械关系） | `lines.022` + `currentLine: "022"` |
 
 行 ↔ pin 对照（**指针式说明**：三件桥接 pin 与 peer 范围的逐字值真源在 [build/assets/pins.json](./build/assets/pins.json) 的 `lines.<line>.bridge/.peer`，本表只陈述语义，不硬抄第二份）：
 
 | 行 Line | 定位 Position | engines.dsh 声明 Window | 矩阵格 Matrix cells |
 | -- | -- | -- | -- |
-| **022**（dsh022） | 发行行：DSH `pins.lines.022.dsh`（`dshRc` = 该 rev 实测对标宿主的备忘锚） | engines.dsh = `pins.lines.022.dshRange` = `"*"` 全量放行（任何 dsh 版本均可安装；check-pins (g) 等值夹逼 + `dshRange 回缩` 断言硬等 `"*"`） | 全 `expect: install-ok`：6 个 dsh 实测备忘格（`pins.tested` / `matrix.dsh` 六值 × `matrix.gsd[0]`）+ `lines.022.dsh` × `matrix.gsd[1]` 构建管线回归档格，共 7 格，零 reject 格 |
+| **022**（dsh022） | 发行行：顶层 `currentLine: "022"` 指示（行代号与版本串无机械关系；DSH `pins.lines.022.dsh`，`dshRc` = 该 rev 实测对标宿主的备忘锚） | engines.dsh = `pins.lines.022.dshRange` = `"*"` 全量放行（任何 dsh 版本均可安装；check-pins (g) 等值夹逼 + `dshRange 回缩` 断言硬等 `"*"`） | 全 `expect: install-ok`：6 个 dsh 实测备忘格（`pins.tested` / `matrix.dsh` 六值 × `matrix.gsd[0]`）+ `lines.022.dsh` × `matrix.gsd[1]` 构建管线回归档格，共 7 格，零 reject 格 |
 
 TL;DR —— check-pins 三种调用与升级回滚命令：
 
@@ -198,12 +198,12 @@ node build/lib/check-pins.mjs --offline
 node build/lib/check-pins.mjs --registry=https://registry.npmmirror.com
 
 # 升级 / 回滚 = 同命令换 exact 版本（prerelease 不参与 range 匹配，唯 exact 可安装）
-dsh plugin --profile web add dsh-gsd@1.20.2-1.dsh022   # 升级
-dsh plugin --profile web add dsh-gsd@1.25.0-1   # 回滚
+dsh plugin --profile web add dsh-gsd@1.25.0-1   # 升级
+dsh plugin --profile web add dsh-gsd@1.24.0-1.dsh022   # 回滚
 ```
 
-- **check-pins 退出语义**：0 = 全一致（`pins: all consistent (line dsh022)`）；1 = IO/解析失败；**2 = 校验失败（gate 口径）**——版本号格式、`dsh<line>` 行号不存在、package version ↔ pins.json 不等、engines.dsh 窗口串漂移、三件 pin 漂移、registry drift，文案逐项列明不动项。
-- **refresh 手续（实测备忘新增，替代 pin-per-rc 的逐行 pin 流程）**：① 新 dsh rc 发布后，在一次性 profile 上以 `dsh plugin add "file:$PWD"` 真装 + `row-probe` 实测；② 实测通过后把该 rc 写进 `pins.json` 的 `tested`（`@deepseek-ai/dsh`）与 `matrix.dsh` 轴；③ `check-pins` 复跑全绿（含篡改负向）；④ compat-matrix workflow 相应格保持全 `install-ok`；⑤ `(gsd-ver, 行)` 对 rev 递增，发新版本。改值永远先改 pins.json 单点，禁止在多处硬编码行号/版本（漂移面）。
+- **check-pins 退出语义**：0 = 全一致（`pins: all consistent (line dsh022)`——line = 顶层 currentLine 的解析行键（VER-02））；1 = IO/解析失败；**2 = 校验失败（gate 口径）**——版本号格式、currentLine 行定位缺失/悬空（lines[<key>] 不存在）、package version ↔ pins.json 不等、engines.dsh 窗口串漂移、三件 pin 漂移、registry drift，文案逐项列明不动项。
+- **refresh 手续（实测备忘新增，替代 pin-per-rc 的逐行 pin 流程）**：① 新 dsh rc 发布后，在一次性 profile 上以 `dsh plugin add "file:$PWD"` 真装 + `row-probe` 实测；② 实测通过后把该 rc 写进 `pins.json` 的 `tested`（`@deepseek-ai/dsh`）与 `matrix.dsh` 轴；③ `check-pins` 复跑全绿（含篡改负向）；④ compat-matrix workflow 相应格保持全 `install-ok`；⑤ 同 gsd-ver bug 修复 → rev +1；换 gsd-ver → rev 归 1；改目标发布行 = 翻转 pins.currentLine（版本串不变），发新版本。改值永远先改 pins.json 单点，禁止在多处硬编码行号/版本（漂移面）。
 - **matrix 轴语义**：dsh 轴 = `pins.matrix.dsh` 6 值 = `pins.tested` 六实测备忘格（全部 install-ok，无负向格；负向对照由 `tests/bridge-gate.test.mjs` 的 doctored fixture 机制回归承担）；gsd 轴 = `pins.matrix.gsd` 两项（`[0]` = 当前引擎、`[1]` = 上一版引擎，后者为构建管线回归档，且**只在 `lines.022.dsh` 一档保留**——其余五个 dsh 实测格均只带当前引擎）。**gsd 轴第二格是构建管线回归档（build-pipeline regression tier）**——它证明上一版引擎仍能走通 `build.mjs` 与 gates A/B/C（回滚能力），**不是支持声明**：README 不得据此声称支持上一版引擎（该格产物版本串仍是当前发布版本串、引擎却是上一版，本就不可能是发布物；`.build-cache/` 只按当前引擎版本存 tgz，故该格在 CI 必然走在线取件档——此判断出自本地取件逻辑、非 CI 实测）。逐字轴值真源是 [build/assets/pins.json](./build/assets/pins.json) 的 `matrix`，本节只陈述语义。**CI 状态**：历史 6 次 run 全绿均在旧矩阵（`gh run list` 实测，最新 run id 45939871087，2026-11-27T04:25:38Z）；七格矩阵首绿 run id 46504710895，2026-11-30T20:18:38Z，全 7 格 success（本次 push 后新矩阵 run；每格全量步实测 70 pass / 7 skip / 0 fail）；首次七格 run 46500263330 曾红于探针步（5 格嵌套 boot 缺判 + 2 格 pnpm 缺失），已由 `1da0b6a` 修复后以新 run 转绿（记档不抹掉）。
 
 ---

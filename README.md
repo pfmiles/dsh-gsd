@@ -70,7 +70,7 @@ dsh plugin --profile web add dsh-gsd
 ### 安装到指定 profile / 固定版本
 
 - 指定 profile（默认 web，可替换为其他 profile 名）:`dsh plugin --profile web add dsh-gsd`
-- 固定 / 回退:`dsh plugin --profile web add dsh-gsd@<version>`。版本号形态为 `<gsd-ver>-<rev>.dsh<line>`(`gsd-ver` = 打包的 GSD 引擎版本,`dsh<line>` = 适配的 DSH 发布行标签),仅在需要钉版本或回退时使用。占位版本 `0.0.0-stage` 不含任何功能,请勿安装。
+- 固定 / 回退:`dsh plugin --profile web add dsh-gsd@<version>`。版本号形态为 `<gsd-ver>-<rev>`(`gsd-ver` = 打包的 GSD 引擎版本,`rev` = 同一引擎版本内的修复修订号、从 1 起),仅在需要钉版本或回退时使用。占位版本 `0.0.0-stage` 不含任何功能,请勿安装。
 
 ### 环境要求
 
@@ -175,7 +175,7 @@ Disable it with a row config override (`id: gsd` → `config: { contextBudget: f
 ### Target a profile / pin a version
 
 - Target a profile (defaults to `web`; any other profile name works): `dsh plugin --profile web add dsh-gsd`
-- Pin / roll back: `dsh plugin --profile web add dsh-gsd@<version>`. Versions look like `<gsd-ver>-<rev>.dsh<line>` (`gsd-ver` = bundled GSD engine version, `dsh<line>` = the targeted DSH release-line label); use it only to pin or roll back. The placeholder `0.0.0-stage` ships no functionality — never install it.
+- Pin / roll back: `dsh plugin --profile web add dsh-gsd@<version>`. Versions look like `<gsd-ver>-<rev>` (`gsd-ver` = bundled GSD engine version, `rev` = fix revision within that engine version, starting at 1); use it only to pin or roll back. The placeholder `0.0.0-stage` ships no functionality — never install it.
 
 ### Requirements
 
