@@ -150,24 +150,26 @@ async function main() {
   // line:null 走唯键规则：pins.lines 恰一键才放行（多行 + 顶层指示字段 = Phase 14
   // VER-01/02，本 phase 不引入）。
   let line
+  let lineKey = pv.line
   if (pv.line === null) {
     const lineKeys = Object.keys(pins.lines)
     if (lineKeys.length !== 1) {
       finish(2, `check-pins: new-scheme version '${pkg.version}' requires exactly one pins.lines entry (multi-line + top-level indicator = Phase 14 VER-01/02)`)
     }
-    line = pins.lines[lineKeys[0]]
+    lineKey = lineKeys[0]
+    line = pins.lines[lineKey]
   } else {
     line = pins.lines[pv.line]
   }
   if (!line || typeof line !== 'object') {
-    finish(2, `check-pins: line dsh${pv.line} not present in pins.json lines (present: ${Object.keys(pins.lines).join(', ')})`)
+    finish(2, `check-pins: line dsh${lineKey} not present in pins.json lines (present: ${Object.keys(pins.lines).join(', ')})`)
   }
 
   // line-level schema: the declared line must carry a non-empty bridge object —
   // three-pin equality (i) and registry sampling (k) anchor on it; a missing /
   // malformed bridge must fail closed, not degenerate to a zero-iteration pass.
   if (!line.bridge || typeof line.bridge !== 'object' || Array.isArray(line.bridge) || Object.keys(line.bridge).length === 0) {
-    finish(2, `check-pins: line dsh${pv.line}.bridge missing or not a non-empty object — three-pin equality requires a bridge map`)
+    finish(2, `check-pins: line dsh${lineKey}.bridge missing or not a non-empty object — three-pin equality requires a bridge map`)
   }
   const bridge = line.bridge
 
@@ -175,7 +177,7 @@ async function main() {
 
   // (g) engines.dsh strictly equals pins.lines[line].dshRange → exit 2
   if (engines.dsh !== line.dshRange) {
-    finish(2, `check-pins: engines.dsh mismatch — package.json '${engines.dsh ?? '<missing>'}' vs pins.json dsh${pv.line}.dshRange '${line.dshRange}'`)
+    finish(2, `check-pins: engines.dsh mismatch — package.json '${engines.dsh ?? '<missing>'}' vs pins.json dsh${lineKey}.dshRange '${line.dshRange}'`)
   }
 
   // (h) engines.node strictly equals pins.node → exit 2
@@ -188,10 +190,10 @@ async function main() {
   // 两者漂移时"这版实测对标哪个 dsh"就没有单一真值了 → exit 2
   const dshRc = line.dshRc
   if (typeof dshRc !== 'string' || dshRc.trim() === '') {
-    finish(2, `check-pins: pins.json dsh${pv.line}.dshRc missing or not a non-empty string (对标实测宿主版本备忘,单一真值)`)
+    finish(2, `check-pins: pins.json dsh${lineKey}.dshRc missing or not a non-empty string (对标实测宿主版本备忘,单一真值)`)
   }
   if (dshRc !== line.dsh) {
-    finish(2, `check-pins: dshRc mismatch — pins.json dsh${pv.line}.dshRc '${dshRc}' vs dsh${pv.line}.dsh '${line.dsh}' (两者必须同为该行对标实测的宿主版本)`)
+    finish(2, `check-pins: dshRc mismatch — pins.json dsh${lineKey}.dshRc '${dshRc}' vs dsh${lineKey}.dsh '${line.dsh}' (两者必须同为该行对标实测的宿主版本)`)
   }
 
   // (h3) D-01 全量放行门禁：行改指后闸门按行读本包 manifest，engines.dsh 的唯一合法
@@ -199,7 +201,7 @@ async function main() {
   // 回缩——都是自相矛盾或语义回缩）→ 这里对 declared line 硬等 fail-closed，
   // 改策略时先改本断言 → exit 2
   if (line.dshRange !== '*') {
-    finish(2, `check-pins: dshRange 回缩 — dsh${pv.line}.dshRange '${line.dshRange}' vs '*' (D-01 全量放行后本仓唯一合法声明是 "*"，收窄声明需先改本断言)`)
+    finish(2, `check-pins: dshRange 回缩 — dsh${lineKey}.dshRange '${line.dshRange}' vs '*' (D-01 全量放行后本仓唯一合法声明是 "*"，收窄声明需先改本断言)`)
   }
 
   // (i) dependency key set and values strictly equal pins.lines[line].bridge —
@@ -264,7 +266,7 @@ async function main() {
     }
   }
 
-  console.log(`pins: all consistent (line dsh${pv.line})`)
+  console.log(`pins: all consistent (line dsh${lineKey})`)
 }
 
 // Side-effect-free import contract: main() runs only when this file IS the
