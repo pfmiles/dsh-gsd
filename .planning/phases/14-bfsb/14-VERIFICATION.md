@@ -114,3 +114,27 @@ overrides_applied: 0
 
 _Verified: 2026-12-14T09:20:00Z_
 _Verifier: phase14-executor（DSH 内联 verifier 角色独立复核——每波脚本从证据现场重推，证据 /tmp/gsd14-evidence/wave{1,2,3}-verifier-round.{sh,out}）_
+
+---
+
+## lead-verifier 独立复核轮（2026-12-14，判定者/执行者分离）
+
+**Verifier:** phase14-verifier（lead 直接委派的独立会话）。**Mode:** 全部判据从 git 现场与运行时现场重推，不采信执行者口述；未修改任何代码/文档（本附录节除外）；不 push、不 transition。证据：`/tmp/gsd14-evidence/leadverifier-npmtest.stdout`、`/tmp/gsd14-evidence/neg/{probe1,probe2a,probe2b,probe2c,probe2d}*.stdout`、`/tmp/gsd14-evidence/{checkpins-phase14.diff,base.mjs,now.mjs,...}`。
+
+1. **全量测试重跑**：`node --test --test-concurrency=1 tests/*.test.mjs` → **exit 0，ℹ tests 102 / pass 95 / fail 0 / skipped 7**；`✔ 真实构建 → 产物断言（77 树 / identity / 零 ~/.dsh / adapter 73×1 / hooks 桥接守卫）` 在场 = build-smoke 真跑未 skip。skip 7 逐条身份：live UAT opt-in（`DSH_UAT_LIVE is not 1`）③④⑤⑥⑦ ×5 + hook UAT opt-in ①② ×2——无任何 Phase 14 面的 skip。
+2. **check-pins 三形态**：`--offline` exit 0 + `pins: all consistent (line dsh022)`；非 offline（registry `npm view` 只读取样）exit 0 同输出。**负向探针**（/tmp/gsd14-evidence/neg/ 副本树，工作树零触碰）：① pins 删 `currentLine` → exit 2 `check-pins: pins.json currentLine missing or not a non-empty string (new-scheme line resolution, VER-02)`；②a version=`1.25.0`（无 rev）→ exit 2 `invalid version format '1.25.0' (must match <gsd-ver>-<rev>.dsh<line> e.g. 1.20.1-1.dsh022, or new-scheme <gsd-ver>-<rev> e.g. 1.25.0-1 — …)`（(d) 旧/新双形态文案）；②b version=`1.25.0-1.dsh999`（pins 不动）→ exit 2 `version mismatch — package.json '1.25.0-1.dsh999' vs pins.json version '1.25.0-1'`（fail-closed 层在版本等值、先于 (e) 触发）；补充 ②c `1.25.0-1.dsh99`（旧形态文法非法）→ (d) 双形态文案 exit 2；②d（pins.version 同步 dsh999）→ exit 2 `line dsh999 not present in pins.json lines (present: 022)`。五探针全部 fail-closed exit 2——(d)/(version 等值)/(e) 三级链全闭。
+3. **文法面独立复算**（现场 `node --input-type=module` import，9/9 PASS）：parse `1.25.0-1`→{gsd:'1.25.0',rev:1,line:null}、`1.24.0-1.dsh022`→{…,line:'022'}；validate 真值逐值 = [1.25.0-1 true, 1.24.0-1.dsh022 true, 1.23.0-1.dsh022 true, 1.22.0-1.dsh022 false, 1.25.0-2 true, 1.26.0-1 false]；`LEGACY_RELEASES` sort == CHANGELOG 旧形态历史头机器提取（4 值全同）；resolveLine 新形态→'022'。version.test 复跑 6/6 pass。
+4. **(g)(h)(h2)(h3)(i)(i2)(j)(k)/WR-06/三钉/engines.dsh "*" 守恒**：`git diff 083dacc..HEAD -- build/lib/check-pins.mjs` = **恰 3 hunk**（parse/策略/(d)/(e) 域）；`// (g) engines.dsh` 锚起至 EOF 与 083dacc **逐字节一致**（含 (g)-(k)、成功行、main() 导入契约尾）；`matrixTraceability` 函数逐字节一致；受保护字面 9 条全部 count≥1（源字节单反斜杠形态 count==1）。pins.json diff = **唯一新增** `"currentLine": "022"` 一行（lines.022.* 值结构 == 13 轮同值）；package.json 全相位零 diff ⇒ `engines.dsh "*"` 守恒。
+5. **BUILD.md:16/⑤ 计数自恰**：机器实算 tests/*.test.mjs 顶层注册 = **102** == BUILD.md:16「预期 102」×1 /「102/102」×1（「预期 99」「99/99」清零）== ⑤ 断言 '预期 102' ×1 == npm 实测 ℹ tests 102；docs-consistency ⑯ 自实算在本轮重跑中绿（其内部独立实现同口径计数）。SUMMARY 行数 28/23/22 ✓。
+6. **计划内门裁决 5 条——独立取向（5/5 认可）**：
+   - ① `^预期 [0-9]+` 提取锚空转：实测 BUILD.md 以「预期」开头行 = **0**（该锚必然空提取）→ **认可**；意图面由 ⑯ 恒在每次全量 run 自实算背书（本轮绿现场见证），未改 BUILD.md 行结构、未改计划文件。
+   - ② bash 双反斜杠超编：双面复现——计划字面（grep 2 反斜杠）=**0**、源字节（1 反斜杠）=**1**、其余 8 条字面 verbatim 全绿 → **认可**（放行基于源字节形态在场的实事，非凑断言）。
+   - ③ `tail -4` 口径：实测末 4 行 = cancelled/skipped/todo/duration（node 报告器顺序使然）→ **认可**全流 ℹ pass/fail grep + exit 0 替代；终态 exit 0 / fail 0 由本轮独立复跑承证。
+   - ④ 14-03 §2 自含旧串改述：现场句 = 「…自 1.25.0-1 起;更早版本为带 `.dsh<line>` 后缀的历史形态,按历史白名单放行」——完整旧串字面退场（pb-old-scheme==0 真门成立）、`<gsd-ver>-<rev>` 前缀语义同句内已具、白名单放行口径保留、条目其余字面逐字 = **语义等价的诚实改述，认可**（SUMMARY:20 已注记）。
+   - ⑤ build-docs-rotation ⑤ 令牌 2/0 实况：全相位 diff 仅 `'预期 99'→'预期 102'` 断言值旋转 + 消息父注去重（消息不再重复令牌字面，断言值不动）；当前 '预期 99'=0 / '预期 102'=1，门 E==0 ∧ F==1 verbatim 成立 → **认可**。
+7. **白名单宇宙/文档面**：tracked 全仓 `1.24.0-1.dsh022` 命中 = BUILD.md ×1（:202 回滚示例）、CHANGELOG ×3（:15/:17/:27 历史面）、check-pins ×1（:45 LEGACY_RELEASES 定义）、tests/build-docs-rotation ×1（:42 守卫字面）、tests/version.test ×2（:62/:74 回归样本）——全部在设计面；README 零具体版本串（新方案句 2 / 老句 0 / `0.0.0-stage` 2）。BUILD §⑨ 门全绿（老方案句 0、`dsh<line>` 词 0、currentLine 6、升级/回滚示例各恰 1、`1.24.0` 恰 1 且恰为回滚全字面、`(line dsh022)` 恰 1、1.20.1 历史 11）。CHANGELOG 全相位 diff 恰 1 hunk 起点 ≤6、`## [` 头 6 守恒、四旧形态头逐个在场。playbook 全套门绿（旧方案句/线号定宽/旋转清单/021 先例/旧白名单双句/`dsh(\d{3})` 教训全 0；currentLine 6、LEGACY_RELEASES 4、换 gsd-ver rev 归 1 句 1；两处 72 清零 + 73 双形态各 ≥1；铁律 14 关键字逐条 ≥1；附录第三段恰 1、前两段恰 2、零「已发布 1.25.0-1」）。PROJECT 门全绿（状态句 1、(gsd-ver, 行) 0、currentLine 翻转 1、v2.2 2/3==1 且 1/3==1、进行中 0）。dshmarket 两行校正 + catalog yml/oldrepo-link 零 diff。
+8. **digest/covered 自洽**：`gsd_run query verification.status .planning/phases/14-bfsb --pick status` = **passed**；final-fingerprint digest == frontmatter；执行波足迹 1b1267c（7 文件）/415336c（7）/ba23676（2）/51903d0（本报告）恰为 covered_files 17 张面孔，无 covered 文件之外的动作、无非法变更。
+
+**独立 Verdict：通过（全部判据认可；无发现需回归的差异；无问题清单）。**
+
+**Lead 备查两则（不阻断）**：① probe2b 的 fail-close 实际触发层 = version-mismatch（(d) 双形态文案只在文法非法串触发），三级链整体仍全部 fail-closed exit 2——记录实际触发层供阅；② 本追加节改变 14-VERIFICATION.md 字节，与其旧 fingerprint 不再自洽（frontmatter status/digest 按令未动），需 lead/orchestrator 重跑 `verification.fingerprint` 刷新后 status 复核。
