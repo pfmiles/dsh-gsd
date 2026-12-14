@@ -27,7 +27,7 @@
 - VER-04 顺序（用户裁定）：**实现完成后**（VER-01..03 落地后）更新 `docs/GSD-UPGRADE-PLAYBOOK.md`——§2 版本串条目改新文法、删除「换行旋转」清单、补入本轮新经验。
 
 ### Decided autonomously
-- [pins 字段名] Q: "顶层当前行指示字段叫什么?" → Selected: "`line`（string，值 == 某个 `lines` 键名，如 \"022\"）" — 单 JSON 键 + check-pins 读点全在 REPO 内，改名成本≈0。
+- [pins 字段名] Q: "顶层当前行指示字段叫什么?" → Selected: "`currentLine`（string，值 == 某个 `lines` 键名，如 \"022\"；与 Phase 13 研究面命名一致）" — 单 JSON 键 + check-pins 读点全在 REPO 内，改名成本≈0。
 - [实现载体] Q: "文法重写在哪个模块?" → Selected: "`build/lib/` 下现有版本解析/校验实现（check-pins 与 version.test 共用面），以测试先行驱动" — 纯模块内重构，可回滚。
 - [切分] Q: "四个需求切几个 plan?" → Selected: "VER-01/VER-02 合一个实现 plan（14-01，文法+pin 解耦互锁）、VER-03 文档面单独一个 plan（14-02）、VER-04 playbook 收口单独一个 plan（14-03，必须在 14-01/02 完成后）" — 纯编排，调整无代码代价。
 
