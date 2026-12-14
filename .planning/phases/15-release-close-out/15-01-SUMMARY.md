@@ -26,7 +26,7 @@ requirements-completed: [PUB-01]
 - ③ build-smoke 2/0/0;④ row-probe exit 0 + `row-probe: all 2 rows load under dsh 0.2.2-rc.5`;⑤ plugin-boot+bridge 5 tests/5 pass/0 fail;⑥ pack-contents 4/4/0;⑦ naming-check: PASS(文法双形态 + 策略层拒绝 hybrid,lead 修订 9babc70;发布门不接线 validateVersion);⑧ prepack 单次 exit 0 + gates + 77 trees + 73 total + fail 0。
 
 ## 三、候选自证(唯一字节源 = ⑧ 单次 prepack)
-- `/tmp/gsd15-evidence/dsh-gsd-1.25.0-1.tgz`:sha1=`d1b6b4c8de1e3fd2ccb48f62e37d2a5266c21260`、sha512=`d23b295dacc7769eda8873d4b4b4ec3444c4354dd54db9cf80c88eec6610383fa365213a1cfb4228af4e2adb91c5569e8e6645679b577c8e91d82e615e58369e`(candidate.shas 40/128);entries=1002、top-level=15;`dry-run-interlock: PASS (1002 paths both sides)`。
+- `/tmp/gsd15-evidence/dsh-gsd-1.25.0-1.tgz`:sha1=`c1818d3ac65a3c02b85ddf04fa339d3732708aea`、sha512=`0f95fb21fbb1dc6fd8ea3fe8a8e36303b6ae85ae21047c73eb2517a2d47ab4359b2a01c9de90a872520854255aedbcb1b476cb9b2fba84777f896b40de3cff1d`(candidate.shas 40/128 = 权威;verify 复跑 prepack 覆盖旧候选,以本值为准);entries=1002、top-level=15;`dry-run-interlock: PASS (1002 paths both sides)`。
 - ⑦ profile 六庭全 PASS(07-profile-probe.log):dump gsd/gsd-hooks-bridge 各 1;installed 1.25.0-1;skills 73;gsd-core/VERSION 1.25.0 + runtime-identity 双锚(`@opengsd/gsd-core`,`version":"1.25.0"`);tool-surface 六键+注册函数;hook live probe PostToolUse + GSD config reloaded + runtime: standard。真实 ~/.dsh 指纹 home-before.fp 前/后相等;仓内零 tgz。
 
 ## 四、BUILD.md:16 旋转(预测→实测→回填)
@@ -40,7 +40,7 @@ requirements-completed: [PUB-01]
 1. Task1 头部注释第 4 行改词(plan 字面 4 token vs verify 门恰 3,按 verify 门)。2. BUILD.md:87 改词避让 build-docs-rotation ①「1.24.0 恰 1」。3. ④ 用 `--prefix` 旗标——npm 12 静默忽略 npm_config_prefix 环境形态(实测)。4. ⑦ 按 lead 修订文法/策略双层。5. profile ⑤ 先向判据 home 从 registry 装回声明 peer @deepseek-ai/dsh-tools@0.2.2-rc.5(宿主方言复位;生产 web profile 同层同样由宿主运行时供)。6. 仓内零 tgz 扫描豁免 .build-cache/.gsd-build-tmp(gitignore 第 3/9 行;tracked tgz=0)。
 
 ## 证据册
-`/tmp/gsd15-evidence/`(43 文件,index.sha sha256 自索引):00-ready-state / 01-check-pins / 02-full-suite / 02-skip-identity / 03-build-smoke / 04-row-probe / 05-plugin-boot / 06-pack-contents / 07-profile-probe / 08-prepack / 09-purity-rehearsal / 10-rotation-rerun / 11-fix-probes / candidate.* / dryrun.* / gate-order / home-before.fp / task{1,2,3}-*.sh + verify.out。可 grep/sha256 核可重跑;全部不入 git。
+`/tmp/gsd15-evidence/`(47 文件含 index.sha,index.sha 46 行 sha256 自索引):00-ready-state / 01-check-pins / 02-full-suite / 02-skip-identity / 03-build-smoke / 04-row-probe / 05-plugin-boot / 06-pack-contents / 07-profile-probe / 08-prepack / 09-purity-rehearsal / 10-rotation-rerun / 11-fix-probes / candidate.* / dryrun.* / gate-order / home-before.fp / task{1,2,3}-*.sh + verify.out。可 grep/sha256 核可重跑;全部不入 git。
 
 ## 15-02 接力
 候选字节无缺口;风险面见向 lead 的报告(CI 未跑 → CI_GREEN_SHA 代偿口径;④ --prefix、⑤ peer 复位已固化于可重跑脚本)。
