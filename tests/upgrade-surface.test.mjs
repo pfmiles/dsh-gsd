@@ -2,11 +2,11 @@
 // 10-04 Task 2/Task 3 的 registry 面与 72==72 计数沉淀为自动化测试）。
 //
 // ① registry 面（UPG-02 M-3 复证）：config/gsd-hooks.json 为 DSH 派生注册面，
-//    解析合法、hooks 非空、零 cursor/statusline 注册引用——1.24 上游新增的两个
-//    hook 不产生 DSH 桥接消费面（10-DIFFS 超集判定）；
-// ② 72 skills == 72 commands（UPG-04）：built skills/ 树的 SKILL.md 计数与
-//    `^name: gsd-` 计数等值且均 72——取名脱钩/技能增删即红；
-//    全量构建路径（build-smoke 真跑）另有 adapter 72×1 断言，本文件提供
+//    解析合法、hooks 非空、零 cursor/statusline 注册引用——1.25 上游新增的
+//    autopause hook 不产生 DSH 桥接消费面（13-DIFFS 承保判定）；
+// ② 73 skills == 73 commands（UPG-04）：built skills/ 树的 SKILL.md 计数与
+//    `^name: gsd-` 计数等值且均 73——取名脱钩/技能增删即红；
+//    全量构建路径（build-smoke 真跑）另有 adapter 73×1 断言，本文件提供
 //    build-smoke 因冷克隆 skip 时的廉价静态计数层。
 // 产物树缺席（冷克隆未构建）时按 WR-02 惯例 skip 并说明。
 import { test } from 'node:test'
@@ -45,7 +45,7 @@ test('① registry 面：形状合法、消费面只经 run.cjs wrapper、零 cu
   assert.ok(!/cursor|statusline/i.test(raw), 'registry must stay free of cursor/statusline hook references (upgrade zero-change face)')
 })
 
-test('② 72 skills == 72 commands：built skills/ 计数守恒', (t) => {
+test('② 73 skills == 73 commands：built skills/ 计数守恒', (t) => {
   if (!existsSync(SKILLS)) {
     t.skip('product tree not built (run `node build.mjs`) — skills counting needs the built tree')
     return
@@ -61,6 +61,6 @@ test('② 72 skills == 72 commands：built skills/ 计数守恒', (t) => {
       if (/^name: gsd-/m.test(head)) names += 1
     }
   }
-  assert.equal(files, 72, 'skill file count drifted from 72 (skill added/removed outside the upgrade plan)')
-  assert.equal(names, 72, 'SKILL `^name: gsd-` count drifted from 72 (name/front-matter decoupled)')
+  assert.equal(files, 73, 'skill file count drifted from 73 (skill added/removed outside the upgrade plan)')
+  assert.equal(names, 73, 'SKILL `^name: gsd-` count drifted from 73 (name/front-matter decoupled)')
 })

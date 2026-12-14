@@ -4,12 +4,12 @@
 
 **给 DeepSeek Harness 一条命令装上 GSD —— 规格驱动的 AI 编码工作流。**
 
-GSD(Spec-Driven Development)是一套规格驱动的 AI 编码工作流:72 个 skills、一套工作流引擎、一层守卫 hooks。它最初为 Claude Code 打造;dsh-gsd 把它移植为 DeepSeek Harness(DSH)的**原生插件**,并补齐了 Claude Code 版所依赖、而 DSH 环境缺失的基础设施,让 GSD 的功能与体验在 DSH 上与 Claude Code 版拉齐。
+GSD(Spec-Driven Development)是一套规格驱动的 AI 编码工作流:73 个 skills、一套工作流引擎、一层守卫 hooks。它最初为 Claude Code 打造;dsh-gsd 把它移植为 DeepSeek Harness(DSH)的**原生插件**,并补齐了 Claude Code 版所依赖、而 DSH 环境缺失的基础设施,让 GSD 的功能与体验在 DSH 上与 Claude Code 版拉齐。
 
 ## 为什么用 dsh-gsd
 
 - **DSH 原生插件**。经 DSH 插件管理器安装、升级、禁用与卸载;所有内容都在插件包内,不写你的 DSH 配置与 home 目录内容;卸载即无痕。
-- **完整移植 GSD**。72 个 `gsd-*` skills、GSD 引擎与全部守卫 hooks 随包自带(16 个守卫/状态 + 1 个配置热重载,共 17 个 hook),Claude Code 版的拦截纪律原样生效。
+- **完整移植 GSD**。73 个 `gsd-*` skills、GSD 引擎与全部守卫 hooks 随包自带(16 个守卫/状态 + 1 个配置热重载,共 17 个 hook),Claude Code 版的拦截纪律原样生效。
 - **一条命令安装,裸名即最新版**:
 
   ```bash
@@ -17,7 +17,7 @@ GSD(Spec-Driven Development)是一套规格驱动的 AI 编码工作流:72 个 s
   ```
 
   无需脚本、无需手工步骤、无需全局 npm 包;升级 = 重跑同一条命令。
-- **开箱即用**。重启后 72 个 skills 立即出现在会话 skill 目录,`/gsd-health` 一键自检,`/gsd-new-project`、`/gsd-quick`、`/gsd-next` 直接上手。
+- **开箱即用**。重启后 73 个 skills 立即出现在会话 skill 目录,`/gsd-health` 一键自检,`/gsd-new-project`、`/gsd-quick`、`/gsd-next` 直接上手。
 
 ## 快速开始
 
@@ -28,7 +28,7 @@ dsh plugin --profile web add dsh-gsd
 # 2. 重启 dsh(或目标 profile 的服务)即生效
 ```
 
-装好后,像平常一样对话即可——72 个 `gsd-*` skills 全程驱动规划、执行、验证与审计:
+装好后,像平常一样对话即可——73 个 `gsd-*` skills 全程驱动规划、执行、验证与审计:
 
 ```
 /gsd-health      自检
@@ -83,7 +83,7 @@ dsh plugin --profile web add dsh-gsd
 
 ### 与 Claude Code 版的差异(已经很小)
 
-功能面已与 Claude Code 版对齐:全部 72 个 skills、GSD 引擎、守卫 hooks 与上下文预算纪律都在 DSH 上完整工作。仅存的差异都属于边缘情况,不影响日常使用;
+功能面已与 Claude Code 版对齐:全部 73 个 skills、GSD 引擎、守卫 hooks 与上下文预算纪律都在 DSH 上完整工作。仅存的差异都属于边缘情况,不影响日常使用;
 
 - **hooks**:全部守卫与时序 hooks 完整生效(SessionStart / PreToolUse / PostToolUse / SubagentStop / Stop,14 个触发组、17 个 hook)。仅 `PreCompact`(压缩前更新上下文状态)不触发;`FileChanged`(编辑 `config.json` 热重载)经 PostToolUse `write|edit` 通道等效生效(会话内模型的每次 write|edit 命中 `config.json` 时热重载并注入「GSD config reloaded」摘要);压缩后的上下文水位由 `read_context_budget` 直读宿主真实读数,`PreCompact` 缺口的影响已被覆盖大半。盲区:会话外直改(外部编辑器 / bash 直改 `config.json`)不经历该通道(宿主没有 file-watch 事件)、不触发热重载。该摘要由文件命中触发,不推断写入工具成败。
 - **命令命名**:Claude Code 版是 `gsd:xxx` 斜杠命令与 `gsd-*` skills 双形态、一一对应;DSH 上以 `/gsd-*` 直接使用同一批能力,仅名称形态不同。
@@ -109,12 +109,12 @@ MIT,见 [LICENSE](./LICENSE)。含上游内容:GSD Core (MIT, © 2026 Open GSD)�
 
 **GSD for DeepSeek Harness, one command away.**
 
-GSD (Spec-Driven Development) is a spec-driven AI coding workflow: 72 skills, a workflow engine, and a layer of guard hooks. Originally built for Claude Code, dsh-gsd ports it as a **native DeepSeek Harness (DSH) plugin** — and fills in the infrastructure the Claude Code edition depends on that DSH lacks, bringing GSD's features and experience on DSH in line with Claude Code.
+GSD (Spec-Driven Development) is a spec-driven AI coding workflow: 73 skills, a workflow engine, and a layer of guard hooks. Originally built for Claude Code, dsh-gsd ports it as a **native DeepSeek Harness (DSH) plugin** — and fills in the infrastructure the Claude Code edition depends on that DSH lacks, bringing GSD's features and experience on DSH in line with Claude Code.
 
 ## Why dsh-gsd
 
 - **A native DSH plugin.** Installed, upgraded, disabled, and removed through DSH's plugin manager; everything ships inside the plugin package — nothing is written to your DSH config or home directory; removal leaves no trace.
-- **A complete GSD port.** All 72 `gsd-*` skills, the GSD engine, and all guard hooks ship inside the package (16 guard/state + 1 config-reload hook, 17 in total), so the Claude Code edition's guard discipline applies unchanged.
+- **A complete GSD port.** All 73 `gsd-*` skills, the GSD engine, and all guard hooks ship inside the package (16 guard/state + 1 config-reload hook, 17 in total), so the Claude Code edition's guard discipline applies unchanged.
 - **One-command install; the bare name is always the latest:**
 
   ```bash
@@ -122,7 +122,7 @@ GSD (Spec-Driven Development) is a spec-driven AI coding workflow: 72 skills, a 
   ```
 
   No scripts, no manual steps, no global npm packages; upgrading is re-running the same command.
-- **Works out of the box.** After a restart the 72 skills appear in the session skill catalog; `/gsd-health` self-checks, `/gsd-new-project`, `/gsd-quick`, and `/gsd-next` get you going.
+- **Works out of the box.** After a restart the 73 skills appear in the session skill catalog; `/gsd-health` self-checks, `/gsd-new-project`, `/gsd-quick`, and `/gsd-next` get you going.
 
 ## Quick Start
 
@@ -133,7 +133,7 @@ dsh plugin --profile web add dsh-gsd
 # 2. Restart dsh (or the target profile's service) — done.
 ```
 
-From there, just talk to your agent as usual — the 72 `gsd-*` skills drive planning, execution, verification, and auditing:
+From there, just talk to your agent as usual — the 73 `gsd-*` skills drive planning, execution, verification, and auditing:
 
 ```
 /gsd-health      self-check
@@ -188,7 +188,7 @@ Releases are frequent (tracking GSD and DSH release cadence); the readme does no
 
 ### Differences from the Claude Code edition (already minimal)
 
-Functionality is on par with the Claude Code edition: all 72 skills, the GSD engine, the guard hooks, and the context-budget discipline work fully on DSH. What remains are edge differences that do not affect day-to-day use:
+Functionality is on par with the Claude Code edition: all 73 skills, the GSD engine, the guard hooks, and the context-budget discipline work fully on DSH. What remains are edge differences that do not affect day-to-day use:
 
 - **Hooks**: every guard and timing hook runs in full (SessionStart / PreToolUse / PostToolUse / SubagentStop / Stop — 14 trigger groups, 17 hooks). Only `PreCompact` (update context state before compaction) does not fire; `FileChanged` (hot-reload on `config.json` edits) takes effect equivalently through the PostToolUse `write|edit` channel (every in-session write|edit that hits `config.json` hot-reloads and injects a "GSD config reloaded" summary); post-compaction context levels come from `read_context_budget` reading the host's real meter, which covers most of the `PreCompact` gap. Blind spot: direct edits outside the session (external editors / bash changing `config.json`) bypass the channel (the host has no file-watch events) and do not trigger the reload. The summary fires on the file hit alone, and does not judge whether the write itself succeeded or was blocked.
 - **Command naming**: the Claude Code edition ships `gsd:xxx` slash commands and `gsd-*` skills one for one; on DSH the same abilities are used directly as `/gsd-*` — only the name shape differs.

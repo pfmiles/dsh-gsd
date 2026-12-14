@@ -8,7 +8,7 @@
 // .gsd-build-tmp/fakehome) → 4-tree whitelist capture (skills/gsd-* + gsd-core
 // + hooks + scripts; config/ comes from the committed canonical template
 // build/assets/gsd-hooks.json; settings.json / agents / .gsd-* are NEVER
-// copied) → staging-root-based path rewrite → DSH adapter-note injection (72
+// copied) → staging-root-based path rewrite → DSH adapter-note injection (73
 // SKILL.md) → dual gates (product version / residual absolute paths / adapter
 // counts).
 //
@@ -316,8 +316,8 @@ async function fetchEngine(GSD_VERSION, WORK) {
 // inject → gates.
 // ---------------------------------------------------------------------------
 async function main() {
-  // ① GSD_VERSION（默认 1.24.0；格式强校验）
-  const GSD_VERSION = env('GSD_VERSION') || '1.24.0'
+  // ① GSD_VERSION（默认 1.25.0；格式强校验）
+  const GSD_VERSION = env('GSD_VERSION') || '1.25.0'
   if (!/^\d+\.\d+\.\d+$/.test(GSD_VERSION)) {
     finish(2, `build: invalid GSD_VERSION '${GSD_VERSION}' (must match \\d+\\.\\d+\\.\\d+)`)
   }
@@ -417,7 +417,7 @@ async function main() {
   // `$DSH_HOME` / `${CLAUDE_PLUGIN_ROOT}` 归一化（该文件在 gsd-core/ 这棵被重写的树里）。
   // 它是**整文件覆盖**、不是路径改写：`rewrites` 那张表做的是 from→to 前缀替换，用它
   // 打补丁会在上游重排缩进/引号时静默失效。代价是钉住上游内容，告诫写在覆盖件文件头。
-  // **不递增 `counters.copied`**：`copied N trees` 的 76（72 skills + gsd-core + hooks +
+  // **不递增 `counters.copied`**：`copied N trees` 的 77（73 skills + gsd-core + hooks +
   // scripts + config/gsd-hooks.json）只是 BUILD.md 成功形态的声明口径，真实输出从未
   // 与声明对账（build-smoke ② 断 4 树存在性、①′ 只对账 rewrite 数），不是「加一即红」；
   // 上面 hooks 适配器那次拷贝是同样的先例。`gsd-core/bin/lib/` 已由 ⑤ 的捕获建好，
@@ -444,7 +444,7 @@ async function main() {
   // ⑧ gates (A/B/C) via the shared script — runs BEFORE staging cleanup so a
   // failed gate leaves the staging tree for forensics; the script owns the
   // scan semantics (gate A 双锚 version cross-check / gate B 三段式
-  // machine-coupling scan / gate C 72×1 adapter count), and build merely
+  // machine-coupling scan / gate C 73×1 adapter count), and build merely
   // propagates its exit code verbatim (1→IO-style, 2→gate, blocking prepack).
   const gates = spawnSync('bash', [join(root, 'tests', 'run-gates.sh')], {
     cwd: root,
@@ -457,7 +457,7 @@ async function main() {
     process.exit(gates.status)
   }
 
-  // ⑨ exit 0: clean staging + fakehome; last line keeps the "skills (72 total)" marker
+  // ⑨ exit 0: clean staging + fakehome; last line keeps the "skills (73 total)" marker
   await rm(STAGING, { recursive: true, force: true })
   await rm(FAKEHOME, { recursive: true, force: true })
   finish(0, `build: fetched @opengsd/gsd-core@${GSD_VERSION}, copied ${counters.copied} trees, rewrote paths in ${counters.rewritten} files, injected notes into ${counters.notes} skills (${skillNames.length} total)`)

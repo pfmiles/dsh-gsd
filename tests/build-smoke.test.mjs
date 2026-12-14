@@ -1,8 +1,8 @@
 // tests/build-smoke.test.mjs — 产物断言（一次真实 pack→stage→gate 循环，wave 级）。
 //
-// 覆盖 plan 01-02 Task 3 五组断言：真实构建成功、76 棵树与 scripts/ 固化
+// 覆盖 plan 01-02 Task 3 五组断言：真实构建成功、77 棵树与 scripts/ 固化
 // （SKIL-03 的 MODULE_NOT_FOUND 回归防线）、identity JSON、INST-02 build 侧
-// 零 '~/.dsh' 字面量、SKIL-04 adapter 72×1（均恰一注入标记）。
+// 零 '~/.dsh' 字面量、SKIL-04 adapter 73×1（均恰一注入标记）。
 // 01-validate-phase 审计追加 ⑥⑦⑧ 三组：hooks 桥接 fail-open 回归防线
 // （01-03 Task 2 / 2d45fac）机器化 —— wrapper 逐字节重放 + registry 经
 // wrapper 调度 + 注册命令行组件级 .env 拦截/放行契约。
@@ -54,7 +54,7 @@ const canBuild = (() => {
   }
 })()
 
-test('真实构建 → 产物断言（76 树 / identity / 零 ~/.dsh / adapter 72×1 / hooks 桥接守卫）', { timeout: 420000 }, (t) => {
+test('真实构建 → 产物断言（77 树 / identity / 零 ~/.dsh / adapter 73×1 / hooks 桥接守卫）', { timeout: 420000 }, (t) => {
   if (!canBuild) {
     t.skip(`full-build smoke requires warm ${CACHE_TGZ} or registry access — neither available (offline cold clone)`)
     return
@@ -97,11 +97,11 @@ test('真实构建 → 产物断言（76 树 / identity / 零 ~/.dsh / adapter 7
     )
   }
 
-  // ② 76 棵树：skills/ 过滤 ^gsd- 后恰 72 + 其余 4 树显式固化断言。
+  // ② 77 棵树：skills/ 过滤 ^gsd- 后恰 73 + 其余 4 树显式固化断言。
   //    口径继承 01-01：1.20.1 staged 树无 gsd-core/package.json，版本锚点为
   //    gsd-core/VERSION（gsd-core/package.json 断言在该版本上不可成立）。
   const skillDirs = readdirSync(join(ROOT, 'skills')).filter((e) => e.startsWith('gsd-'))
-  assert.equal(skillDirs.length, 72, 'expected 72 gsd-* skill trees')
+  assert.equal(skillDirs.length, 73, 'expected 73 gsd-* skill trees')
   for (const p of [
     ['gsd-core', 'VERSION'],
     ['scripts', 'fix-slash-commands.cjs'], // scripts/ 固化防线（SKIL-03 MODULE_NOT_FOUND 回归）
@@ -127,7 +127,7 @@ test('真实构建 → 产物断言（76 树 / identity / 零 ~/.dsh / adapter 7
   const tildeHits = (tildeScan.stdout || '').split('\n').filter(Boolean)
   assert.deepEqual(tildeHits, [], `~/.dsh literals remain: ${tildeHits.join(', ')}`)
 
-  // ⑤ SKIL-04 adapter 计数：72 个 SKILL.md 每个恰 1 个注入标记
+  // ⑤ SKIL-04 adapter 计数：73 个 SKILL.md 每个恰 1 个注入标记
   for (const d of skillDirs) {
     const f = join(ROOT, 'skills', d, 'SKILL.md')
     const g = spawnSync('grep', ['-c', 'gsd:dsh-adapter begin', f], { encoding: 'utf8' })

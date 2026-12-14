@@ -3,7 +3,8 @@
 // 覆盖 plan 02-02 Task 2 的①-⑦断言面：① VER-04 engines.node ↔ README 双语 Node ≥ 24；
 // ② PKG-02 engines.dsh === "*" 且 README 双语含 D-04 无闸声明与实测系列句锚（值读自 pins.tested，
 // 08.1-03 重写——旧体 includes(range)/split(range) 在 "*" 下是假绿/荒谬锚，与替代锚同波落地，Pitfall 5）；
-// ③ README/BUILD 全部 dsh-gsd@ 示例 parseVersion 合法（README 的 <version> 占位符形态单独放行）；
+// ③ README/BUILD 全部 dsh-gsd@ 示例 parseDeclaredVersion 合法（README 的 <version> 占位符形态单独放行；
+//    13-03 Plan A 起双形态门面：旧 .dsh<line> 形态与新方案无后缀形态均合法）；
 // ④ 迁移前旧编码零出现；⑤ refuse-by-design：range/tag 安装规格零出现（占位符形态例外放行）；
 // ⑥ Pitfall 7 哨兵（version 已迁新方案且 private 已移除——发布态哨兵，`private` 键必须整键删除）；
 // ⑦ allow-version 风险声明双语存在。⑧⑨⑩：CHANGELOG 首条目/小节闭集、许可徽章与致谢、
@@ -26,7 +27,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { parseVersion } from '../build/lib/check-pins.mjs'
+import { parseDeclaredVersion } from '../build/lib/check-pins.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (p) => readFileSync(join(ROOT, p), 'utf8')
@@ -81,7 +82,7 @@ test('② PKG-02：engines.dsh === "*" 且 README 双语含 D-04 无闸声明与
   }
 })
 
-test('③ 示例方案合法性：README/BUILD 全部 dsh-gsd@ 示例可被 parseVersion 拆解（<version> 占位符放行）', () => {
+test('③ 示例方案合法性：README/BUILD 全部 dsh-gsd@ 示例可被 parseDeclaredVersion 拆解（<version> 占位符放行）', () => {
   const caps = specCaptures()
   assert.ok(caps.length > 0, 'README/BUILD 未见任何 dsh-gsd@ 安装示例')
   for (const m of caps) {
@@ -97,9 +98,9 @@ test('③ 示例方案合法性：README/BUILD 全部 dsh-gsd@ 示例可被 pars
       continue
     }
     assert.notEqual(
-      parseVersion(v),
+      parseDeclaredVersion(v),
       null,
-      `示例版本 '${m[1]}' 不符合 <gsd-ver>-<rev>.dsh<line>（行号去点、rev 纯数字）`,
+      `示例版本 '${m[1]}' 不符合声明版双形态（<gsd-ver>-<rev>.dsh<line> 或新方案 <gsd-ver>-<rev>，行号去点、rev 纯数字）`,
     )
   }
 })
@@ -136,7 +137,7 @@ test('⑤ refuse-by-design 哨兵：无 range/tag 安装规格（捕获组一律
 })
 
 test('⑥ Pitfall 7 哨兵：发布态——version 已迁新方案且 private 键已移除', () => {
-  assert.equal(pkg.version, '1.24.0-1.dsh022')
+  assert.equal(pkg.version, '1.25.0-1')
   assert.ok(
     !('private' in pkg),
     'package.json 仍有 private 键 ⇒ 发布态未成立（harness 已把这条翻成发布态哨兵；'
@@ -157,7 +158,7 @@ test('⑧ CHANGELOG 首条目版本与 package.json.version 等值，小节名�
   const m = /^## \[([^\]]+)\] - (\d{4}-\d{2}-\d{2})$/m.exec(changelog)
   assert.ok(m, 'CHANGELOG.md 缺少 "## [<version>] - <YYYY-MM-DD>" 形态的首条目')
   assert.equal(m[1], pkg.version, 'CHANGELOG 首条目版本与 package.json.version 漂移')
-  assert.equal(m[1], '1.24.0-1.dsh022')
+  assert.equal(m[1], '1.25.0-1')
   const heads = [...changelog.matchAll(/^### (.+)$/gm)].map((x) => x[1].trim())
   const bad = heads.filter((h) => !CHANGELOG_SECTIONS.includes(h))
   assert.deepEqual(bad, [], `CHANGELOG 出现非 Keep a Changelog 小节名: ${bad.join(', ')}`)
@@ -397,7 +398,7 @@ test('⑬ R-1 manifest 元数据守卫（repository/homepage/bugs/keywords/autho
     { registry: 'https://registry.npmjs.org/', tag: 'latest' },
     'package.json publishConfig 丢失或漂移：registry 丢了 ⇒ 发布会落到本机默认只读镜像'
       + '（registry.npmmirror.com）而非 npmjs；tag 丢了 ⇒ 本机 npm 12 对 prerelease 版本'
-      + '（本包 `1.24.0-1.dsh022` 就是）在写网络之前硬拒'
+      + '（本包 `1.25.0-1` 就是）在写网络之前硬拒'
       + '（"You must specify a tag using --tag when publishing a prerelease version"）。'
       + '⚠ publishConfig 只治理**发布写入**，`npm view` / registry 通道安装 / `npm deprecate` 都得显式 --registry。',
   )

@@ -6,6 +6,14 @@
 
 ## [Unreleased]
 
+## [1.25.0-1] - 2026-12-14
+
+### Changed
+- 包内引擎升级到 `@opengsd/gsd-core@1.25.0`（skills 72→73，新增 gsd-autopause；8 份 skills 内容变化；路径改写面 298 → 300 个文件〔13-02 实测〕）；hooks 注册面零改动（autopause 二 hook 惰性复制承保、不接线）。
+- `THIRD-PARTY-NOTICES.md` 新增 1.25.0 canonical 行（registry.npmjs.org 写入前重查，双哈希逐字节一致，2026-12-14）。
+- compat-matrix 的 GSD 轴由 `[1.24.0, 1.23.0]` 改为 `[1.25.0, 1.24.0]`（当前引擎 + 上一个引擎）。
+- 版本串 `1.24.0-1.dsh022` → `1.25.0-1`（新方案无 `.dsh<line>` 后缀首版；check-pins 最小文法共生 13-03 Plan A）。
+
 ## [1.24.0-1.dsh022] - 2026-12-03
 
 ### Added

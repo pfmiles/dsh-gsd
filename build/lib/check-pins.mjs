@@ -32,6 +32,18 @@ export function parseVersion(v) {
   return { gsd: `${m[1]}.${m[2]}.${m[3]}`, rev: Number(m[4]), line: m[5] }
 }
 
+// 双形态门面（13-03 Plan A，FLAGGED）：旧形态与 parseVersion 同 regex 同解；新形态
+// <gsd-ver>-<rev>（无 .dsh<line> 后缀）返回 line: null——行定位由 (e) 段唯键规则
+// 承接（顶层行指示字段归 Phase 14 VER-01/02）。其余形态 → null。
+export function parseDeclaredVersion(v) {
+  if (typeof v !== 'string') return null
+  const m = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-([1-9]\d*)\.dsh(\d{3})$/.exec(v)
+  if (m) return { gsd: `${m[1]}.${m[2]}.${m[3]}`, rev: Number(m[4]), line: m[5] }
+  const n = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-([1-9]\d*)$/.exec(v)
+  if (n) return { gsd: `${n[1]}.${n[2]}.${n[3]}`, rev: Number(n[4]), line: null }
+  return null
+}
+
 // True when v names a published-supportable pair: parseable, its DSH line
 // exists in pins, and its gsd-ver sits on the matrix GSD axis. Pure
 // string/table judgment — never local semver math.
@@ -120,7 +132,7 @@ async function main() {
   }
 
   // (d) version format whitelist → exit 2
-  const pv = parseVersion(pkg.version)
+  const pv = parseDeclaredVersion(pkg.version)
   if (!pv) {
     finish(2, `check-pins: invalid version format '${pkg.version}' (must match <gsd-ver>-<rev>.dsh<line> e.g. 1.20.1-1.dsh022 — rev is a pure numeric id, line is dotless)`)
   }
@@ -134,8 +146,19 @@ async function main() {
     finish(2, `check-pins: version mismatch — package.json '${pkg.version}' vs pins.json version '${pins.version}' (upgrade/rollback changes the version in one place)`)
   }
 
-  // (e) version.line must exist in pins.json lines → exit 2
-  const line = pins.lines[pv.line]
+  // (e) version.line must exist in pins.json lines → exit 2。旧形态路径不变；新形态
+  // line:null 走唯键规则：pins.lines 恰一键才放行（多行 + 顶层指示字段 = Phase 14
+  // VER-01/02，本 phase 不引入）。
+  let line
+  if (pv.line === null) {
+    const lineKeys = Object.keys(pins.lines)
+    if (lineKeys.length !== 1) {
+      finish(2, `check-pins: new-scheme version '${pkg.version}' requires exactly one pins.lines entry (multi-line + top-level indicator = Phase 14 VER-01/02)`)
+    }
+    line = pins.lines[lineKeys[0]]
+  } else {
+    line = pins.lines[pv.line]
+  }
   if (!line || typeof line !== 'object') {
     finish(2, `check-pins: line dsh${pv.line} not present in pins.json lines (present: ${Object.keys(pins.lines).join(', ')})`)
   }
