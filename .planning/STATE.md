@@ -17,10 +17,10 @@ progress:
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-12-14 — Milestone v2.2 started
+Phase: Phase 13 — GSD 1.25.0 追齐（v2.2 首 phase，未开始）
+Plan: —（待 `/gsd-discuss-phase` → `/gsd-plan-phase`）
+Status: Roadmap ready — 路线图已成（Phase 13–15，REQ 10/10 全映射），awaiting 讨论/计划
+Last activity: 2026-12-14 — Milestone v2.2 roadmap created
 
 
 ## Project Reference

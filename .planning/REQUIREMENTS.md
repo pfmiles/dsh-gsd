@@ -34,7 +34,15 @@
 
 ## Traceability
 
-（roadmap 生成后回填下表）
-
 | REQ-ID | Phase | Status |
 | --- | --- | --- |
+| UPG-01 | Phase 13 | Pending |
+| UPG-02 | Phase 13 | Pending |
+| UPG-03 | Phase 13 | Pending |
+| VER-01 | Phase 14 | Pending |
+| VER-02 | Phase 14 | Pending |
+| VER-03 | Phase 14 | Pending |
+| VER-04 | Phase 14 | Pending |
+| PUB-01 | Phase 15 | Pending |
+| PUB-02 | Phase 15 | Pending |
+| PUB-03 | Phase 15 | Pending |
