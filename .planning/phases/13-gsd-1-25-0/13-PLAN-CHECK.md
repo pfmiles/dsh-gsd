@@ -60,3 +60,10 @@
 **Plans verified:** 3/3
 **Implementations:** —
 **Status:** All checks passed（0 blocker / 0 open warning;advisories 5 条有处置）
+
+## Lead Amendment (2026-12-14, before execute)
+
+- **FLAGGED-2 显式修正**：原 13-02 计划把 run-gates.sh gate C 计数旋转留在 13-03，而 build.mjs:449 内嵌透传 run-gates.sh exit code——1.25.0 树 73 skills 会让 13-02 三档构建恒 exit 2（死锁）。
+  - 13-02：files_modified 增补 `tests/run-gates.sh`；Task 1 新增步骤 4「gate C 72→73 四处字面轮转」+ 专项 verify 门（零 72 残留、73 在场、bash -n、gate A/B 契约未动）；decisions_applied 记例外。
+  - 13-03：Task 2 步骤 4 由「旋转」改为「核实零残留 + 应急旋转」。
+- 两计划其余内容未动；bash 门已 `bash -n` 复核。
