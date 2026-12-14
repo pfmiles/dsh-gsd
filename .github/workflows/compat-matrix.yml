@@ -91,6 +91,10 @@ jobs:
       - name: build + gates（GSD 轴，gate A/B/C 内嵌）
         if: ${{ (!inputs.dsh || inputs.dsh == matrix.dsh) && (!inputs.gsd || inputs.gsd == matrix.gsd) }}
         run: GSD_VERSION=${{ matrix.gsd }} node build.mjs
+        env:
+          # gate C 期望计数按轴注入：1.24.0 回归档格构建 72 树须显式 72，其余档默认 73；
+          # env 键必须排在 run 之后（compat-matrix.test ⑦ 上一行 if: 门逐行断言）。
+          GATE_C_EXPECT_SKILLS: ${{ matrix.gsd == '1.24.0' && '72' || '73' }}
       - name: 完整测试（含真实构建 smoke）
         if: ${{ (!inputs.dsh || inputs.dsh == matrix.dsh) && (!inputs.gsd || inputs.gsd == matrix.gsd) }}
         run: node --test --test-concurrency=1 tests/*.test.mjs

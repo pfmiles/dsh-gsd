@@ -13,7 +13,10 @@
 #     B2 本机 homedir 前缀残留（4 树全扫；HOME=/root 时天然覆盖 root 形态）;
 #     B3 字面 /Users|home/<name>/ 正则仅扫 skills/ 树（SKIL-04 字面范围）。
 #     $HOME/`~` 形态不在拒绝集（回退改写目标）。
-#   gate C: skills/gsd-*/SKILL.md 各恰 1 个 "gsd:dsh-adapter begin"，且总计 73。
+#   gate C: skills/gsd-*/SKILL.md 各恰 1 个 "gsd:dsh-adapter begin"，且总计 =
+#     ${GATE_C_EXPECT_SKILLS:-73}（默认 73 = 当前轴 1.25.0）。compat-matrix 的 GSD
+#     回归档格以 GSD_VERSION=1.24.0 构建 72 树，由「build + gates」步 env 注入
+#     72；每文件恰 1 个注入标记的断言恒不随注入改变。
 #
 # 退出码: 0 全过 / 1 env 缺失或扫描工具失败 / 2 gate 失败（阻断 prepack）。
 # 运行 cwd 必须是产物树所在根（repo 根，或 fixture 根做负向验证）。
@@ -78,7 +81,8 @@ elif [ "$STATUS" -ne 1 ]; then
 fi
 
 # ---------------------------------------------------------------------------
-# gate C: 73 个 SKILL.md，每个恰好 1 个 adapter 注入标记
+# gate C: 每份 SKILL.md 恰 1 个 adapter 注入标记；总数比较值 = env
+#   GATE_C_EXPECT_SKILLS（未设默认 73 = 当前轴；1.24.0 回归档格注入 72）
 # ---------------------------------------------------------------------------
 for f in skills/gsd-*/SKILL.md; do
   if [ ! -f "$f" ]; then
@@ -92,8 +96,9 @@ for f in skills/gsd-*/SKILL.md; do
   fi
 done
 TOTAL=$(ls skills/gsd-*/SKILL.md 2>/dev/null | wc -l | tr -d ' ')
-if [ "$TOTAL" != "73" ]; then
-  echo "gate C failed: expected 73 skills, found $TOTAL" >&2
+EXPECT="${GATE_C_EXPECT_SKILLS:-73}"
+if [ "$TOTAL" != "$EXPECT" ]; then
+  echo "gate C failed: expected $EXPECT skills, found $TOTAL" >&2
   exit 2
 fi
 

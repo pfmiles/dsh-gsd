@@ -13,7 +13,7 @@ node build.mjs
 # 显式版本 + 离线完整 tarball 档（解包前双重完整性校验）
 GSD_VERSION=1.25.0 GSD_TARBALL=$PWD/.gsd-build-tmp/opengsd-gsd-core-1.25.0.tgz node build.mjs
 
-# 每波可重跑测试（含真实构建 smoke）——预期 102（tests 总数；validate-phase 10 追加 notices-consistency / build-docs-rotation / on-crash-chain / upgrade-surface 4 文件共 12 条注册；Phase 11 追加 hooks-config-reload 8 条注册 + docs-consistency ㉒㉓ 2 条锚注册；本地 90 pass / 9 skip（2026-12-03 全量实测；bridge-gate ①② 经 DSH_INSTALL_DIR 全局宿主实跑真值；无宿主 checkout 时 86 pass / 13 skip〔推算口径：90−4=86——bridge-gate ①② 与 plugin-boot ①③ 共 4 条随宿主缺席翻 skip；Phase 11 追加的 10 条注册（hooks-config-reload 8 + docs-consistency ㉒㉓ 2）均纯 stdin/静态、非 host-gated，pass 面 76→86、skip 面 13 不变；矩阵 run 47106790107 七格均为宿主安装档、不覆盖无宿主档，该档维持本地推算口径〕），CI 含宿主包 91 pass / 8 skip（七格矩阵 run 46504710895 全量步实测回填原为 70/7@77，本行按 validate 追加的 12 条纯静态用例+12 推算，再按 Phase 11 hooks-config-reload 8 条纯 stdin 用例再 +8 推算，再按 Phase 11 docs-consistency ㉒㉓ 2 条纯静态锚再 +2 推算（矩阵 run 47106790107 实测回填，7 格同值：99 tests / 91 pass / 0 fail / 8 skipped @ 2026-12-03T12:34Z，head 32e6b6a）；2026-11-30T20:18:38Z，7 格同值；CI 增量 = bridge-gate ①② 与 plugin-boot ①③ 共 4 条——本包 tarball 与宿主同树安装，均经 DSH_INSTALL_DIR 隔离宿主实跑；⑩⑪ 纯函数/静态守卫用例本地即实跑、不构成 CI 增量），live 环境 102/102）；Phase 14 版本串复构（version.test 3→6 注册，+3）
+# 每波可重跑测试（含真实构建 smoke）——预期 102（tests 总数；validate-phase 10 追加 notices-consistency / build-docs-rotation / on-crash-chain / upgrade-surface 4 文件共 12 条注册；Phase 11 追加 hooks-config-reload 8 条注册 + docs-consistency ㉒㉓ 2 条锚注册；本地 95 pass / 7 skip（2026-12-14 全量实测；bridge-gate ①② 经 DSH_INSTALL_DIR 全局宿主实跑真值；无宿主 checkout 时 86 pass / 13 skip〔推算口径：90−4=86——bridge-gate ①② 与 plugin-boot ①③ 共 4 条随宿主缺席翻 skip；Phase 11 追加的 10 条注册（hooks-config-reload 8 + docs-consistency ㉒㉓ 2）均纯 stdin/静态、非 host-gated，pass 面 76→86、skip 面 13 不变；矩阵 run 47106790107 七格均为宿主安装档、不覆盖无宿主档，该档维持本地推算口径〕），CI 含宿主包 95 pass / 7 skip【15-01 2026-12-14 按 ② 实测旋转：本地 pass 95、skip 7、宿主缺席档 0 条翻 pass——本机全局宿主 dsh 0.2.2-rc.5 在场、host-gated 4 条全真跑通过、DSH_UAT_LIVE 档 7 条 skip 与 CI 同值；CI 算术口径 P=95+0、K=7−0，与本地同值】（七格矩阵 run 46504710895 全量步实测回填原为 70/7@77，本行按 validate 追加的 12 条纯静态用例+12 推算，再按 Phase 11 hooks-config-reload 8 条纯 stdin 用例再 +8 推算，再按 Phase 11 docs-consistency ㉒㉓ 2 条纯静态锚再 +2 推算（矩阵 run 47106790107 实测回填，7 格同值：99 tests / 91 pass / 0 fail / 8 skipped @ 2026-12-03T12:34Z，head 32e6b6a）；2026-11-30T20:18:38Z，7 格同值；CI 增量 = bridge-gate ①② 与 plugin-boot ①③ 共 4 条——本包 tarball 与宿主同树安装，均经 DSH_INSTALL_DIR 隔离宿主实跑；⑩⑪ 纯函数/静态守卫用例本地即实跑、不构成 CI 增量），live 环境 102/102）；Phase 14 版本串复构（version.test 3→6 注册，+3）
 npm test
 
 # 发布前全链（gates 内嵌 build）——预期 exit 0
@@ -84,7 +84,7 @@ npm view @opengsd/gsd-core@1.20.1 dist.integrity dist.shasum --registry=https://
 
 - **gate A 失败**（exit 2，`gate A failed`）：先看 staging 树 `gsd-core/VERSION` 是否存在且等于 `GSD_VERSION`，再看 `node <产物>/gsd-core/bin/gsd-tools.cjs runtime-identity --raw` 是否精确自报 `{"packageName":"@opengsd/gsd-core","version":"<GSD_VERSION>"}`。上游改动产物形态时（如去掉 VERSION 文件）须同步更新锚点（1.20.1 无 gsd-core/package.json 是先例，01-01 偏差 1）。
 - **gate B 失败**：staging 树保留（路径在错误文案里），按命中层定位——B1 = staging 根前缀改写漏网；B2 = homedir 前缀残留；B3 = skills 树 `/Users|home` 字面残留。
-- **gate C 失败**（exit 2，adapter 计数 ≠73）：注入步骤被破坏（73 个 skills 各应恰 1 个 adapter 块）。
+- **gate C 失败**（exit 2，总数 ≠ 期望值）：期望值 = env `GATE_C_EXPECT_SKILLS`（未设默认 73 = 当前轴；compat-matrix 的 GSD 回归档格——`GSD_VERSION` 取上一引擎档构建——由「build + gates」步 env 注入 72），命中 = 注入步骤被破坏（每份 SKILL.md 应恰 1 个 adapter 块）或总数/env 与轴不符。
 
 ## ⑤ exit codes
 
@@ -108,7 +108,7 @@ npm view @opengsd/gsd-core@1.20.1 dist.integrity dist.shasum --registry=https://
   - 前置：需 `GSD_VERSION` 与 `GSD_STAGING_ROOT` 两个 env，**任一缺失 → exit 1 fail-closed**；
   - gate A **双锚**：`gsd-core/VERSION === GSD_VERSION` 且 `runtime-identity --raw` 自报精确相等；
   - gate B **三段式**：B1 staging 根前缀（4 树全扫）/ B2 本机 homedir 前缀残留（4 树全扫）/ B3 `/Users|home` 字面正则（仅 skills 树 = SKIL-04 字面范围）；
-  - gate C：73×1 adapter 计数（73 份 SKILL.md 各恰 1 个注入块）。
+  - gate C：每份 SKILL.md 各恰 1 个注入块，总数比较值 = env `GATE_C_EXPECT_SKILLS`（未设默认 73 = 当前轴；GSD 回归档格由 compat-matrix「build + gates」步注入 72）。
 - build 在 staging 清理前 spawn 该脚本并**原样传播 exit 码**（1→IO-style, 2→gate）；成功路径 stdout 含 `gates: all passed (A/B/C)`。
 - **prepack**（package.json 实际契约）：`node build.mjs && node --test --test-concurrency=1 tests/*.test.mjs`——gates 内嵌 build。（plan 旧文 "node --test tests/" 目录参数在 Node 24.21.0 机械失败，已按 01-02 偏差 2 适配为 glob 形态；glob 形态在 Node 24.21.0 上实测全绿——当时共 7 个用例，当前套件规模见 §TL;DR。`--test-concurrency=1` 不可省：`tests/build-smoke.test.mjs` 会重建构建树，文件级并发会让其余套件读到半写的树。）
 - **test**（每波可重跑）：`npm test` = `node --test --test-concurrency=1 tests/*.test.mjs`（flag 同上，是与 prepack/CI 等价判据的一部分）。
