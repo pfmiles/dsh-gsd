@@ -2,38 +2,38 @@
 gsd_state_version: "1.0"
 milestone: v2.2
 milestone_name: GSD 1.25.0 追齐与版本串简化
-current_phase: 14
-current_phase_name: 版本串简化
+current_phase: 15
+current_phase_name: 发布与收尾 (Release & Close-out)
 status: planning
-stopped_at: Phase 13 complete, ready to plan Phase 14
-last_updated: "2026-12-14T07:57:31.871Z"
+stopped_at: Phase 14 complete, ready to plan Phase 15
+last_updated: "2026-12-14T09:47:13.307Z"
 last_activity: 2026-12-14
-last_activity_desc: Phase 13 complete, transitioned to Phase 14
-state_head: 7759566b689ad3e03c6b25b5ba51890dfe3cc028
+last_activity_desc: Phase 14 complete, transitioned to Phase 15
+state_head: 7fab4f44a75593d7b8b78af362225c3a999c5828
 progress:
   total_phases: 3
-  completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
-  percent: 33
+  completed_phases: 2
+  total_plans: 6
+  completed_plans: 6
+  percent: 67
 ---
 
 # STATE: dsh-gsd
 
 ## Current Position
 
-Phase: 14 — 版本串简化
+Phase: 15 — 发布与收尾 (Release & Close-out)
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-14 — Phase 13 complete, transitioned to Phase 14
+Last activity: 2026-12-14 — Phase 14 complete, transitioned to Phase 15
 
 
 ## Project Reference
 
-See: [.planning/PROJECT.md](PROJECT.md)（updated 2026-12-14 after Phase 13 — GSD 1.25.0 追齐收官）
+See: [.planning/PROJECT.md](PROJECT.md)（updated 2026-12-14 after Phase 14 — 版本串简化收官）
 
 **Core value:** 一条命令装好、声明式可回滚的 GSD —— 如果其他都失败，`dsh plugin add dsh-gsd` → 重启 → `/gsd-health` 可用这条链路必须成立。
-**Current focus:** Phase 14 — 版本串简化（VER-01..04）
+**Current focus:** Phase 15 — 发布与收尾 (Release & Close-out)，目标发布 `1.25.0-1`
 
 ## Artifacts
 
@@ -71,14 +71,15 @@ See: [.planning/PROJECT.md](PROJECT.md)（updated 2026-12-14 after Phase 13 — 
 
 ## Operator Next Steps
 
-- Phase 13 ✅ complete（UPG-01..03 全绿，REQ 勾齐）→ Phase 14「版本串简化」：`/gsd-plan-phase 14` → 执行（VER-01..04；注意沿用 Phase 13 的 Plan A 门面与 (e) 唯键规则，VER-02 落地 pins 顶层 `currentLine` 并负向 fixture）
-- Phase 15 发布面：npm publish `1.25.0-1`（OTP 用户终端）+ GitHub Release（双语中文在前）+ `milestone-2.2` tag；旧版本不 deprecate、dshmarket 无 PR（用户裁定）
-- 旧 v2.1 步骤已全部完成（发布面 SHIPPED 2026-12-03；web/headless 主 profile 升级维持「milestone 稳定后另行安装」转交口径）
+- Phase 14 ✅ complete（VER-01..04 全绿，REQ 勾齐）→ Phase 15「发布与收尾」：`/gsd-plan-phase 15` → 本地门 + verifier → npm publish `1.25.0-1`（OTP 用户终端）+ GitHub Release（双语中文在前、--target 全 sha）+ `milestone-2.2` tag；旧版本不 deprecate、dshmarket 无 PR（用户裁定）
+- 发布前待办：CI compat-matrix 在 v2.2 树上全绿（CI_GREEN_SHA 穿透）;BUILD.md:16 本地子句随发布门实测回填(15-01)
+- Phase 13/14 引擎 advisory 遗留:14-VALIDATION draft nyquist 与 SECURITY.md 缺失(#4972,不阻塞)——里程碑审计前处理
+- 旧 v2.1 步骤已全部完成(发布面 SHIPPED 2026-12-03;web/headless 主 profile 升级维持「milestone 稳定后另行安装」转交口径)
 
 ## Session
 
-**Last session:** 2026-12-14T08:02:00.000Z
-**Stopped at:** Phase 13 complete, ready to plan Phase 14
+**Last session:** 2026-12-14T09:50:00.000Z
+**Stopped at:** Phase 14 complete, ready to plan Phase 15
 **Resume file:** None
 
 ## Performance Metrics
@@ -168,6 +169,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（updated 2026-12-14 after Phase 13 — 
 
 ### Roadmap Evolution
 
+- Phase 14 complete (2026-12-14): v2.2 2/3 —— 3 plans / 3 waves，verifier `passed` 20/20（lead 独立复核轮 8/8 全认可，负向探针五路 fail-closed）；code review 收敛 clean（WR-01/02 fixed，IN-01..03 accepted-advisory 移交 Phase 15/发布前门面）；全量 102 tests / 95 pass / 0 fail / 7 skip（build-smoke 真跑）；<gsd-ver>-<rev> 新文法（parseVersion 单解析器双形态、parseDeclaredVersion 整删除、validateVersion 分轴 + LEGACY_RELEASES==CHANGELOG 机器互锁）、pins.currentLine 行解耦（(g)-(k)/WR-06/三钉/engines.dsh "*" 逐字节守恒）、文档面新方案字样（历史字节保留、FL-07 守卫旋转为恰 1 全字面）、playbook §2/§3/§5/§6/附录新文法收口；REQ VER-01..04 全部判 Complete；计数 99→102 三步闭环一致
 - Phase 13 complete (2026-12-14): v2.2 1/3 —— 3 plans / 3 waves，verifier `passed`（code-review 修复后重验证 digest 刷新）；code review 收敛 clean（WR-01/02 fixed，IN-01 移交 Phase 14）；全量 99 tests / 92 pass / 0 fail / 7 skip（build-smoke 真跑）；引擎 1.25.0 + 全链锁步 `1.25.0-1`（Plan A 文法共生），canonical 双哈希 notices 行、三档构建取证 N=300、compat 七格与 gate C 计数旋转同波；UPG-01..03 REQ 全判 Complete；Phase 14 承接面（parseDeclaredVersion 临时门面/(e) 唯键规则/顶层 currentLine 负向 fixture/IN-01 BUILD:201-202 示例对）见 13-VERIFICATION.md Residual 与 13-REVIEW-DISPOSITION.md
 
 - Phase 8.1 complete (2026-11-30): 桥接层兼容自持收官 —— 4 plans / 4 waves + gap-closure 波（08.1-04：MIGRATION en 半 D-04 镜像 + ㉑ 双语守卫 + BUILD.md:16 76→77）。verifier `passed` 28/28（gap #1 closed；fingerprint 28 项，08.1-04-SUMMARY 由编排器按 #2648 完成闸补写）；code review 0 crit / 0 warn / 3 info（WR-05/06 已修，IN-01..03 open advisory）；security 10/10 closed；nyquist round-2 0 new gaps；CI 七格 first-green 待首次 push 复核（Phase 9）

@@ -14,10 +14,10 @@
 
 ### 版本串简化（VER）
 
-- [ ] **VER-01** 新文法 `<gsd-ver>-<rev>`：`parseVersion` / `validateVersion` 重写支持无行号形态（rev 保留作 bug 修订位）；`<gsd-ver>-1` 判定为新方案合法形态、`<gsd-ver>-<rev>.dsh<line>` 旧形态按「历史白名单 + 回归样本」收紧；`version.test.mjs` 样例全套同步
-- [ ] **VER-02** `pins.json` 版本与行解耦：顶层加当前内部行指示字段（`lines` 键保留为纯代号、值结构与三钉/`dshRange` 原样）；`check-pins` 的（g）`engines.dsh` === `dshRange`、（h）`"*"` 回缩断言、三钉等值、WR-06 矩阵回溯**全部原样保留**（仅行定位改由顶层指示字段）；`engines.dsh` 恒 `"*"` 最大容忍度不变
-- [ ] **VER-03** 文档面版本方案字样同步：README 版本声明节、CHANGELOG 头部版本方案段、BUILD.md §⑨、PROJECT 状态句/技术上下文、发布清单模板（`docs/`）全部改为 `<gsd-ver>-<rev>` 新方案口径；历史版本号（`1.x.y-*.dsh022`）在历史记录中如实保留不改写
-- [ ] **VER-04** 实现完成后更新 [`docs/GSD-UPGRADE-PLAYBOOK.md`](../docs/GSD-UPGRADE-PLAYBOOK.md)：§2 版本串条目改为新文法、删「换行旋转」清单，并把本轮新经验补入（用户裁定：指南在实现之后更新）
+- [x] **VER-01** 新文法 `<gsd-ver>-<rev>`：`parseVersion` / `validateVersion` 重写支持无行号形态（rev 保留作 bug 修订位）；`<gsd-ver>-1` 判定为新方案合法形态、`<gsd-ver>-<rev>.dsh<line>` 旧形态按「历史白名单 + 回归样本」收紧；`version.test.mjs` 样例全套同步
+- [x] **VER-02** `pins.json` 版本与行解耦：顶层加当前内部行指示字段（`lines` 键保留为纯代号、值结构与三钉/`dshRange` 原样）；`check-pins` 的（g）`engines.dsh` === `dshRange`、（h）`"*"` 回缩断言、三钉等值、WR-06 矩阵回溯**全部原样保留**（仅行定位改由顶层指示字段）；`engines.dsh` 恒 `"*"` 最大容忍度不变
+- [x] **VER-03** 文档面版本方案字样同步：README 版本声明节、CHANGELOG 头部版本方案段、BUILD.md §⑨、PROJECT 状态句/技术上下文、发布清单模板（`docs/`）全部改为 `<gsd-ver>-<rev>` 新方案口径；历史版本号（`1.x.y-*.dsh022`）在历史记录中如实保留不改写
+- [x] **VER-04** 实现完成后更新 [`docs/GSD-UPGRADE-PLAYBOOK.md`](../docs/GSD-UPGRADE-PLAYBOOK.md)：§2 版本串条目改为新文法、删「换行旋转」清单，并把本轮新经验补入（用户裁定：指南在实现之后更新）
 
 ### 发布与收尾（PUB）
 
@@ -39,10 +39,10 @@
 | UPG-01 | Phase 13 | Complete |
 | UPG-02 | Phase 13 | Complete |
 | UPG-03 | Phase 13 | Complete |
-| VER-01 | Phase 14 | Pending |
-| VER-02 | Phase 14 | Pending |
-| VER-03 | Phase 14 | Pending |
-| VER-04 | Phase 14 | Pending |
+| VER-01 | Phase 14 | Complete |
+| VER-02 | Phase 14 | Complete |
+| VER-03 | Phase 14 | Complete |
+| VER-04 | Phase 14 | Complete |
 | PUB-01 | Phase 15 | Pending |
 | PUB-02 | Phase 15 | Pending |
 | PUB-03 | Phase 15 | Pending |
