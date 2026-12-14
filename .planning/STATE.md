@@ -1,30 +1,26 @@
 ---
 gsd_state_version: "1.0"
-milestone: v2.1
-milestone_name: FileChanged 补齐与 GSD 1.24.0 追齐
-current_phase: 12
-status: Awaiting next milestone
-stopped_at: Phase 12 complete — all phases complete; milestone archived (READY-TO-SHIP)
-last_updated: "2026-12-03T02:26:33.364Z"
-last_activity: 2026-12-03
-last_activity_desc: Milestone v2.1 archived (READY-TO-SHIP; publish deed deferred to user checklist)
-state_head: edd82edb330e8b2563a9a2b7ca4ccfa40f154a37
+milestone: v2.2
+milestone_name: GSD 1.25.0 追齐与版本串简化
+status: planning
+last_updated: "2026-12-14T04:00:24.617Z"
+last_activity: 2026-12-14
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 10
-  completed_plans: 10
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # STATE: dsh-gsd
 
 ## Current Position
 
-Phase: Milestone v2.1 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Milestone v2.1 archived (READY-TO-SHIP 2026-12-03)
-Last activity: 2026-12-03 — Milestone v2.1 archived; publish deed deferred to user checklist（本机 /Users/yue.weny/frontWorkspace/gsd-on-dsh/RELEASE-1.24.0-1.dsh022.md，已移出仓库）
+Status: Defining requirements
+Last activity: 2026-12-14 — Milestone v2.2 started
 
 
 ## Project Reference
