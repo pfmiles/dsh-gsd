@@ -20,7 +20,7 @@
 - `CI_GREEN_SHA` 穿透:发布前确认 CI 在待发布树 sha 上全绿(七格矩阵);若 CI 未跑到该 sha,按 v2.1 先例以本地门 + 发布树纯性守卫代偿并如实记账。
 
 ### 本机发布前门(用户已锁定 PUB-01 清单)
-- check-pins `--offline` exit 0;publish 树纯性守卫(发布字节 = CI-green 树构建产物,registry-tgz sha1 == dist.shasum);prepack 产物口径;命名机器校验 `1.25.0-1` 合法(parseDeclaredVersion 新形态)。
+- check-pins `--offline` exit 0;publish 树纯性守卫(发布字节 = CI-green 树构建产物,registry-tgz sha1 == dist.shasum);prepack 产物口径;命名机器校验 `1.25.0-1` 合法(parseVersion 双形态新方案面,Phase 14 已落;注意 Phase 14 复核注记 IN-01:validateVersion 对 `1.24.0-x` 新形态会因 matrix.gsd[1] 回归档放行——发布/安装门若接线它需补负向测试并复审语义)。
 - 全量测试 99 registered / fail 0;build-smoke 真跑未 skip;skip 面按既有三项前置如实记身份(DSH_UAT_LIVE 未设 / 密钥未设 / zstd/tgz 未设),skip 不是 pass。
 - row-probe / plugin-boot / pack-contents / profile 实装(mkdtemp 判据环境,真实 `~/.dsh` 只读)。
 - **执行者与判定者分离**:本环境子代理不可嵌套——由 lead 在 executor 之后单独派发独立 verifier 子代理逐条判定(此为编排事实,不是可选项)。
