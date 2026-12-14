@@ -84,3 +84,8 @@
 **Plans verified:** 3/3
 **Iterations:** 2（初检 15-01 阻断级发现 fixture 门形态 + 15-03 R1/B1 两类 → 一轮 revision 后全绿）
 **Status:** All checks passed（0 blocker / 0 open warning；advisories 3 条有处置）
+
+## Lead Amendment (2026-12-14, mid-execution)
+
+- **⑦ 门语义修正(执行中裁决)**:原门断言 `parseVersion('1.25.0-1.dsh022') == null`(杂交形态文法层非法)与 Phase 14 锁定实现冲突——parseVersion 是文法层(旧后缀形态任意 gsd-ver 均可解析),策略层白名单在 validateVersion(tests/version.test.mjs:76 锁定 `validateVersion('1.25.0-1.dsh022',pins)===false`)。裁决按锁定设计:⑦ 探针改为文法层 `parseVersion('1.25.0-1.dsh022') 深等于 {gsd:'1.25.0',rev:1,line:'022'}` + 策略层 `validateVersion(… )===false`(更严:白名单失守=严重)。已同步 action 正文与 verify 块。
+- 执行中已登记的两处小偏差确认:(1) Task 1 头部改词按 verify 门恰 3 处落地(plan 正文 4 处理论值让步于门,语义不变);(2) BUILD.md:87 用词避让 `1.24.0` 字面(build-docs-rotation ①「恰 1 且恰为回滚全字面」活门),锚前缀逐字保持。
