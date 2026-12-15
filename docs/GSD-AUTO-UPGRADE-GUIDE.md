@@ -291,8 +291,31 @@ dsh-gsd 的构建不是原样复制上游,而有三层镀层。这三层是上�
    - `N-REVIEW-DISPOSITION.md` 台账内所有历史 finding 均为终态:`fixed` 或 `accepted-advisory`(附理由;**零 open、零无声残留**);
    - fixable 的必须修光;对**已发布/冻结面**(发布字节、npm files 白名单外文件)的 advisory 不强修,按「显式承保 / 移交下一窗口」处理并记 owner。
 5. **上限护栏**:同一步骤「fix and retry」超过 4 轮仍未 clean → **停驻上报人类**,禁止无限循环,也禁止无痕跳过。
-6. **分离**:审查者与判定者分离(独立子代理优先;委派深度耗尽时以内联独立复核轮 + 脚本现场重推代替,形态如实声明)。
+6. **分离**:审查者与判定者分离(独立子代理优先;委派深度耗尽时以内联独立复核轮 + 脚本现场重推代替,形态如实声明)。子代理分工总协议见 §15。
 7. **三轮先例**:v2.2 三个 phase 全部两轮收敛(R1 findings → 修复 → R2 0/0/0),可作为校准参考。
+
+---
+
+## 15. 上下文预算与子代理分工(防主会话上下文膨胀)
+
+1. **教训**:早期升级轮让 gsd-autonomous 的全部步骤在主会话内联跑完,上下文增长极快、直达压缩区间。DSH 的 `dispatch-should-flatten` 返回 `true`,工作流默认走内联分支——**根编排器不要依赖它:每个 stage 主动 `subagent` 派发**,这是 v2.2 全程的实测形态。
+2. **标准分工(每 stage 一个子代理,根按序派发)**:
+   | stage | 派发对象(角色) | 说明 |
+   |---|---|---|
+   | research + plan | 1 个子代理(gsd-planner 角色) | 产 RESEARCH/PATTERNS/PLAN×N + PLAN-CHECK,波内零 git 写,提交归根 |
+   | execute | 1 个子代理(gsd-executor) | 按 PLAN 执行;根在带中移出→交回「改动文件清单」供根推 CI |
+   | review 循环 | 1 个子代理(gsd-code-reviewer + gsd-code-fixer 两角色维度,§14) | 循环至 clean,逐 finding 原子提交 |
+   | verifier 复核 | **根另开的独立子代理会话**(gsd-verifier 角色)——绝不与执行者同会话 | 判定者/执行者分离 |
+   - 根自己只保留:里程碑状态机(transition / phase.complete)、波界 `gsd_run query commit`、push、子代理编排与最终报告阅读。
+3. **派发纪律**:
+   - DSH **无 agents 目录**(`agents_installed:false`):派发前读 `gsd-core/agents/gsd-<role>.compact.md`(有则优先),把 role/required_reading/config **原文**放进子代理 prompt;
+   - 子代理**不能嵌套**(委派深度 0):子代理内部遇到工作流要求的「再派发角色」,一律按角色 contract 内联执行 + 自写独立脚本现场复核,并在终报里如实声明执行形态;
+   - **prompt 自足**:把该 stage 的全部事实(锁定决策 / 先例 / 技术事实单 / 文件清单 / 边界命令)写进子代理 prompt,不依赖对话上下文;子代理结果落文件(SUMMARY / evidence),完成核对以「文件系统 + git 状态」为准;
+   - **并行只允许文件系统互斥的 stage**(例如 verifier 复核与 CI 观察并行);涉 git 写 / npm build / 发布子代理同一时刻只能有一个持有写侧。
+4. **上下文卫生(根侧)**:
+   - 根只读子代理最终报告的关键行;证据细节留在证据册与 phase 文件,不整段粘贴回主上下文;
+   - **波界用 `read_context_budget`**:notice → 收尾当前任务不再开大块;warn → 状态写盘、交新会话 `/gsd-autonomous --from N` 续跑;critical → 停手保存状态(与 §10 恢复协议配套)。
+5. **先例**:v2.2 三个 phase 的 planner / executor / reviewer / reverifier 全部子代理化,主会话每个 stage 只增「最终报告 + 提交行」量级,全程无压缩、无内联膨胀。
 
 ---
 
