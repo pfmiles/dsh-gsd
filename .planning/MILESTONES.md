@@ -2,7 +2,7 @@
 
 ## v2.2 GSD 1.25.0 追齐与版本串简化 (Shipped: 2026-12-15)
 
-**Status:** **已发布 2026-12-15**。Phases 13–15 收官：发布前本地门 8/8 全绿（证据册 /tmp/gsd15-evidence/）+ 独立 verifier；compat-matrix 七格绿灯（CI_GREEN_SHA 8653db7feb320d7aacb9a3b92d4ac54dd53d0a9a，run 49315598497）；发布面完成——npm latest = `dsh-gsd@1.25.0-1`（2026-12-15；旧版本不 deprecate：用户裁定）、GitHub Release 1.25.0-1（--target CI_GREEN_SHA、纯版本号标题、双语 notes，由 lead 随后建立）；dshmarket 无 PR（版本无关裁定）。发布执行清单 = 本机 /Users/wenyue/frontWorkspace/gsd-on-dsh/RELEASE-1.25.0-1.md（仓库外，playbook §3-E 口径）。
+**Status:** **已发布 2026-12-15**。Phases 13–15 收官：发布前本地门 8/8 全绿（证据册 /tmp/gsd15-evidence/）+ 独立 verifier；compat-matrix 七格绿灯（CI_GREEN_SHA 8653db7feb320d7aacb9a3b92d4ac54dd53d0a9a，run 49315598497）；发布面完成——npm latest = `dsh-gsd@1.25.0-1`（2026-12-15；旧版本不 deprecate：用户裁定）、GitHub Release 1.25.0-1（--target CI_GREEN_SHA 8653db7、纯版本号标题、双语 notes，2026-12-15 已建）；dshmarket 无 PR（版本无关裁定）。发布执行清单 = 本机 /Users/wenyue/frontWorkspace/gsd-on-dsh/RELEASE-1.25.0-1.md（仓库外，playbook §3-E 口径）。
 
 ### Closeout
 
