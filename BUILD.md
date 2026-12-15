@@ -78,7 +78,7 @@ npm view @opengsd/gsd-core@1.20.1 dist.integrity dist.shasum --registry=https://
 | 1 | npm cache 不能当离线机制（RESEARCH P1） | `npm error code ENOTCACHED`，暖缓存仍失败 | 用本地 `.tgz`（`GSD_TARBALL` / `.build-cache`）；不要 `--offline` |
 | 2 | staging 里躺机器耦合资产（P2） | 构建产物出现本机绝对路径（settings.json 烘焙 node 路径、agents） | 白名单已排除，永不拷贝；gate B 兜底扫描产物 |
 | 3 | fetched≠requested 没在 stage 前拦（P3） | 产物版本与请求不符（如 ③ 档目录版本漂移） | pre-gate 在 staging 前 exit 2 + `fetched version X != requested Y` 文案 |
-| 4 | adapter 双标记与二次构建（P4） | 二次构建后 SKILL.md 出现重复 adapter 块 | 注入前先剥两种历史标记（installer / regenerated 形态）；gate C 73×1 计数兜底 |
+| 4 | adapter 双标记与二次构建（P4） | 二次构建后 SKILL.md 出现重复 adapter 块 | 注入前先剥两种历史标记（installer / regenerated 形态）；gate C 每文件 1× + 总数兜底（默认轴 73、上一引擎回归档经 env 注入 72） |
 | 5 | staged 含 `$HOME`/`~` 合法形态（P5） | gate B 字面正则误杀上游可移植叙述例径（如 `/Users/john/` 教学行） | gate B 三段式（§⑥）；不改上游文件——命中人工审计 |
 | 6 | 构建期安装器受 HOME/环境（P6） | 构建结果随机、或上游版本引入交互 prompt 挂起 | `CLAUDE_CONFIG_DIR=throwaway` + `HOME=fakehome`；未来上游交互化靠版本 pin + timeout |
 
