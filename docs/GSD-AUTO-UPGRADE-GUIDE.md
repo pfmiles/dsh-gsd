@@ -37,6 +37,12 @@
 - canonical 事实一律 `--registry https://registry.npmjs.org/`。本机 npm 默认 npmmirror——**镜像只可作取件途径,永不作为事实源**。
 - git 推送一律 `git -c credential.helper= -c credential.helper='!gh auth git-credential' -c http.version=HTTP/1.1 push https://github.com/pfmiles/dsh-gsd.git …`,并配重试循环(最多 5 次、12s 间隔;github.com:443 抖动是本机已知常态,首推失败不代表有问题)。push 后单独 fetch 同步 tracking ref(`git fetch https://… refs/heads/main:refs/remotes/origin/main`)。
 
+**无头机认证(定时任务部署在 Linux 无 GUI 服务器时)**:
+- 首选「**发布 token 注入**」——浏览器只在管理机用一次:`npm login` 后 `npm token create`(或官网 Access Tokens → Automation 型、最小化只授 dsh-gsd 读写);服务器侧 `echo '//registry.npmjs.org/:_authToken=npm_XXX' >> ~/.npmrc && chmod 600 ~/.npmrc` 或用 `NPM_TOKEN` env。此后 publish **不弹 2FA/OTP**。
+- 备选 ①「**device-flow**」:`npm login --registry https://registry.npmjs.org/` 在无头服务器打印一个 `npmjs.com/auth/cli/…` 链接,任意设备浏览器打开完成授权即可,服务器 CLI 自动完成——会话 token 会过期,不适合全自动周期。
+- 备选 ②「**legacy stdin**」:`npm login --auth-type=legacy …` 终端问答用户名/密码/邮箱 + TOTP(手机验证器,零浏览器);npm 对 legacy 登录在收紧,作兜底。
+- **token 纪律**:token = 完全发布权,最小 scope、定期轮换、永不入 git;npm 已开始收紧可绕过 2FA 的 token 直接发布(gh.io/npm-gat-bypass2fa-deprecation)——发布轮每次遇 E401/E403 一律**停驻**,回退人工 OTP 通道,不自动重试密码。
+
 ---
 
 ## 2. 阶段 A — 差异清点与分类决策
@@ -150,7 +156,7 @@
 1. **CI_GREEN_SHA 硬闸**:先 push(触发 compat-matrix),再 `gh run list`/`gh run view` 现场读回**七格全 success**(含回归格)。绿 sha = `CI_GREEN_SHA`。未绿:先修 §5.4 类问题,禁止用「本地门代替 CI」直接发布。
 2. **纯性守卫三断言**:① CI_GREEN_SHA 是 HEAD 祖先;② `CI_GREEN_SHA..HEAD` 差集全部落在豁免面(.planning/文档类);③ porcelain 非 .planning 干净 + 三旁路 env 未设。
 3. **dry-run**:`npm publish --dry-run --registry https://registry.npmjs.org/ </dev/null`——记录 exit 0、gates 行、fileCount 与 candidate 对账。
-4. **OTP 检查点(发布全流程中唯一无法 defer 的人工断)**:
+4. **OTP 检查点(无 Automation token 时 = 发布全流程中唯一无法 defer 的人工断;有 token 时本步自动通过,但 §7.5-7.6 的发布后验证与 E401/E403 停驻纪律不变)**:
    - 发布 = 用户凭据持有者执行,机器零代输、零轮询。
    - 写 `*-PREPUBLISH-HANDOFF.md`(phase 目录):发布命令字面、发布后验证清单、三腿口径说明;
    - 通知用户 → 收取回执 → 再 resume。
