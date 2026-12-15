@@ -1,7 +1,13 @@
 ---
 phase: 15-release-close-out
-status: draft
-note: "phase 未完——15-02/03 待执行后由 lead 统一判定是否关闭;本文件记录 15-01 的独立复核(verifier)结果。"
+verified: 2026-12-15T03:24:33Z
+status: passed
+score: "27/27 must-haves verified (15-01 10/10 = 7 truths + 3 prohibitions; 15-02 9/9 = 6 + 3; 15-03 8/8 = 5 + 3)"
+covered_files: [".github/workflows/compat-matrix.yml", ".planning/MILESTONES.md", ".planning/PROJECT.md", ".planning/phases/15-release-close-out/15-01-PLAN.md", ".planning/phases/15-release-close-out/15-01-SUMMARY.md", ".planning/phases/15-release-close-out/15-02-PLAN.md", ".planning/phases/15-release-close-out/15-02-PREPUBLISH-HANDOFF.md", ".planning/phases/15-release-close-out/15-03-PLAN.md", ".planning/phases/15-release-close-out/15-03-SUMMARY.md", ".planning/phases/15-release-close-out/15-REVIEW-DISPOSITION.md", ".planning/phases/15-release-close-out/15-REVIEW.md", "BUILD.md", "CHANGELOG.md", "tests/run-gates.sh"]
+covered_digest: "v4:sha256:4a24fedda032de37160923761937223c5438c8088d885c6afdf535dcc277dcdd"
+behavior_unverified: 0
+overrides_applied: 0
+note: "终版汇总判定 2026-12-15:三波 must_haves 27/27 + code-review clean;残余 advisory 2 条(IN-02 compat 表达式、autopause tier=未实测 承保)结转不阻塞。发布面由用户执行、lead 核验;本文件只做判定,零 push、零 transition。"
 ---
 
 # Phase 15 — VERIFICATION
@@ -62,3 +68,106 @@ note: "phase 未完——15-02/03 待执行后由 lead 统一判定是否关闭;
 4. 【记账注记】fixture72 沿证据路径已清理（verifier 自建 fixture 亦已清理）；verifier 新增证据 2 件不计入 index.sha（独立复核产物）。
 
 *15-01 独立复核轮 · verifier 结论 2026-12-14 · 由 lead 统一判定 phase 关闭*
+
+---
+
+## Phase 15 终版汇总（2026-12-15）— status: passed
+
+**Verdict：PASSED。三波 must_haves 27/27（15-01 10、15-02 9、15-03 8）+ code-review 收敛 clean（f5b2dd1 / c6695a1）；残余 advisory 2 条结转不阻塞。** 执行形态如实声明：本汇总由 lead 直接委派的终版 verifier（phase15-verifier2）单会话内联完成，全部关键等式从现场重推（现场命令/现场回读/现场重算），不采信口述；判定时 HEAD=4189709、工作树 porcelain 干净。发布面、Release、tags 的真实写动作由用户（凭据持有者）执行、lead 核验；本文件面零 push、零 transition、零实现改动。
+
+### 1. 三波 must_haves 逐块结论（score = 27/27，分块见下）
+
+#### 15-01「CI 修复+发布前门」— 10/10（7 truths + 3 prohibitions）
+
+| # | truth | verdict | 关键现场证据 |
+|---|---|---|---|
+| T1 | CI 修复片三文件成真且零新注册 | ✓ | run-gates.sh `EXPECT="${GATE_C_EXPECT_SKILLS:-73}"` 恰 1、token 恰 3（上承 15-01 独立复核轮判据 1）；compat-matrix.yml:97 env 表达式逐字在场且键位 > run:（:93）；BUILD.md:87/:111 注入口径，:16/:29 零触碰 |
+| T2 | 双形态探针全绿可重跑 | ✓ | 11-fix-probes.log（默认 73 exit 0 / 注入 72 exit 2 / fixture72 双向 / 1.24.0 full-fidelity 76→restore 77/73）；review 期间四态探针复跑同形（15-REVIEW-DISPOSITION） |
+| T3 | 门序 ①-⑧ 单程全绿 | ✓ | gate-order.log；① check-pins 本汇总现场复跑 exit 0 + `pins: all consistent (line dsh022)`；⑦ 命名双层（lead 修订 9babc70）独立复跑 PASS；⑧ prepack `gates: all passed (A/B/C)` + 77 trees + 73 skills |
+| T4 | skip 身份逐条、不记 pass | ✓ | 02-skip-identity.txt 7 行全 `DSH_UAT_LIVE` 档位；终版第三轮 skip ①②③④⑤⑥⑦ 理由条第 1 命中一致，任何 skip 零冒充 |
+| T5 | prepack 单次自证 + 命名机判 | ✓ | candidate.shas sha1 `c1818d3a…`/sha512 `0f95fb21…`（node:crypto 现场复算自洽）、entries=1002、dry-run-interlock PASS (1002 both sides) |
+| T6 | profile 实装六庭 | ✓ | 07-profile-probe.log 六庭全 PASS（dump 1+1 / installed 1.25.0-1 / skills 73 / VERSION+identity 双锚 / tool-surface / hook 三信封）；home-before.fp 前/后相等 |
+| T7 | BUILD.md:16 旋转三锁 | ✓ | 95 pass / 7 skip（2026-12-14 实测）、CI 子句算术同核、`预期 102` 恰 1、`102/102` 恰 1、行首锚在位；rotation+docs-consistency 复跑 exit 0 |
+
+prohibitions 3/3：零新注册（`git diff 8653db7^ 8653db7` 恰三源改+SUMMARY，零 test 改动）✓；skip 不冒充绿 ✓；判据环境 mkdtemp + 真实 home 指纹盘比对 ✓。
+
+#### 15-02「发布面」— 9/9（6 truths + 3 prohibitions）
+
+| # | truth | verdict | 关键现场证据 |
+|---|---|---|---|
+| T1 | CI_GREEN_SHA 穿透 | ✓ | 本汇总现场 `gh run view 49315598497`：headSha=8653db7…、七格 conclusion 全 success（含回归格 `compat-matrix (0.2.2-rc.5, 1.24.0, install-ok)`）→ CI_GREEN_SHA=8653db7 成立（15-01 独立复核轮 CI 观察已锚同一 run） |
+| T2 | 纯性守卫先于 publish | ✓ | 12-purity-guard.log 三断言 PASS（CI_GREEN_SHA 是 HEAD 祖先）；守卫③ 首跑如实红档（证据回写器 bug）已核销重跑，红档在案非空心绿 |
+| T3 | 发布动作形态 = 用户断点 | ✓ | 15-02-PREPUBLISH-HANDOFF 停驻 OTP CHECKPOINT（发布未执行）；npm `time['1.25.0-1']=2026-12-15T02:42:40.839Z`（用户执行、非 executor） |
+| T4 | 三腿内容对照 | ✓ | **本汇总现场重推**：registry 下载 tgz sha1 现场复算 = `e11505c0d68564c2060515e7fa033119fb165730` == `npm view dist.shasum`；leg2 == leg3 1002 行 `cmp` 恒等；`dist.fileCount=1002` == candidate entries（三腿全绿才判，符合 prohibition 3） |
+| T5 | GitHub Release 成真 | ✓ | **本汇总现场回读**（见 §2 原文）：isDraft=false / isPrerelease=false / name=`1.25.0-1`（纯版本号）/ tagName=1.25.0-1 / publishedAt=2026-12-15T03:04:45Z / targetCommitish=8653db7…全 40 位 == CI_GREEN_SHA |
+| T6 | 零动作面 | ✓ | 零 deprecate、零 dshmarket PR（只记账不执行；13-registry-readback + 手账在册） |
+
+prohibitions 3/3：executor 零真实 publish（OTP 断点账 + npm time 佐证）✓；零 deprecate/dshmarket 动作 ✓；三腿之外不判绿 ✓。
+
+#### 15-03「状态翻转归档」— 8/8（5 truths + 3 prohibitions）
+
+| # | truth | verdict | 关键现场证据 |
+|---|---|---|---|
+| T1 | CHANGELOG 发布日核对 | ✓ | dated 头 `## [1.25.0-1] - 2026-12-15` 恰 1、日期 == 发布日；`### Fixed` bullet 与 CI 事实一致（compat-matrix 1.24.0 回归格 gate C、run 49315598497 七格）；docs-consistency 本汇总现场单跑 23/23 exit 0（⑧ 内含） |
+| T2 | PROJECT/MILESTONES 翻转、零冒充 | ✓ | 13-flip-gates.log（version-tokens=6 / published=9 / phase15-published=1 / old-sentence=0 / in-progress=0）；review WR-01 修复后 `grep '由 lead 随后建立'` 零残留（f5b2dd1） |
+| T3 | ROADMAP 只核 + tag 口径 | ✓ | ROADMAP/STATE/REQUIREMENTS porcelain 空、零手改；**本汇总现场** `gh api refs/tags/milestone-2.2` → annotated tag 解引 63254a1、message==lead 裁定字面；`refs/tags/1.25.0-1` → 8653db7（commit）；本地 `milestone-2.2^{}`==63254a1 |
+| T4 | playbook / 清单口径收口 | ✓ | docs/GSD-UPGRADE-PLAYBOOK.md 零差分 + 新文法 token 在场；仓库外 `/Users/wenyue/frontWorkspace/gsd-on-dsh/RELEASE-1.25.0-1.md` 在册；仓内 docs/ 零新文件（repo-release-files=0） |
+| T5 | 终态复跑 | ✓ | **本汇总现场第三轮**：全量 exit 0、tests 102 / pass 95 / fail 0 / skipped 7（duration 7.465s）+ check-pins exit 0（见 §6） |
+
+prohibitions 3/3：状态句零冒充（已发布档、无虚假进行中）✓；ROADMAP/STATE/REQUIREMENTS 零手改 ✓；milestone-2.2 tag 创作/推送归编排器口径（参考在册、执行者零 git tag 写；本地+远端实态与口径一致）✓。
+
+15-01 独立复核轮的三条附条件处置终态：SUMMARY §三候选哈希已随 935de16 回同步为 candidate.shas 权威值（现场在盘 == c1818d3a…/0f95fb21…）；证据册「47 文件含 index.sha（46 行）」口径已更新（index.sha 是 15-01 波界产物，终版证据集为三波并集）；task2-c.sh 旧 ⑦ 断言为已披露历史档案。**均不阻塞本判定。**
+
+### 2. 发布面现场回读（verifier 现场，2026-12-15）
+
+```
+npm view dsh-gsd@1.25.0-1 dist dist-tags.latest versions --registry https://registry.npmjs.org/
+  dist.shasum   = e11505c0d68564c2060515e7fa033119fb165730
+  dist.fileCount = 1002   dist.tarball = https://registry.npmjs.org/dsh-gsd/-/dsh-gsd-1.25.0-1.tgz
+  dist.integrity = sha512-e6k2r69I775UiAfjDw6g7M3r0K2VA6uyvdcFhJJm81Wp7GeFDgCc4qfzdJ1qaEIPTeq35B/sto5ZslwOxmgi/w==
+  dist-tags.latest = '1.25.0-1'
+  versions = ['0.0.0-stage','1.20.1-1.dsh022','1.23.0-1.dsh022','1.24.0-1.dsh022','1.25.0-1']
+  gitHead = 7dbd5d6dcaf4d32634a93ac59e8bfe72db8bf54b   time['1.25.0-1'] = 2026-12-15T02:42:40.839Z
+
+gh release view 1.25.0-1 --json isDraft,isPrerelease,targetCommitish,tagName,name,publishedAt
+  {"isDraft":false,"isPrerelease":false,"name":"1.25.0-1","publishedAt":"2026-12-15T03:04:45Z","tagName":"1.25.0-1","targetCommitish":"8653db7feb320d7aacb9a3b92d4ac54dd53d0a9a"}
+
+registry tgz 字节复算（node:crypto）：sha1 = e11505c0… == dist.shasum ✓
+leg2 == leg3：/tmp/gsd15-evidence/leg2-files-sorted.txt vs registry/leg3-files.txt — 1002 行 cmp IDENTICAL ✓
+tags：refs/tags/milestone-2.2（annotated → 63254a1，message=lead 字面）、refs/tags/1.25.0-1（→ 8653db7）✓
+```
+
+evidence 指针：`/tmp/gsd15-evidence/{13-registry-readback.log, 12-pre-publish-evidence.md, release-notes-1.25.0-1.md, registry/leg3-files.txt, registry/view.json}`。
+
+### 3. CI sentinel
+
+`gh run view 49315598497`（本汇总现场独立读回）：status=completed、conclusion=success、headSha=8653db7…，七格（D-03 矩阵）conclusion 全 success——名单纯列：`compat-matrix (0.2.2-rc.{1,2,3,4,5}, 1.25.0)` 五格 + `(0.2.1-rc.5, 1.25.0)` + **`(0.2.2-rc.5, 1.24.0)`（回归格，env 注入 72 全链坐实）**。该 run = 发布树 CI_GREEN_SHA = Release targetCommitish = npm gitHead（7dbd5d6）的祖先。
+
+### 4. 发布字节面界定（发布后未改任何发布字节面）
+
+- npm package.json `files` 白名单 = `["index.js","bridge.js","context-budget.js","context-budget-tool.js","cordis.patch.yml","locale","icon.svg","skills","gsd-core","hooks","config","scripts"]`——build/、tests/、docs/、.planning/ 均不在内；`tests/pack-contents.test.mjs` ① ② 断言该白名单（全量内含 PASS）。
+- 现场核：registry 解包 `/tmp/gsd15-evidence/registry/unpack` 内**零** run-gates.sh / compat-matrix.yml / BUILD.md / .planning（find 零命中）→ run-gates.sh 与 compat-matrix.yml 的冻结复核不涉及发布字节面，无需 digest 关联发布面。
+- `git diff --name-only 7dbd5d6..HEAD` = 仅 `.planning/*`（PROJECT/MILESTONES/phase docs）、BUILD.md、CHANGELOG.md——全部在白名单外 ⇒ **发布后未改任何发布字节面**；CHANGELOG 旋日与状态句翻转只影响仓库文档，不影响已发布 tarball 字节。run-gates.sh / compat-matrix.yml 自 8653db7 后零改动（diff 无此两文件）。
+
+### 5. code-review 收敛（clean）
+
+15-REVIEW-DISPOSITION：rounds 2；findings 3（1 Warning + 2 Info）；fixed 2 —— f5b2dd1（WR-01：PROJECT/MILESTONES Release「由 lead 随后建立」→「已建」，修复后零残留）、c6695a1（IN-01：BUILD.md:81 gate C 缓解格 → env 注入契约，零新增 `1.24.0` 字面、双唯一形态守恒）；accepted-advisory 1（IN-02，见 §7）；Round 2 零新 finding → status clean。修复后全量 102/95/0/7 exit 0、docs-consistency + build-docs-rotation 28/28。
+
+### 6. 现场全量终值（第三轮，本汇总现场）
+
+- `node --test --test-concurrency=1 tests/*.test.mjs`：**exit 0**，`ℹ tests 102 / pass 95 / fail 0 / skipped 7 / duration 7.465s`；skip 7 条身份 = uat-harness ①-⑦（live/hook UAT requires），理由条第 1 命中一律 `DSH_UAT_LIVE is not 1`——零冒充，与 02-skip-identity.txt 分档互证。
+- `node build/lib/check-pins.mjs --offline`：**exit 0** + `pins: all consistent (line dsh022)`。
+- docs-consistency 单跑：23/23 pass、exit 0（⑧ 发布日 regex + pkg.version `1.25.0-1` 等值 + 六类小节闭集全绿）。
+
+### 7. 残余 advisory（结转、不阻塞 status=passed）
+
+1. **IN-02 compat-matrix.yml:97 表达式**：`matrix.gsd == '1.24.0' && '72' || '73'` 对今轴恰二值（1.25.0/1.24.0）映射正确且 CI run 49315598497 七格实证；未来轴增第三值（技能数≠73）需随 pins matrix 一并改写，否则静态落到 '73'（后果仍为 gate C exit 2 的 CI 红灯噪音，非静默损坏）。归属：下次 GSD 追平轮的 compat-matrix 改动波（REVIEW-DISPOSITION accepted-advisory）。
+2. **autopause tier=未实测 承保结转**（13-DIFFS 口径）：autopause DSH 行为面（registration 面零接线、default off）与 live 会话内 7 份变更 hook 分发——Phase 13 终版已按「显式承保 + lead 复核结转」记账，本 phase 继续结转，不构成 human_needed。
+
+### 8. 出口面
+
+- 引擎面：frontmatter `status: passed`（引擎闭集内）、`covered_digest` 由 `verification fingerprint` 现场生成（v4:sha256:4a24fedda032de37160923761937223c5438c8088d885c6afdf535dcc277dcdd，覆盖 14 文件）、`behavior_unverified: 0`、`overrides_applied: 0`。
+- `verification status .planning/phases/15-release-close-out --pick status` 现场读回 == `passed`（本环境 gsd-tools 无 `query` 动词，等价面已随 15-02 落账）。
+- phase.complete 15 前置预估：verification.status=passed + 三波证据链闭合 + 发布面 lead 已核；ROADMAP/REQUIREMENTS 进度勾齐（PUB-01..03 Pending → ✓）归引擎 transition（lead 侧），本文件面零触碰——预期可直通。
+
+*Phase 15 终版汇总 · verifier 结论 2026-12-15 · status passed · 27/27 must-haves verified*
