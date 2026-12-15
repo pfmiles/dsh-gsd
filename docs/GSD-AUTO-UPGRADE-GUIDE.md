@@ -53,7 +53,8 @@
 2. 产出差异清单,**每行 tier 标注**:`实测` / `静态推断` / `未实测`。
 3. 必有旋面(不可漏):
    - `skills/gsd-*` 数量变化(→ 后期 gate C/README/BUILD 计数旋转面)
-   - `hooks/hooks.json` 字节 dif(→ 判断 hooks 注册面是否有变)
+   - **build.mjs 的点名镀层面**(`CONTEXT_BUDGET_SKILLS` 等指名 skill 清单、任何 build 期特化处理)——每个点名目标的「存在性 + 双 `---` frontmatter 完整性」必须在本轮 must-have 里显式验证,不得依赖构建日志事后发现(构建对缺失只 `console.error` 后 continue,是 fail-open;详见 §12)
+   - `hooks/hooks.json` 字节 dif(→ 按 §12.3 逐 hook 三分类,而非只看字节)
    - `references/context-budget.md` 阈值字节(1.25 轮实测字节零差 = 承保证据)
    - 新 env / 新命令行形态 / 新宿主联动特性(env 面测法:`OLD`/`NEW` 两树 grep 各自 env 引用集取差集;1.25 轮全集仅 +`SHELL_TOOL_LIB`)
    - `bin/` 与 `workflows/` 变化面
@@ -181,6 +182,9 @@
 | 需要用户权限/OTP/凭据 | **停驻等用户**,前置面全部先做完 + HANDOFF 文件;任务恢复判据 = 用户回执 | OTP 断点 |
 | 技术债/advisory | 有 owner 就**defer至最后**(audit/cleanup 环节登记) | 审计链 |
 | tier=未实测 行为面 | 显式承保 + Residual,不 block 主线 | 承保口径 |
+| 点名特化 skill 被删/改名(如 `CONTEXT_BUDGET_SKILLS` 目标) | 镀层修正面:① must-have 断言先红(不静默)→ ② 显式裁决:改名单映射 或 显式退役镀层——二选一,进「DSH 方言承保」分支并附证据 | §12.2 |
+| 上游删除/合并 hook 且 repo 侧守卫/测试引用它 | 显式退休或旋转守卫(证据入 SUMMARY),绝不静默留僵尸断言 | §12.3 |
+| 上游新增**硬依赖**而 DSH 无对应宿主面 | **停驻通知用户**(不可自动解决:升级与「带新能力发布」两条路须用户裁定);advisory/可选依赖才可失败降级/惰性进包承保 | §12.4 |
 | 版本串/文法/新能力 | **不改**,若新版要求则切成单独里程碑并通知用户 | 本指南范围封顶 |
 
 **诚实底线(违者即红)**:永不改断言凑绿;永不伪造注册数;证据只来自现场 stdout/文件;执行者与判定者分离(判定者=独立会话的子代理)。
@@ -204,6 +208,49 @@
 - [ ] audit passed;里程碑归档文件在 `.planning/milestones/`;ROADMAP 收缩、REQUIREMENTS 换新;
 - [ ] origin/main == local HEAD,工作树干净;
 - [ ] 无 deprecate、无 dshmarket PR。
+
+---
+
+## 12. 三类变化面的专项处置(补充 §2,本指南的覆盖封顶)
+
+### 12.0 先认清「构建期镀层面」清册(现状,升级后仍成立)
+dsh-gsd 的构建不是原样复制上游,而有三层镀层。这三层是上游改动最先打穿的部位:
+1. **通用适配器注入**:build.mjs 用 `injectNote` 给每个 skill 的第二段 `---` frontmatter 后注入 `gsd:dsh-adapter` runtime note;无 frontmatter 的 skill 只 `console.error` + continue(**fail-open**)。
+2. **点名镀层**:`CONTEXT_BUDGET_SKILLS` 把 `read_context_budget` 检查点文本注入固定三个 skill(gsd-execute-phase / gsd-progress / gsd-health);目标缺失只 `console.error` + continue(仍 exit 0)——**最典型的静默缺失面**。
+3. **注册/桥接衍生面**:`config/gsd-hooks.json` 与 `build/assets/gsd-hooks.json` 构建期同步、17 command hook 注册面、bridge/适配器对上游 hooks 的代换。
+
+规则:**每个镀层面在差异清单里必有「点名目标仍存在且形状正确」的显式 must-have 断言**(如 `diff` 后逐个 `test -f` + 双 `---` grep)。grep 不到的缺失,必须按 §9 表给处置,不许「构建绿就当它没事」。
+
+### 12.1 版本契约面
+凡 dsh-gsd 里有「宿主服务读取形状」的模块(见 context-budget 的版本契约注释:0.2.2-rc.5 实测 D-14),上游一到新版就比对:
+- 上游仍直通→契约注释逐字保持;
+- 上游形态变→**实测再改写契约注释与断言**(事后 diff 决策,不手改像抄)。
+
+### 12.2 skills 更改/新增/删除
+- **added**:清单抓「+N 个新 skill」;通用适配器自动随之注入,无需改注入逻辑;随后 gate C 总计数、README/locale 计数、package.json description、BUILD 锚、upgrade-surface ② 同波旋转到新总数。
+- **renamed(现显示为 +1/−1)**:**不能当 added+deleted 简单合计**——先 check 新名是不是旧 `CONTEXT_BUDGET_SKILLS` 目标或其它镀层清单目标的改名;若是,镀层映射要跟着映射到新名,否则上下文检查点/适配器静静漏装。
+- **changed**:计数不变,内容变——重点保证 frontmatter 齐全、`^name: gsd-` 留全、无机器绝对路径(gate B);若属点名镀层目标,旧注入块会被 strip 再重注入,构完产物 diff 允许出现该三文件差异块(设计面)。
+- **deleted**:① 非点名目标→只旋转计数与白名单宇宙;② 点名目标被删→**断言先红**,然后显式裁决:改映射到幸存的新目标(替换)或退役该镀层(带理由地删条目 + 相应守卫旋转),二选一,绝不静默缺失;③ 任何删除面的选择结果都要进「DSH 方言等效·显式承保」分支并附证据链。
+
+### 12.3 hooks 变更
+把 hooks/hooks.json(或上级 hooks 目录)的每个 diff 项归为三类并逐条落表(钩名/旧/新/处置/证据):
+1. **存量钩语义漂移**(载荷形状、basename 行为、ON_CRASH 字面、env 出身)→ 与 dsh-gsd 已有等价体(secret-read / context-monitor / injection-scanner / FileChanged 桥)逐条对拍:兼容 → 直追平 + 回归;不兼容 → 改 DSH 方言面,显式承保。
+2. **新钩**:Claude 侧启用、DSH 无宿主事件或 fail-closed 面 → 二选一显式决策:惰性复制/不接线(承保 tier=未实测、default off,注册面零改动)或拆「新能力里程碑」(须通知用户)。
+3. **钩删除/合并**:`grep` repo 侧是否有引用(测试断言 / 17 注册面 / 文档);有 → 旋转或显式退役该守卫(记 SUMMARY + 证据);无 → 只随计数旋转。任何引用面不允许留下「对着空气断言」的死守卫。
+
+### 12.4 宿主基础设施增删(context_budget 这类)
+判定树——上游每个新增依赖 X / 删除 X 都要走一遍:
+```
+上游新增依赖 X
+ ├─ DSH 有对应服务(必须实测认定)→ 方言映射层 + 至少一次 runtime 读值探针 → 承保
+ ├─ DSH 无对应服务,且 X 仅 advisory/可选 → 失效降级或惰性进包,显式承保(tier=未实测)+ Residual
+ └─ DSH 无对应服务,且 X 是硬依赖 → 停:不能直接发布;通知用户二选一(拆新能力里程碑 / 不带 X 发布〔用户裁定〕)
+上游删除 X
+ ├─ repo 侧有映射/桥接/测试依赖 X → 显式回退映射(rotate 守卫)或保留为 compat 层并注释理由
+ └─ repo 侧无引用 → 只作字节差异记录
+```
+- 先例与告警线:tokenMeter 缺失→三方 source 归因 fail-closed;FileChanged 事件缺失→PostToolUse 等效通道(另开 milestone);agents 目录缺失→DSH 适配注记。**新增宿主联动特性在 DSH 无对应宿主面 = 新能力,不是升级轮的范围**;硬依赖成环时,停驻通知用户是唯一合法出口(§9)。
+- 所有依赖宿主服务的模块,升级轮必须**现场重跑一次 runtime 契约探针**(读值形状断言),旧 round 契约注释(如 0.2.2-rc.5 实测注释)失效则按实测改写并记录。
 
 ---
 
