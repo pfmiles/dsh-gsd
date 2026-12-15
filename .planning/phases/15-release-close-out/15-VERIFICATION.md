@@ -3,8 +3,8 @@ phase: 15-release-close-out
 verified: 2026-12-15T03:24:33Z
 status: passed
 score: "27/27 must-haves verified (15-01 10/10 = 7 truths + 3 prohibitions; 15-02 9/9 = 6 + 3; 15-03 8/8 = 5 + 3)"
-covered_files: [".github/workflows/compat-matrix.yml", ".planning/MILESTONES.md", ".planning/PROJECT.md", ".planning/phases/15-release-close-out/15-01-PLAN.md", ".planning/phases/15-release-close-out/15-01-SUMMARY.md", ".planning/phases/15-release-close-out/15-02-PLAN.md", ".planning/phases/15-release-close-out/15-02-PREPUBLISH-HANDOFF.md", ".planning/phases/15-release-close-out/15-03-PLAN.md", ".planning/phases/15-release-close-out/15-03-SUMMARY.md", ".planning/phases/15-release-close-out/15-REVIEW-DISPOSITION.md", ".planning/phases/15-release-close-out/15-REVIEW.md", "BUILD.md", "CHANGELOG.md", "tests/run-gates.sh"]
-covered_digest: "v4:sha256:4a24fedda032de37160923761937223c5438c8088d885c6afdf535dcc277dcdd"
+covered_files: [".github/workflows/compat-matrix.yml",".planning/MILESTONES.md",".planning/PROJECT.md",".planning/phases/15-release-close-out/15-01-PLAN.md",".planning/phases/15-release-close-out/15-01-SUMMARY.md",".planning/phases/15-release-close-out/15-02-PLAN.md",".planning/phases/15-release-close-out/15-02-PREPUBLISH-HANDOFF.md",".planning/phases/15-release-close-out/15-02-SUMMARY.md",".planning/phases/15-release-close-out/15-03-PLAN.md",".planning/phases/15-release-close-out/15-03-SUMMARY.md",".planning/phases/15-release-close-out/15-REVIEW-DISPOSITION.md",".planning/phases/15-release-close-out/15-REVIEW.md","BUILD.md","CHANGELOG.md","tests/run-gates.sh"]
+covered_digest: "v4:sha256:2596a7304124dda3c1464cbaedf0f48c9362ae0f619b66dfb875ad010b382b96"
 behavior_unverified: 0
 overrides_applied: 0
 note: "终版汇总判定 2026-12-15:三波 must_haves 27/27 + code-review clean;残余 advisory 2 条(IN-02 compat 表达式、autopause tier=未实测 承保)结转不阻塞。发布面由用户执行、lead 核验;本文件只做判定,零 push、零 transition。"
