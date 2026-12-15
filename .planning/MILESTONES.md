@@ -2,11 +2,31 @@
 
 ## v2.2 GSD 1.25.0 追齐与版本串简化 (Shipped: 2026-12-15)
 
+**Phases completed:** 3 phases, 9 plans, 25 tasks
+
+**Key accomplishments:**
+- 引擎 1.25.0 追齐：canonical 双哈希 + 差异清点一次打穿（403 行现场 → 31 行 tier 表，skills 72→73，零删除面）+ notices 1.25.0 行 + 三档取证（77 trees / 300 files / 73 skills，gates A/B/C）+ 全链锁步 `1.25.0-1`（check-pins 0 / compat 七格 / gate C 计数旋转同波）——verifier passed、全量 99/92/0/7（UPG-01..03）
+- 单解析器 parseVersion 双形态 + validateVersion 分轴（新=matrix.gsd 轴 / 旧=LEGACY_RELEASES 白名单）+ pins.currentLine 行定位（resolveLine 五态）+ version.test ①-⑥ + 注册旋转闭环——全量 102 tests / 95 pass / 0 fail / 7 skipped 绿、BUILD.md:16 实测==声明==102。
+- README 双语方案句 + CHANGELOG 头部方案段 + BUILD §⑨ + PROJECT 状态句/footer + dshmarket 备料两行全部切新文法 `<gsd-ver>-<rev>`；历史版本字面在历史记录中字节不动；守卫 ①③ 同波旋转（FL-07）。
+- 升级指南切到新方案：§2 版本串条目改 `<gsd-ver>-<rev>` + currentLine 翻转手续（替代换行旋转清单）、§3-C.4/§5.15/§6 新口径、两处「现 72」→73、附录补 Phase 13/14 第三段——铁律与数字门条款逐字留存。
+- CI 修复片三文件 env 注入(零新注册)+ 门序 ①-⑧ 单程全绿证据册 + 发布字节候选自证(1002 entries/15 top)+ BUILD.md:16 旋转 95/7 回填。
+- 本 plan 因 OTP 断点按 plan 设计拆为三段承办：执行者前置腿（Task 1/2，停驻 CHECKPOINT）→ 用户凭据持有者执行 publish（2026-12-15）→ lead 链发布后腿（回读核对/三腿对照/Release/记账）。三段合计全部完成，本 SUMMARY 是 #2648 完成记录补写。
+- 发布面（2026-12-15 npm `dsh-gsd@1.25.0-1` latest）与文档状态面钉成一致：CHANGELOG 旋日+Fixed、PROJECT/MILESTONES 翻「已发布」、ROADMAP 只核零触碰、playbook VER-04 核对通过、仓库外清单落盘、milestone-2.2 本地注解 tag。
+
 **Status:** **已发布 2026-12-15**。Phases 13–15 收官：发布前本地门 8/8 全绿（证据册 /tmp/gsd15-evidence/）+ 独立 verifier；compat-matrix 七格绿灯（CI_GREEN_SHA 8653db7feb320d7aacb9a3b92d4ac54dd53d0a9a，run 49315598497）；发布面完成——npm latest = `dsh-gsd@1.25.0-1`（2026-12-15；旧版本不 deprecate：用户裁定）、GitHub Release 1.25.0-1（--target CI_GREEN_SHA 8653db7、纯版本号标题、双语 notes，2026-12-15 已建）；dshmarket 无 PR（版本无关裁定）。发布执行清单 = 本机 /Users/wenyue/frontWorkspace/gsd-on-dsh/RELEASE-1.25.0-1.md（仓库外，playbook §3-E 口径）。
 
 ### Closeout
 
-Closeout 段落留待里程碑归档补写（git tag milestone-2.2 注解 tag，沿 v2.1 先例）。
+- **Archived 2026-12-15 → SHIPPED 2026-12-15**——milestone audit `passed`（`milestones/v2.2-MILESTONE-AUDIT.md`：REQ 10/10、phases 3/3、integration 10/10、flows 8/8、零 critical gaps、18 条 advisory 全部有 owner/resume）。归档件 `milestones/v2.2-{ROADMAP,REQUIREMENTS,MILESTONE-AUDIT}.md`；`REQUIREMENTS.md` 已删除（活跃需求待下一里程碑经 `/gsd-new-milestone` 新建）；13/14/15 phase 目录按 lead 裁定保留在 `.planning/phases/`（归档清理 = `/gsd-cleanup` 独立技能）。
+- **Milestone marker:** git tag **`milestone-2.2`**（annotated → `63254a1`；2026-12-15 已按 v1.0/v2.0/v2.1 先例落下——本次归档**不重建、不移动**）。对外版本 tag `1.25.0-1` → `8653db7`（GitHub Release 时由 gh 凭 `--target` 自动创建）。两个 tag 的 push 统一由 lead 执行（本归档未 push）。
+- **Closeout type:** `override_closeout`（lead 自治授权 proceed-anyway；结项统计与预检结论见 lead 报告）。
+  - **Known verification overrides: 1 newly acknowledged, 0 carried forward**（open-artifact audit）——唯一开放项 = quick task `dsh-install-doc-issue`（status missing，仅 ISSUE.md）；经 `audit-open acknowledge` 抑制器记账（self-invalidating：状态再变即自动复现），行见 STATE.md `## Deferred Items`。
+  - **verification digest 投影面（A4/A5）**：13/14 的 `*-VERIFICATION.md` 判定均为 `passed`（16/16、20/20），但 `covered_digest` 收官时 stale——被 Phase 14/15 对 shared 文件的合法改动所致（v2.0「4 carried forward」同族，判定未被推翻）；15 `passed` 27/27 当前有效；15-VER 正文 §8 旧指纹字面漂移（frontmatter 已是刷新后值）随此注记。`init.manager` 据此投影 13/14 `phase_complete=false`，phase 判定以三份 VERIFICATION 终值为准，本次未重跑 verifier（v1.0 先例：不重跑判定就不刷新 digest）。
+- **Tech debt carried forward（= audit §8 的 18 条 advisory；owner/resume 逐条见 `milestones/v2.2-MILESTONE-AUDIT.md` §8）:**
+  - 本轮闭环 5：A1 ROADMAP「🚧 进行中」→ SHIPPED（本归档 reorganize 完成）；A2 进度勾线随审计提交（bfe8e12 面）；A3 PUB-01/03 勾齐（7dff79b）；A5 上注；A11 已修（14-IN-03 死符号，15 已删引用）。
+  - 移交 future 4：A7 autopause tier=未实测承保结转（下一里程碑讨论）；A8 compat-matrix.yml:97 第三轴（下轮 compat-matrix 波动时随 pins matrix 改写）；A9 validateVersion 对 `1.24.0-x` 放行（将来接线发布/安装门者复审 + 补负向）；A10 playbook §2「currentLine 单点」表述（下次实际换行者补实测行条目）。
+  - 跨里程碑惯例/既有 backlog 8：A12 nyquist 13/14/15 VALIDATION 全 draft（`/gsd-validate-phase` 或记录结转）；A13 SECURITY.md 缺失（`/gsd-secure-phase` 或记录结转）；A14 registry `0.0.0-stage` 残留；A15 web/headless 主 profile 仍在 1.24.0-1.dsh022（「milestone 稳定后另行安装」惯例，用户执行 BUILD.md:201 升级命令）；A16 dshmarket 无 PR（版本无关裁定恒适用）；A17 CI `DSH_UAT_LIVE` 恒 skip；A18 BUILD.md:201/205 历史 hardcode 版本字面（维持或未来 §⑨ 整理）。
+  - 移交 lead 1：A6 本地无 `1.25.0-1` tag（远端已由 gh 建、milestone-2.2 本地已同步）→ lead `git fetch --tags`（不建议本地补建覆盖 gh 标签）。
 
 ## v2.1 FileChanged 补齐与 GSD 1.24.0 追齐 (Shipped: 2026-12-03)
 

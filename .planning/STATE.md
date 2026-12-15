@@ -2,37 +2,36 @@
 gsd_state_version: "1.0"
 milestone: v2.2
 milestone_name: GSD 1.25.0 追齐与版本串简化
-current_phase: 15
-status: completed
+status: Awaiting next milestone
 stopped_at: Phase 15 complete — all phases complete
-last_updated: "2026-12-15T03:28:28.183Z"
+last_updated: "2026-12-15T03:55:24.937Z"
 last_activity: 2026-12-15
-last_activity_desc: Phase 15 complete
-state_head: 1dd5bf47357b4fd85a2b410b923673709457f4d4
+last_activity_desc: Milestone v2.2 completed and archived
+state_head: 7dff79b9972a45f7f2ffe759c2e61ab02211774e
 progress:
   total_phases: 3
   completed_phases: 3
   total_plans: 9
   completed_plans: 9
   percent: 100
+current_phase: 15
 ---
 
 # STATE: dsh-gsd
 
 ## Current Position
 
-Phase: 15
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-12-15 — Phase 15 complete
-
+Phase: Milestone v2.2 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-15 — Milestone v2.2 completed and archived
 
 ## Project Reference
 
-See: [.planning/PROJECT.md](PROJECT.md)（updated 2026-12-14 after Phase 14 — 版本串简化收官）
+See: [.planning/PROJECT.md](PROJECT.md)（updated 2026-12-15 — Milestone v2.2 archived）
 
 **Core value:** 一条命令装好、声明式可回滚的 GSD —— 如果其他都失败，`dsh plugin add dsh-gsd` → 重启 → `/gsd-health` 可用这条链路必须成立。
-**Current focus:** Milestone v2.2 收官——audit → complete-milestone → cleanup；`1.25.0-1` 已发布（npm latest + GitHub Release）
+**Current focus:** Planning next milestone——`/gsd-new-milestone` 启动下一里程碑；`/gsd-cleanup`（13/14/15 phase 目录归档清理）待 lead 排期；`1.25.0-1` 已发布（npm latest + GitHub Release）
 
 ## Artifacts
 
@@ -68,16 +67,25 @@ See: [.planning/PROJECT.md](PROJECT.md)（updated 2026-12-14 after Phase 14 — 
 - `gsd-p3-release` profile 是 CR-01 修复前形态（0 个 `gsd-*` 技能来源），待裁决（重装 or 删除）
 - README 状态句过时（DOC-01）；`05-UAT.md` 与 `verify-work.md:368` 产物同名（PLAN-01）
 
+## Deferred Items
+
+Items acknowledged and deferred at milestone close, most recent first:
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| quick_tasks | dsh-install-doc-issue | missing | 2026-12-15 | v2.2 |
+
 ## Operator Next Steps
 
-- ✅ **Milestone v2.2 全链完成**（Phases 13/14/15 全部执行、验证、review clean；npm `1.25.0-1` latest + GitHub Release `/releases/tag/1.25.0-1` 已上市；milestone-2.2 tag 在册）。
-- 生命周期待办：`gsd-audit-milestone` → 通过后 `gsd-complete-milestone v2.2`（归档）→ `gsd-cleanup`（phase 目录归档清理，需确认删除面）。
-- 转交项（非阻塞）：web/headless 主 profile 升级到 `1.25.0-1`（「milestone 稳定后另行安装」惯例）；autopause tier=未实测 承保结转；IN-02 compat-matrix 表达式在未来第三轴值时需随 pins matrix 改写；14/15 两轮 #4972 advisory（nyquist draft / SECURITY.md 缺失）记录不阻塞。
+- ✅ **Milestone v2.2 全链完成并已归档**（Phases 13/14/15 全执行、验证、review clean；audit passed → complete-milestone 归档完成：`milestones/v2.2-{ROADMAP,REQUIREMENTS,MILESTONE-AUDIT}.md`，`REQUIREMENTS.md` 已删除待下一里程碑新建）。
+- ▶ **Start the next milestone with /gsd-new-milestone**（questioning → research → requirements → roadmap）。
+- 生命周期待办：`/gsd-cleanup`（13/14/15 phase 目录归档清理，需确认删除面）；web/headless 主 profile 升级到 `1.25.0-1`（「milestone 稳定后另行安装」惯例，用户执行）；**push 统一由 lead 执行**（本归档未 push；tag push 亦归 lead：`milestone-2.2` / `1.25.0-1`）。
+- 转交项（非阻塞，owner/resume 见 MILESTONES.md § Closeout 与审计件 §8）：autopause tier=未实测承保结转；A8 compat-matrix 第三轴；A9 validateVersion `1.24.0-x` 放行接线复审；A10 playbook currentLine 单点表述；#4972 nyquist draft / SECURITY.md 缺失；A6 `git fetch --tags`。
 
 ## Session
 
-**Last session:** 2026-12-15T03:05:00.000Z
-**Stopped at:** Phase 15 complete — all phases complete
+**Last session:** 2026-12-15T03:55:00.000Z
+**Stopped at:** Milestone v2.2 archived（complete-milestone；audit passed，override_closeout）
 **Resume file:** None
 
 ## Performance Metrics
