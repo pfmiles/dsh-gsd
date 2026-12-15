@@ -14,7 +14,7 @@
    ```
 2. 若 `latest ≤ build/assets/pins.json 的 matrix.gsd[0]` → 无事发生,退出。**比较必须按 semver 数值序**(`node -e "…semver.lte…"` 或 `sort -V`),勿按字典序——`'1.9.0' > '1.25.0'` 的字典序是反的。
 3. **新目标版本串 = `<latest>-1`**(沿用 v2.2 新方案:`<gsd-ver>-<rev>`,rev 从 1 起;不再有 `.dsh<line>` 后缀)。示例:1.25.0 → 插件版 `1.25.0-1`。
-4. 建立里程碑:走 `/gsd-new-milestone`(或直接沿用自动工作流),phase 结构固定为:
+4. 建立里程碑:**必须走 GSD 里程碑流程,不许跳过、不许手攒**。有人值守时用 `/gsd-new-milestone`(交互问答);无人值守定时任务由编排器按**同一个** gsd 引擎工作流内联驱动(自动应答问答、机器写入 PROJECT/REQUIREMENTS/ROADMAP/STATE 四件),后续 phase 一律经 gsd 工作流(讨论→计划→执行→review 循环)而不是自由发挥。phase 结构固定为:
    - **Phase A 追齐**(≈v2.2 的 Phase 13;需求 = 差异清点 / canonical 锁定 / 全链锁步 三条)
    - **Phase B 发布**(≈v2.2 的 Phase 15;需求 = 发布前门 / 发布面 / 状态翻转归档)
    - 版本串、pins 结构、(g)-(k) 断言、`engines.dsh`、dshmarket、deprecate **全部不在本轮改动面**(见 §4)。
