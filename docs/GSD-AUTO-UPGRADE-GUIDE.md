@@ -173,7 +173,7 @@
 2. PROJECT/MILESTONES 状态句翻「已发布(npm latest + GitHub Release)」;ROADMAP 勾齐随引擎 transition;REQUIREMENTS checkbox+Traceability 全 Complete(引擎 transition 只勾部分 ID,剩余手工勾——v2.2 实况:phase.complete 只更新它判定的边)。
 3. 注解 tag:`git tag -a milestone-x.y -m "…"`(指向归档树;push 之——需 workflow scope 的远端,单 git ls-remote 会抖,可走 `gh api` 复核)。
 4. audit → complete → cleanup 链:`/gsd-audit-milestone`(四轴:需求覆盖/跨 phase 集成/tech debt/偏差面)→ status passed/gaps_found 路由 → `/gsd-complete-milestone`(归档)+ `/gsd-cleanup`(phase 目录归档入 v*-phases/)。
-5. 大数边界汇总:三 phase(追平/发布)· plans · tasks · commits · 全量测试终值。归档后 REQUIREMENTS.md 被删除(新里程碑重建)。
+5. 大数边界汇总:两 phase(追平/发布)· plans · tasks · commits · 全量测试终值。归档后 REQUIREMENTS.md 被删除(新里程碑重建)。
 6. push 全量,origin 与本地同 sha 后任务才算完。
 
 ---
@@ -238,7 +238,7 @@ dsh-gsd 的构建不是原样复制上游,而有三层镀层。这三层是上�
 
 ### 12.2 skills 更改/新增/删除
 - **added**:清单抓「+N 个新 skill」;通用适配器自动随之注入,无需改注入逻辑;随后 gate C 总计数、README/locale 计数、package.json description、BUILD 锚、upgrade-surface ② 同波旋转到新总数。
-- **renamed(现显示为 +1/−1)**:**不能当 added+deleted 简单合计**——先 check 新名是不是旧 `CONTEXT_BUDGET_SKILLS` 目标或其它镀层清单目标的改名;若是,镀层映射要跟着映射到新名,否则上下文检查点/适配器静静漏装。
+- **renamed(现显示为 +1/−1)**:**不能当 added+deleted 简单合计**——先 check 新名是不是旧 `CONTEXT_BUDGET_SKILLS` 目标或其它镀层清单目标的改名;若是,镀层映射要跟着映射到新名,否则上下文检查点/适配器静默漏装。
 - **changed**:计数不变,内容变——重点保证 frontmatter 齐全、`^name: gsd-` 留全、无机器绝对路径(gate B);若属点名镀层目标,旧注入块会被 strip 再重注入,构完产物 diff 允许出现该三文件差异块(设计面)。
 - **deleted**:① 非点名目标→只旋转计数与白名单宇宙;② 点名目标被删→**断言先红**,然后显式裁决:改映射到幸存的新目标(替换)或退役该镀层(带理由地删条目 + 相应守卫旋转),二选一,绝不静默缺失;③ 任何删除面的选择结果都要进「DSH 方言等效·显式承保」分支并附证据链。
 
@@ -268,7 +268,7 @@ dsh-gsd 的构建不是原样复制上游,而有三层镀层。这三层是上�
 
 > 出处:`.planning/milestones/v2.0-phases/06-gsd-1-23-0/06-RESEARCH.md §Common Pitfalls`(P1-10)与 v2.1/v2.2 轮偏差记录。每条都是「按构造或按历史必踩」的坑,升级轮执行到相应位置前先对照一遍。
 
-- **P-镜像取件**:`build.mjs` 的 ④ 档 `npm pack` **不带 `--registry`**,吃本机 npm 配置(本机=npmmirror 镜像)。所以 ④ 档的「exit 0」只证镜像能下,不证 canonical 字节——字节判据只能靠事后双哈希;镜像永不作为事实源。npm cache 离线模式永不进代码路径(ENOTCACHED + 镜像 302 把缓存键带偏),离线兜底只有 ①/② 档。
+- **P-镜像取件**:`build.mjs` 的 ④ 档 `npm pack` **不带 `--registry`**,吃本机 npm 配置(本机=npmmirror 镜像)。所以 ④ 档的「exit 0」只证镜像能下,不证 canonical 字节——字节判据只能靠事后双哈希;镜像永不作为事实源。npm cache 离线模式永不进代码路径(ENOTCACHED + 镜像 302 把缓存键带偏),离线兜底 = ①/②(及 ③ `GSD_PACKAGE_DIR` 解包档)。
 - **P-缓存单源**:`.build-cache` 的 tgz 是 ② 档唯一来源;④ 档移档窗口中断 → ② 档永久 exit 1 且 build-smoke 从「跑」变「skip」(整卷数字滑一档,如 50/8→49/9)。移开→构建→**无条件归位**→复算,单块串行,禁 trap、禁并发。
 - **P-NOTICES 列序**:build.mjs `checkTarballIntegrity` 按列位取 `cells[3]`(shasum)/`cells[4]`(integrity)——NOTICES 表头与列序是**隐式契约**:只新增/更新行,永不插列/换列序(症状:明明 shasum 对得上却报 checksum mismatch)。
 - **P-workflow 注释位**:compat-matrix.yml 被三条守卫锁定(⑦ 每个 `run:` 的**上一行**必须恰是四词 `if:` 门行;⑧(1) canonical 门行整行锚定;⑧(2) `matrix.expect` 在非注释行恰 2 次——守卫自身有 4 次绕过史)。注释只放 `matrix:`/`include:` 之上;`if:` 与 `run:` 之间禁插任何行;`env:` 键是 `run:` 的兄弟键,排其后。
@@ -292,7 +292,7 @@ dsh-gsd 的构建不是原样复制上游,而有三层镀层。这三层是上�
    - fixable 的必须修光;对**已发布/冻结面**(发布字节、npm files 白名单外文件)的 advisory 不强修,按「显式承保 / 移交下一窗口」处理并记 owner。
 5. **上限护栏**:同一步骤「fix and retry」超过 4 轮仍未 clean → **停驻上报人类**,禁止无限循环,也禁止无痕跳过。
 6. **分离**:审查者与判定者分离(独立子代理优先;委派深度耗尽时以内联独立复核轮 + 脚本现场重推代替,形态如实声明)。子代理分工总协议见 §15。
-7. **三轮先例**:v2.2 三个 phase 全部两轮收敛(R1 findings → 修复 → R2 0/0/0),可作为校准参考。
+7. **校准先例**:v2.2 三个 phase 全部两轮收敛(R1 findings → 修复 → R2 0/0/0)。
 
 ---
 
@@ -303,7 +303,7 @@ dsh-gsd 的构建不是原样复制上游,而有三层镀层。这三层是上�
    | stage | 派发对象(角色) | 说明 |
    |---|---|---|
    | research + plan | 1 个子代理(gsd-planner 角色) | 产 RESEARCH/PATTERNS/PLAN×N + PLAN-CHECK,波内零 git 写,提交归根 |
-   | execute | 1 个子代理(gsd-executor) | 按 PLAN 执行;根在带中移出→交回「改动文件清单」供根推 CI |
+   | execute | 1 个子代理(gsd-executor) | 按 PLAN 执行;波界由根提交,回传「改动文件清单」供根推 CI |
    | review 循环 | 1 个子代理(gsd-code-reviewer + gsd-code-fixer 两角色维度,§14) | 循环至 clean,逐 finding 原子提交 |
    | verifier 复核 | **根另开的独立子代理会话**(gsd-verifier 角色)——绝不与执行者同会话 | 判定者/执行者分离 |
    - 根自己只保留:里程碑状态机(transition / phase.complete)、波界 `gsd_run query commit`、push、子代理编排与最终报告阅读。
@@ -315,7 +315,7 @@ dsh-gsd 的构建不是原样复制上游,而有三层镀层。这三层是上�
 4. **上下文卫生(根侧)**:
    - 根只读子代理最终报告的关键行;证据细节留在证据册与 phase 文件,不整段粘贴回主上下文;
    - **波界用 `read_context_budget`**:notice → 收尾当前任务不再开大块;warn → 状态写盘、交新会话 `/gsd-autonomous --from N` 续跑;critical → 停手保存状态(与 §10 恢复协议配套)。
-5. **先例**:v2.2 三个 phase 的 planner / executor / reviewer / reverifier 全部子代理化,主会话每个 stage 只增「最终报告 + 提交行」量级,全程无压缩、无内联膨胀。
+5. **先例**:v2.2 三个 phase 的 planner / executor / reviewer / re-verifier(重验证)全部子代理化,主会话每个 stage 只增「最终报告 + 提交行」量级,全程无压缩、无内联膨胀。
 
 ---
 
