@@ -1,5 +1,13 @@
 # Milestones
 
+## v2.2 GSD 1.25.0 追齐与版本串简化 (Shipped: 2026-12-15)
+
+**Status:** **已发布 2026-12-15**。Phases 13–15 收官：发布前本地门 8/8 全绿（证据册 /tmp/gsd15-evidence/）+ 独立 verifier；compat-matrix 七格绿灯（CI_GREEN_SHA 8653db7feb320d7aacb9a3b92d4ac54dd53d0a9a，run 49315598497）；发布面完成——npm latest = `dsh-gsd@1.25.0-1`（2026-12-15；旧版本不 deprecate：用户裁定）、GitHub Release 1.25.0-1（--target CI_GREEN_SHA、纯版本号标题、双语 notes，由 lead 随后建立）；dshmarket 无 PR（版本无关裁定）。发布执行清单 = 本机 /Users/wenyue/frontWorkspace/gsd-on-dsh/RELEASE-1.25.0-1.md（仓库外，playbook §3-E 口径）。
+
+### Closeout
+
+Closeout 段落留待里程碑归档补写（git tag milestone-2.2 注解 tag，沿 v2.1 先例）。
+
 ## v2.1 FileChanged 补齐与 GSD 1.24.0 追齐 (Shipped: 2026-12-03)
 
 **Status:** **已发布 2026-12-03**。本地门 8/8 全绿（check-pins / 全量 99 registered 0 fail / build-smoke / row-probe / plugin-boot / pack-contents / profile 实装 / prepack；证据册 /tmp/dsh-uat12-evidence/）；发布字节候选已证（单次 prepack+pack 产出 candidate.shas 双行 hash + dry-run 清单互核）；发布面完成——npm latest = 1.24.0-1.dsh022（旧版本不 deprecate：用户裁定，此后一直适用）、GitHub Release 1.24.0-1.dsh022（双语 notes）、dshmarket v2.1 新 PR（v2.0 条目 PR #20286 已合并 2026-12-01）。10 步发布命令清单为本机执行清单 /Users/yue.weny/frontWorkspace/gsd-on-dsh/RELEASE-1.24.0-1.dsh022.md （本地执行清单，已移出仓库）；发布执行日翻 CHANGELOG 日期与状态句后补 Shipped 行与 Closeout（先例：v2.0「CHANGELOG 折叠成带执行日日期的 dated 首条目 + 双语『已发布』状态句」条与 v2.0 § Closeout——锚段名不锚行号，防止后续插入再漂移）。
