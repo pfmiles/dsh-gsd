@@ -12,7 +12,7 @@
    ```bash
    npm view @opengsd/gsd-core dist-tags.latest --registry https://registry.npmjs.org/
    ```
-2. 若 `latest ≤ build/assets/pins.json 的 matrix.gsd[0]` → 无事发生,退出。
+2. 若 `latest ≤ build/assets/pins.json 的 matrix.gsd[0]` → 无事发生,退出。**比较必须按 semver 数值序**(`node -e "…semver.lte…"` 或 `sort -V`),勿按字典序——`'1.9.0' > '1.25.0'` 的字典序是反的。
 3. **新目标版本串 = `<latest>-1`**(沿用 v2.2 新方案:`<gsd-ver>-<rev>`,rev 从 1 起;不再有 `.dsh<line>` 后缀)。示例:1.25.0 → 插件版 `1.25.0-1`。
 4. 建立里程碑:走 `/gsd-new-milestone`(或直接沿用自动工作流),phase 结构固定为:
    - **Phase A 追齐**(≈v2.2 的 Phase 13;需求 = 差异清点 / canonical 锁定 / 全链锁步 三条)
@@ -29,7 +29,7 @@
 |---|---|---|
 | git 可用 | `/usr/bin/git` 可能被 Xcode license 卡死(Xcode 安装过/更新过时必现)。用 `export PATH="/Library/Developer/CommandLineTools/usr/bin:$PATH"` 强制 CLT git | 每个新 shell 都先 export PATH |
 | `gsd_run` | `gsd_run() { node /Users/wenyue/.dsh/profiles/web/node_modules/dsh-gsd/gsd-core/bin/gsd-tools.cjs "$@"; }`(每个 bash 块重定义) | 见 PLAYBOOK 运行时注记 |
-| gh 身份 + scope | `gh auth status` 显示账号 pfmiles 且 token scope 含 `repo` **与 `workflow`**(缺 workflow 无法 push 任何 `.github/workflows/*` 变更,报 "refusing to allow an OAuth App to create or update workflow") | `gh auth refresh -s workflow -h github.com` → 用户 device 授权(唯一人工) |
+| gh 身份 + scope | `gh auth status` 显示账号 pfmiles 且 token scope 含 `repo` **与 `workflow`**(缺 workflow 无法 push 任何 `.github/workflows/*` 变更,报 "refusing to allow an OAuth App to create or update workflow") | `gh auth refresh -s workflow -h github.com` → 需用户 device 授权一次(人工) |
 | npm 身份 | `npm whoami --registry https://registry.npmjs.org/` 且在 `npm owner ls dsh-gsd --registry https://registry.npmjs.org/` 里 | `npm login --registry https://registry.npmjs.org/`(注意:本机默认 registry 是 npmmirror,任何主站登录/发布都必须显式带 `--registry`) |
 | Node | node 主版本 ≥ pins.node(当前 `>=24`) | 升级运行时 |
 
@@ -60,7 +60,7 @@
    - `bin/` 与 `workflows/` 变化面
 4. **分类决策(两分支,逐类必落其一,永不静默)**:
    - **纯引擎升级直追平**:上游形态在 DSH 无需改动即可成立;
-   - **DSH 方言等效·显式承保**:需要改写/不接线/惰性复制的面,必须附证据链 + 承保声明。经典先例:hooks 注册面零改动、新增 autopause 惰性复制不接线(承保 tier=未实测);context-budget 字节 identical;job 侧 ON_CRASH 静态推断判定。
+   - **DSH 方言等效·显式承保**:需要改写/不接线/惰性复制的面,必须附证据链 + 承保声明。经典先例:hooks 注册面零改动、新增 autopause 惰性复制不接线(承保 tier=未实测);context-budget 字节 identical;钩侧 ON_CRASH 静态推断判定。
    - 若命中「新宿主行为特性」且可验证:实测;不可测(缺真实宿主 face):显式承保并记入 Residual(推到最后处理,不 block 主线)。
 
 ---
@@ -76,7 +76,7 @@
    回执 tee 留证(证据件含命令行与非事实字段)。
 2. **NOTICES 新行**:在 1.x 行区最顶部插入 byte-exact:
    `| @opengsd/gsd-core | <NEW> | <现场 dist.shasum> | sha512-<现场 integrity 去前缀> | MIT | https://registry.npmjs.org/@opengsd/gsd-core |`
-   旧行与协议段逐字节不动(git diff 双证:新行恰 1、旧四行全行字节各恰 1)。备注轴组行同步更新(新行=当前轴、上一行=轴第二值……)。
+   旧行与协议段逐字节不动(git diff 双证:新行恰 1、每个旧行——数量随已发布版本增长——全行字节各恰 1)。备注轴组行同步更新(新行=当前轴、上一行=轴第二值……)。
 3. **缓存落位**:`npm pack @opengsd/gsd-core@<NEW> --registry https://registry.npmjs.org/` → node:crypto 双哈希(sha1+sha512-base64)两断言 == NOTICES 新行 → `mv` 至 `.build-cache/opengsd-gsd-core-<NEW>.tgz`。
 4. **三档构建取证**(每档至少一次、全部 exit 0、stdout tee 留证):
    - ② `.build-cache` 命中:`GSD_VERSION=<NEW> node build.mjs`(env GSD_TARBALL/GSD_PACKAGE_DIR/GSD_BUILD_SOURCE 不得设);
@@ -115,14 +115,14 @@
    - `tests/run-gates.sh` gate C:期待数用 env 注入:`EXPECT="${GATE_C_EXPECT_SKILLS:-<当前轴 skills 数>}"`;比较与报错都用 `$EXPECT`;每文件 1× adapter 循环逐字节不动。
    - workflow「build + gates」步加 `env:  GATE_C_EXPECT_SKILLS: ${{ matrix.gsd == '<OLD>' && '<旧 skills 数>' || '<新 skills 数>' }}`(**env 键必须排在 `run:` 之后**,compat-matrix.test ⑦ 逐行断言该载荷面)。
    - BUILD.md 里 gate C 计数描述同步注入口径。
-   - 探针:默认值正向(新树下 exit 0)、注入旧值负向(新树下 exit 2「expected OLD, found NEW」)、fixture 旧树双向。老把戏的坑:旧数在 CI 的回归格构建才触发,本轮先补 env 注入再谈绿灯。
+   - 探针:默认值正向(新树下 exit 0)、注入旧值负向(新树下 exit 2「expected OLD, found NEW」)、fixture 旧树双向。注意:旧数在 CI 的回归格构建才触发,本轮先补 env 注入再谈绿灯。
 5. **守卫测试旋面**:`build-docs-rotation` ① 的「零 OLD」恒要改成「恰 1 且恰为回滚全字面 `OLD 版本串`」(旧版本号在新计划里只许以回滚示例存在——FL-07);`notices-consistency` 增 `ROW_<NEW>` 常量 + 序列断言;`upgrade-surface` 计数 72→73 型。
-6. **BUILD.md:16 活体计数**:新增 test() 注册零—少原则;若负向 fixture 必须加注册:预测 → 同波旋转 `:16` 与⑤ → 全量实测 → 不再一致如实回填(实测为准,禁凑预测)。**skip 面身份逐条**:全量输出 `ℹ skipped N`,N 中每个都要归因(uat-harness live 档、hook live 档等),skip 不记 pass。
+6. **BUILD.md:16 活体计数**:新增 test() 注册以零为默认,确需负向 fixture 才加;若负向 fixture 必须加注册:预测 → 同波旋转 `:16` 与⑤ → 全量实测 → 不再一致如实回填(实测为准,禁凑预测)。**skip 面身份逐条**:全量输出 `ℹ skipped N`,N 中每个都要归因(uat-harness live 档、hook live 档等),skip 不记 pass。
 7. **CHANGELOG**:`[Unreleased]` 保留空段,其下按 Keep a Changelog 格式加 `## [<插件新版本>] - <日期>`(日期=执行当日;发布日 != 执行日时在发布波回旋)+ `### Changed` bullets(引擎、notices、compat 轴、skills 计数……);发布波再补 `### Fixed`/`### Added` 如实分类。
-8. **旧串白名单宇宙**:发行串宇宙 = CHANGELOG 历史 + version.test 回归样本。排除 node_modules/.build-cache/产物五树/.gsd-build-tmp/.planning 后,`grep -rln '<旧发布串>'` 结果硬等 {CHANGELOG.md, tests/version.test.mjs}(升级轮范围)。
+8. **旧串白名单宇宙**:发行串的生存面 = CHANGELOG 历史条目 + version.test 回归样本 + `build/lib/check-pins.mjs` 的 LEGACY_RELEASES 常量 + BUILD.md 回滚示例(恰 1)+ build-docs-rotation 等守卫字面。排除 node_modules/.build-cache/产物五树/.gsd-build-tmp/.planning 后,`grep -rln '<旧发布串>'` 输出集必须**逐文件可解释**且恰在设计面内——集合外出现即红(⚠ 别把 13 轮「恰 {CHANGELOG, version.test}」旧判据当成恒等式:那是 LEGACY 常量定型前的快照)。
 9. **收口命令**:`node build/lib/check-pins.mjs --offline` exit 0;全量 `node --test --test-concurrency=1 tests/*.test.mjs` exit 0、fail 0、build-smoke 真跑未 skip(输出含真实构建 + gates 行)。v2.2 基线是 102/95/0/7——数字每轮会变,BUILD.md:16 回填纪律(预测→实测→回填)是唯一合法路径。
-10. **升级不变式三件套**(1.23/1.24 两轮 UPG-04 形态,每轮必查):① 计数等值——skill 文件数 == `^name: gsd-` 行数 == commands 数(现由 upgrade-surface ② 承保);② 上游参考面字节守恒——`references/context-budget.md` 等「本轮不应动」的上游文件 cmp BYTE-IDENTICAL;③ **升级后包上真实可用性探针**——一次性 home + 隔离宿主树实装新快照 → row-probe 两行 load + TOOLTABLE/TOOLSCHEMA 含关键工具(如 read_context_budget)+ DONE/ERROR/dsh-exit 现场读数。判据形态永远是「真实消费路径」,不是 ls 数文件。
-11. **桥接行为回归**(引擎换血后必跑):5 个 DSH 方言钩(secret-read / context-monitor / injection-scanner / workflow 系 / agent 系)与共享 lib 在新引擎形态下过 uat-harness ①② + bridge-gate + on-crash-chain。宿主行为依赖舱(如 ON_CRASH)按三段静态推断定级:**消费点 grep → env 键源码核实 → 宿主级未实测声明**;能 live 则活跑,不能 live 则如实 tier,不冒充。
+10. **升级不变式三件套**(1.24 轮 UPG-04 形态、1.23 轮同族判据;每轮必查):① 计数等值——skill 文件数 == `^name: gsd-` 行数 == commands 数(现由 upgrade-surface ② 承保);② 上游参考面字节守恒——`references/context-budget.md` 等「本轮不应动」的上游文件 cmp BYTE-IDENTICAL;③ **升级后包上真实可用性探针**——一次性 home + 隔离宿主树实装新快照 → row-probe 两行 load + TOOLTABLE/TOOLSCHEMA 含关键工具(如 read_context_budget)+ DONE/ERROR/dsh-exit 现场读数。判据形态永远是「真实消费路径」,不是 ls 数文件。
+11. **桥接行为回归**(引擎换血后必跑):5 个 DSH 方言钩(secret-read / context-monitor / injection-scanner / workflow 系 / agent 系)与 3 个共享 lib 在新引擎形态下过 uat-harness ①② + bridge-gate + on-crash-chain。宿主行为依赖舱(如 ON_CRASH)按三段静态推断定级:**消费点 grep → env 键源码核实 → 宿主级未实测声明**;能 live 则活跑,不能 live 则如实 tier,不冒充。
 12. **取证与全量测试并发禁令**:全量 `npm test` 会经 build-smoke 原地重建产物五树,与 ④ 档取证/审计读取**互斥**——取证波期间禁跑全量。两个连带事实:build-smoke 的构建版本恒读 `pins.matrix.gsd[0]`(禁止为「多验一格」临时调轴序,会把产物树重建回旧引擎);测试内 execFileSync 的 stdio pipe 会吞 build 输出——**「npm test 输出含 fetched/gates 行」类计划门按构造不成立**,证据只能取直接构建 stdout(计划缺陷如实记 SUMMARY,代偿等价)。
 
 ---
@@ -150,10 +150,10 @@
 1. **CI_GREEN_SHA 硬闸**:先 push(触发 compat-matrix),再 `gh run list`/`gh run view` 现场读回**七格全 success**(含回归格)。绿 sha = `CI_GREEN_SHA`。未绿:先修 §5.4 类问题,禁止用「本地门代替 CI」直接发布。
 2. **纯性守卫三断言**:① CI_GREEN_SHA 是 HEAD 祖先;② `CI_GREEN_SHA..HEAD` 差集全部落在豁免面(.planning/文档类);③ porcelain 非 .planning 干净 + 三旁路 env 未设。
 3. **dry-run**:`npm publish --dry-run --registry https://registry.npmjs.org/ </dev/null`——记录 exit 0、gates 行、fileCount 与 candidate 对账。
-4. **OTP 检查点(唯一无法 defer 的人工断)**:
+4. **OTP 检查点(发布全流程中唯一无法 defer 的人工断)**:
    - 发布 = 用户凭据持有者执行,机器零代输、零轮询。
    - 写 `*-PREPUBLISH-HANDOFF.md`(phase 目录):发布命令字面、发布后验证清单、三腿口径说明;
-   - 通知用户 → 听取回执 → 再 resume。
+   - 通知用户 → 收取回执 → 再 resume。
 5. **发布后验证**:registry 回读(`npm view dsh-gsd@<NEW> dist dist-tags.latest versions --registry https://registry.npmjs.org/`)并传播窗重试(从发布回执到可读约 7 分钟);下载 tgz sha1 现场复算 == dist.shasum;fileCount 与候选对账。
 6. **三腿对照**:腿1=candidate.shas、腿2=dry-run 清单、腿3=registry-tgz 解包清单——leg2==leg3 清单 cmp 恒等 + sha1 字节判据;逐字节等值对构建 nonce 按构造不可达,不作判据。
 7. **GitHub Release**:`gh release create <NEW> --target <CI_GREEN_SHA 全 40 位> --title <NEW>`(标题=纯版本号、正文双语中文在前 + Added/Changed/Fixed 分类,取 CHANGELOG dated 条目);回读四字段:isDraft=false / isPrerelease=false / name=/ targetCommitish。tag 由 gh 自建,零手工 tag/push。
@@ -166,7 +166,7 @@
 1. CHANGELOG dated 条目日期 == 实际发布日(不同则如实旋)。补 `### Fixed`(本轮红灯修复)。
 2. PROJECT/MILESTONES 状态句翻「已发布(npm latest + GitHub Release)」;ROADMAP 勾齐随引擎 transition;REQUIREMENTS checkbox+Traceability 全 Complete(引擎 transition 只勾部分 ID,剩余手工勾——v2.2 实况:phase.complete 只更新它判定的边)。
 3. 注解 tag:`git tag -a milestone-x.y -m "…"`(指向归档树;push 之——需 workflow scope 的远端,单 git ls-remote 会抖,可走 `gh api` 复核)。
-4. audit → complete → cleanup 链:`/gsd-audit-milestone`(四轴:需求覆盖/跨 phase 集成/tech debt/discourse 偏差面)→ status passed/gaps_found 路由 →`/gsd-complete-milestone`(归档)+ `/gsd-cleanup`(phase 目录归档入 v*-phases/)。
+4. audit → complete → cleanup 链:`/gsd-audit-milestone`(四轴:需求覆盖/跨 phase 集成/tech debt/偏差面)→ status passed/gaps_found 路由 → `/gsd-complete-milestone`(归档)+ `/gsd-cleanup`(phase 目录归档入 v*-phases/)。
 5. 大数边界汇总:三 phase(追平/发布)· plans · tasks · commits · 全量测试终值。归档后 REQUIREMENTS.md 被删除(新里程碑重建)。
 6. push 全量,origin 与本地同 sha 后任务才算完。
 
@@ -191,7 +191,7 @@
 | 版本串/文法/新能力 | **不改**,若新版要求则切成单独里程碑并通知用户 | 本指南范围封顶 |
 | 决策留痕 | 无人值守下仍按轮次维护 `N-AUTO-DECISIONS.md`(或沿用 CONTEXT/PLAN-CHECK 偏差节):每条自动决策记触发点/选择/理由 | 1.24 轮 10-AUTO-DECISIONS 先例 |
 
-**诚实底线(违者即红)**:永不改断言凑绿;永不伪造注册数;证据只来自现场 stdout/文件;执行者与判定者分离(判定者=独立会话的子代理)。
+**诚实底线(违者即红)**:永不改断言凑绿;永不伪造注册数;证据只来自现场 stdout/文件;执行者与判定者分离(独立子代理优先;委派深度耗尽时以内联独立复核轮 + 脚本现场重推代替,形态如实声明)。
 
 ---
 
@@ -219,7 +219,7 @@
 
 ### 12.0 先认清「构建期镀层面」清册(现状,升级后仍成立)
 dsh-gsd 的构建不是原样复制上游,而有三层镀层。这三层是上游改动最先打穿的部位:
-1. **通用适配器注入**:build.mjs 用 `injectNote` 给每个 skill 的第二段 `---` frontmatter 后注入 `gsd:dsh-adapter` runtime note;无 frontmatter 的 skill 只 `console.error` + continue(**fail-open**)。
+1. **通用适配器注入**:build.mjs 用 `injectNote` 给每个 skill 文件的 frontmatter 结束行(第二个 `---`)之后注入 `gsd:dsh-adapter` runtime note;无 frontmatter 的 skill 只 `console.error` + continue(**fail-open**)。
 2. **点名镀层**:`CONTEXT_BUDGET_SKILLS` 把 `read_context_budget` 检查点文本注入固定三个 skill(gsd-execute-phase / gsd-progress / gsd-health);目标缺失只 `console.error` + continue(仍 exit 0)——**最典型的静默缺失面**。
 3. **注册/桥接衍生面**:`config/gsd-hooks.json` 与 `build/assets/gsd-hooks.json` 构建期同步、17 command hook 注册面、bridge/适配器对上游 hooks 的代换。
 
@@ -228,7 +228,7 @@ dsh-gsd 的构建不是原样复制上游,而有三层镀层。这三层是上�
 ### 12.1 版本契约面
 凡 dsh-gsd 里有「宿主服务读取形状」的模块(见 context-budget 的版本契约注释:0.2.2-rc.5 实测 D-14),上游一到新版就比对:
 - 上游仍直通→契约注释逐字保持;
-- 上游形态变→**实测再改写契约注释与断言**(事后 diff 决策,不手改像抄)。
+- 上游形态变→**实测再改写契约注释与断言**(以现场实测为准,不照抄旧注释)。
 
 ### 12.2 skills 更改/新增/删除
 - **added**:清单抓「+N 个新 skill」;通用适配器自动随之注入,无需改注入逻辑;随后 gate C 总计数、README/locale 计数、package.json description、BUILD 锚、upgrade-surface ② 同波旋转到新总数。
@@ -242,7 +242,7 @@ dsh-gsd 的构建不是原样复制上游,而有三层镀层。这三层是上�
 2. **新钩**:Claude 侧启用、DSH 无宿主事件或 fail-closed 面 → 二选一显式决策:惰性复制/不接线(承保 tier=未实测、default off,注册面零改动)或拆「新能力里程碑」(须通知用户)。
 3. **钩删除/合并**:`grep` repo 侧是否有引用(测试断言 / 17 注册面 / 文档);有 → 旋转或显式退役该守卫(记 SUMMARY + 证据);无 → 只随计数旋转。任何引用面不允许留下「对着空气断言」的死守卫。
 
-### 12.4 宿主基础设施增删(context_budget 这类)
+### 12.4 宿主基础设施增删(context-budget 这类)
 判定树——上游每个新增依赖 X / 删除 X 都要走一遍:
 ```
 上游新增依赖 X
@@ -253,7 +253,7 @@ dsh-gsd 的构建不是原样复制上游,而有三层镀层。这三层是上�
  ├─ repo 侧有映射/桥接/测试依赖 X → 显式回退映射(rotate 守卫)或保留为 compat 层并注释理由
  └─ repo 侧无引用 → 只作字节差异记录
 ```
-- 先例与告警线:tokenMeter 缺失→三方 source 归因 fail-closed;FileChanged 事件缺失→PostToolUse 等效通道(另开 milestone);agents 目录缺失→DSH 适配注记。**新增宿主联动特性在 DSH 无对应宿主面 = 新能力,不是升级轮的范围**;硬依赖成环时,停驻通知用户是唯一合法出口(§9)。
+- 先例与告警线:tokenMeter 缺失→三值 source 归因 fail-closed;FileChanged 事件缺失→PostToolUse 等效通道(另开 milestone);agents 目录缺失→DSH 适配注记。**新增宿主联动特性在 DSH 无对应宿主面 = 新能力,不是升级轮的范围**;硬依赖成环时,停驻通知用户是唯一合法出口(§9)。
 - 所有依赖宿主服务的模块,升级轮必须**现场重跑一次 runtime 契约探针**(读值形状断言),旧 round 契约注释(如 0.2.2-rc.5 实测注释)失效则按实测改写并记录。
 
 ---
@@ -279,7 +279,7 @@ dsh-gsd 的构建不是原样复制上游,而有三层镀层。这三层是上�
 
 | 轮 | 引擎 | skills | trees | rewrote | 全量测试 | CI |
 |---|---|---|---|---|---|---|
-| v2.0(基线迁移) | 1.20.1→1.23.0 | 72→72 | — | — | 58 registered | 七格矩阵初建 |
+| v2.0(基线迁移) | 1.20.1→1.23.0 | 72→72 | — | — | 58 registered | 矩阵沿旧格(七格于 08.1 定型) |
 | v2.1 | 1.23.0→1.24.0 | 72→72 | 76 | 298 | 99 registered | 七格(1.23 回归档) |
 | v2.2 | 1.24.0→1.25.0 | 72→73 | 77 | 300 | 102/95/0/7 | 七格,回归档需 gate C env 注入 |
 
