@@ -1,0 +1,217 @@
+# dsh-gsd 自动追平 GSD Core 升级指南（GSD-AUTO-UPGRADE-GUIDE）
+
+> **读者**:无人值守的自动化升级任务(定时监控 `@opengsd/gsd-core` 版本,发现新版后按本指南端到端执行直至插件发布成功并归档)。也适用于人工督战的升级轮。
+> **范围**:仅覆盖「引擎版本追平 + 发布上市」——即 v2.2 里程碑中 Phase 13(追平)与 Phase 15(发布)的成套经验。**不包含**版本串文法改造(Phase 14 的 `<gsd-ver>-<rev>` 新方案是一次性改造,已落地,本指南把它当作既成事实直接沿用)、宿主(DSH)大版本抬升、新能力开发。
+> **先例基线**:本指南的全部判据来自两轮实战(1.23.0→1.24.0、1.24.0→1.25.0)与其沉淀的 [GSD-UPGRADE-PLAYBOOK.md](GSD-UPGRADE-PLAYBOOK.md)。PLAYBOOK §3(阶段 A/B/C)是机器判据来源,本指南是端到端 SOP + 无人值守裁决表。两者冲突时以本指南的「锁定裁决」节为准。
+
+---
+
+## 0. 触发与目标判定
+
+1. **查事实源**(canonical 唯一事实源是 npmjs 主站,不是本机镜像):
+   ```bash
+   npm view @opengsd/gsd-core dist-tags.latest --registry https://registry.npmjs.org/
+   ```
+2. 若 `latest ≤ build/assets/pins.json 的 matrix.gsd[0]` → 无事发生,退出。
+3. **新目标版本串 = `<latest>-1`**(沿用 v2.2 新方案:`<gsd-ver>-<rev>`,rev 从 1 起;不再有 `.dsh<line>` 后缀)。示例:1.25.0 → 插件版 `1.25.0-1`。
+4. 建立里程碑:走 `/gsd-new-milestone`(或直接沿用自动工作流),phase 结构固定为:
+   - **Phase A 追齐**(≈v2.2 的 Phase 13;需求 = 差异清点 / canonical 锁定 / 全链锁步 三条)
+   - **Phase B 发布**(≈v2.2 的 Phase 15;需求 = 发布前门 / 发布面 / 状态翻转归档)
+   - 版本串、pins 结构、(g)-(k) 断言、`engines.dsh`、dshmarket、deprecate **全部不在本轮改动面**(见 §4)。
+
+---
+
+## 1. 执行环境自检(第 0 波,失败即停)
+
+无人值守任务是长命进程,环境失配是最常见的静默失败源。逐条自检:
+
+| 项 | 判据 | 修复 |
+|---|---|---|
+| git 可用 | `/usr/bin/git` 可能被 Xcode license 卡死(Xcode 安装过/更新过时必现)。用 `export PATH="/Library/Developer/CommandLineTools/usr/bin:$PATH"` 强制 CLT git | 每个新 shell 都先 export PATH |
+| `gsd_run` | `gsd_run() { node /Users/wenyue/.dsh/profiles/web/node_modules/dsh-gsd/gsd-core/bin/gsd-tools.cjs "$@"; }`(每个 bash 块重定义) | 见 PLAYBOOK 运行时注记 |
+| gh 身份 + scope | `gh auth status` 显示账号 pfmiles 且 token scope 含 `repo` **与 `workflow`**(缺 workflow 无法 push 任何 `.github/workflows/*` 变更,报 "refusing to allow an OAuth App to create or update workflow") | `gh auth refresh -s workflow -h github.com` → 用户 device 授权(唯一人工) |
+| npm 身份 | `npm whoami --registry https://registry.npmjs.org/` 且在 `npm owner ls dsh-gsd --registry https://registry.npmjs.org/` 里 | `npm login --registry https://registry.npmjs.org/`(注意:本机默认 registry 是 npmmirror,任何主站登录/发布都必须显式带 `--registry`) |
+| Node | node 主版本 ≥ pins.node(当前 `>=24`) | 升级运行时 |
+
+**网络纪律**(两条铁律,违者即错):
+- canonical 事实一律 `--registry https://registry.npmjs.org/`。本机 npm 默认 npmmirror——**镜像只可作取件途径,永不作为事实源**。
+- git 推送一律 `git -c credential.helper= -c credential.helper='!gh auth git-credential' -c http.version=HTTP/1.1 push https://github.com/pfmiles/dsh-gsd.git …`,并配重试循环(最多 5 次、12s 间隔;github.com:443 抖动是本机已知常态,首推失败不代表有问题)。push 后单独 fetch 同步 tracking ref(`git fetch https://… refs/heads/main:refs/remotes/origin/main`)。
+
+---
+
+## 2. 阶段 A — 差异清点与分类决策
+
+唯一事实源 = canonical tarball 双解包 `diff -rq`。绝不先改任何实现文件。
+
+1. scratch 解包(例:`/tmp/gsdupg-evidence/`):
+   ```bash
+   cd /tmp/gsdupg-evidence && npm pack @opengsd/gsd-core@<OLD> --registry https://registry.npmjs.org/
+   npm pack @opengsd/gsd-core@<NEW> --registry https://registry.npmjs.org/
+   tar xzf opengsd-gsd-core-<OLD>.tgz; tar xzf opengsd-gsd-core-<NEW>.tgz
+   diff -rq package_dir_old package_dir_new
+   ```
+2. 产出差异清单,**每行 tier 标注**:`实测` / `静态推断` / `未实测`。
+3. 必有旋面(不可漏):
+   - `skills/gsd-*` 数量变化(→ 后期 gate C/README/BUILD 计数旋转面)
+   - `hooks/hooks.json` 字节 dif(→ 判断 hooks 注册面是否有变)
+   - `references/context-budget.md` 阈值字节(1.25 轮实测字节零差 = 承保证据)
+   - 新 env / 新命令行形态 / 新宿主联动特性(env 面测法:`OLD`/`NEW` 两树 grep 各自 env 引用集取差集;1.25 轮全集仅 +`SHELL_TOOL_LIB`)
+   - `bin/` 与 `workflows/` 变化面
+4. **分类决策(两分支,逐类必落其一,永不静默)**:
+   - **纯引擎升级直追平**:上游形态在 DSH 无需改动即可成立;
+   - **DSH 方言等效·显式承保**:需要改写/不接线/惰性复制的面,必须附证据链 + 承保声明。经典先例:hooks 注册面零改动、新增 autopause 惰性复制不接线(承保 tier=未实测);context-budget 字节 identical;job 侧 ON_CRASH 静态推断判定。
+   - 若命中「新宿主行为特性」且可验证:实测;不可测(缺真实宿主 face):显式承保并记入 Residual(推到最后处理,不 block 主线)。
+
+---
+
+## 3. 阶段 B — canonical 锁定与三档取证
+
+**LOCK 顺序铁律:notices 先行**(build.mjs `checkTarballIntegrity` 按 `THIRD-PARTY-NOTICES.md` 行 fail-closed,无行即 exit 2,天然锁序)。
+
+1. **registry 现场重查**(写入前纪律,不采信记忆值):
+   ```bash
+   npm view @opengsd/gsd-core@<NEW> dist.shasum dist.integrity --registry https://registry.npmjs.org/
+   ```
+   回执 tee 留证(证据件含命令行与非事实字段)。
+2. **NOTICES 新行**:在 1.x 行区最顶部插入 byte-exact:
+   `| @opengsd/gsd-core | <NEW> | <现场 dist.shasum> | sha512-<现场 integrity 去前缀> | MIT | https://registry.npmjs.org/@opengsd/gsd-core |`
+   旧行与协议段逐字节不动(git diff 双证:新行恰 1、旧四行全行字节各恰 1)。备注轴组行同步更新(新行=当前轴、上一行=轴第二值……)。
+3. **缓存落位**:`npm pack @opengsd/gsd-core@<NEW> --registry https://registry.npmjs.org/` → node:crypto 双哈希(sha1+sha512-base64)两断言 == NOTICES 新行 → `mv` 至 `.build-cache/opengsd-gsd-core-<NEW>.tgz`。
+4. **三档构建取证**(每档至少一次、全部 exit 0、stdout tee 留证):
+   - ② `.build-cache` 命中:`GSD_VERSION=<NEW> node build.mjs`(env GSD_TARBALL/GSD_PACKAGE_DIR/GSD_BUILD_SOURCE 不得设);
+   - ① 显式档:`GSD_VERSION=<NEW> GSD_TARBALL=$PWD/.build-cache/opengsd-gsd-core-<NEW>.tgz node build.mjs`;
+   - ④ 在线档:缓存移开 → 裸 `GSD_VERSION=<NEW> node build.mjs`(在线 `npm pack`)→ 无条件归位 → 复算缓存哈希不变;④ 残留 tgz 事后双哈希 == canonical(唯一字节判据)。
+   - 每档 stdout 硬锚:成功行 `fetched @opengsd/gsd-core@<NEW>, copied N trees, rewrote paths in M files, injected notes into K skills (K total)` **且** `gates: all passed (A/B/C)`;计数若与清单预估漂移 → 停,对照差异清单定位,不硬凑。
+   - 每档身份双锚:`cat gsd-core/VERSION` == `<NEW>` ∧ `node gsd-core/bin/gsd-tools.cjs runtime-identity --raw` == `{"packageName":"@opengsd/gsd-core","version":"<NEW>"}`。
+   - ① 与 ② 的完整性标记行 tier token 不同字(`GSD_TARBALL integrity verified …` vs `.build-cache` 形态),证据不可互替。
+5. **计数旋转例外前置**(v2.2 最大暗坑):`build.mjs` 内嵌执行 `tests/run-gates.sh` 并透传其 exit code,而 1.24→1.25 使 gate C 硬编码 72 在 73 树下恒 exit 2 → 三档构建全部失败。**规则:若阶段 A 发现 skills 计数变化,gate C 的期待数必须在三档取证前旋转**(§5 详述),否则取证无解死锁。
+
+---
+
+## 4. 保持不变式(禁止触碰面,逐条 grep 复核)
+
+升级轮不改这些面,动了就是回归:
+
+- `engines.dsh` 恒 `"*"`(最大容忍度,用户裁定)。
+- check-pins 的 `(g)` `engines.dsh` === `dshRange`、`(h)` `"*"` 回缩断言、三钉等值、`matrixTraceability`(WR-06 回溯)——全部逐字节。
+- **文法/策略分层现状**(Phase 14 已定型,是本轮工具而非本轮对象):
+  - `parseVersion` = **文法层**:新旧两种形态都可解析(旧后缀形态任意 gsd-ver 均可解析);
+  - `validateVersion` = **策略层**:`LEGACY_RELEASES` 实现常量(白名单)放行已发布旧串、新形态按 `matrix.gsd` 轴;
+  - **发布门/安装门不得接线 `validateVersion`**(接线会把新方案 `1.24.0-x` 这类组合放行——IN-01 恒不接线裁决)。
+- `pins.currentLine` 与 `pins.lines` 结构、`LEGACY_RELEASES`、历史 `1.x.y-*.dsh022` 字面、README「零具体版本串」不变式、NOTICES 旧行字节。
+- 构建产出的五树(skills/gsd-core/hooks/config/scripts)是 gitignored 生成物,永不手改、不为绿而补丁。
+
+**版本字面旋转的完整清单**(§5 展开,这里给出全集):`build.mjs` 默认 `GSD_VERSION` → `build/assets/pins.json`(version + matrix.gsd 轴 `[NEW, OLD]`)→ `package.json`(version + description 里的 skills 计数)→ tests 锚点(version / docs-consistency / notices-consistency / build-docs-rotation / upgrade-surface)→ `CHANGELOG.md` 新 dated 首条目(== pkg.version)→ `.github/workflows/compat-matrix.yml` 七格(6×NEW + 1×OLD 回归档)→ BUILD.md 锚(成功形态三数、§⑨ 示例对)→ README/locale 计数字样。验证:`node build/lib/check-pins.mjs --offline` exit 0 + `pins: all consistent (line dsh022)`。
+
+---
+
+## 5. 全链锁步执行细节(逐条)
+
+1. **build.mjs**:默认 `GSD_VERSION` 恰 1 个新字面;格式 regex 与历史叙事行逐字节不动;计数注释同步旋转(如 `:11` …/72→73)。
+2. **pins.json / package.json**:version 与 matrix.gsd 同步;其余键零触碰。
+3. **compat-matrix.yml**:7 格 6×NEW + 1×OLD;若只有 2 轴值不变更,只改字面。
+4. **CI 回归格 gate C 注入**(必做;v2.2 的红灯修复):
+   - `tests/run-gates.sh` gate C:期待数用 env 注入:`EXPECT="${GATE_C_EXPECT_SKILLS:-<当前轴 skills 数>}"`;比较与报错都用 `$EXPECT`;每文件 1× adapter 循环逐字节不动。
+   - workflow「build + gates」步加 `env:  GATE_C_EXPECT_SKILLS: ${{ matrix.gsd == '<OLD>' && '<旧 skills 数>' || '<新 skills 数>' }}`(**env 键必须排在 `run:` 之后**,compat-matrix.test ⑦ 逐行断言该载荷面)。
+   - BUILD.md 里 gate C 计数描述同步注入口径。
+   - 探针:默认值正向(新树下 exit 0)、注入旧值负向(新树下 exit 2「expected OLD, found NEW」)、fixture 旧树双向。老把戏的坑:旧数在 CI 的回归格构建才触发,本轮先补 env 注入再谈绿灯。
+5. **守卫测试旋面**:`build-docs-rotation` ① 的「零 OLD」恒要改成「恰 1 且恰为回滚全字面 `OLD 版本串`」(旧版本号在新计划里只许以回滚示例存在——FL-07);`notices-consistency` 增 `ROW_<NEW>` 常量 + 序列断言;`upgrade-surface` 计数 72→73 型。
+6. **BUILD.md:16 活体计数**:新增 test() 注册零—少原则;若负向 fixture 必须加注册:预测 → 同波旋转 `:16` 与⑤ → 全量实测 → 不再一致如实回填(实测为准,禁凑预测)。**skip 面身份逐条**:全量输出 `ℹ skipped N`,N 中每个都要归因(uat-harness live 档、hook live 档等),skip 不记 pass。
+7. **CHANGELOG**:`[Unreleased]` 保留空段,其下按 Keep a Changelog 格式加 `## [<插件新版本>] - <日期>`(日期=执行当日;发布日 != 执行日时在发布波回旋)+ `### Changed` bullets(引擎、notices、compat 轴、skills 计数……);发布波再补 `### Fixed`/`### Added` 如实分类。
+8. **旧串白名单宇宙**:发行串宇宙 = CHANGELOG 历史 + version.test 回归样本。排除 node_modules/.build-cache/产物五树/.gsd-build-tmp/.planning 后,`grep -rln '<旧发布串>'` 结果硬等 {CHANGELOG.md, tests/version.test.mjs}(升级轮范围)。
+9. **收口命令**:`node build/lib/check-pins.mjs --offline` exit 0;全量 `node --test --test-concurrency=1 tests/*.test.mjs` exit 0、fail 0、build-smoke 真跑未 skip(输出含真实构建 + gates 行)。v2.2 基线是 102/95/0/7——数字每轮会变,BUILD.md:16 回填纪律(预测→实测→回填)是唯一合法路径。
+
+---
+
+## 6. 发布前门(①-⑧ + 候选自证)
+
+全部门序执行 + tee 证据到 `gsdupg-evidence/(或 /tmp/gsd<n>-evidence/)`:
+
+- ① 就绪锚:check-pins off、pkg.version 自洽、registry 前态(latest=上一版、versions 不含新版本串);
+- ② 全量 exit 0 + fail 0 + skip 逐条身份;
+- ③ build-smoke 专跑(全量内含,单列数字);
+- ④ row-probe exit 0 + marker;
+- ⑤ plugin-boot/bridge 面;
+- ⑥ pack-contents(npm files 白名单断言——build/、tests/、docs/、NOTICES 不进包是设计,别自作聪明补进白名单);
+- ⑦ 命名机判:`parseVersion('<新串>')` 双形态断言 + `validateVersion('<旧后缀杂交串>',pins) === false`(策略层);`validateVersion` 不接线发布门;
+- ⑧ prepack 单次(exit 0、gates 行、fileCount);
+- **候选自证**:prepack 产物 tgz 双哈希入 `candidate.shas`(该文件=权威,verify 重跑 prepack 会覆盖旧候选,任何地方引哈希都必须回同步 candidate.shas 现值——A 类偏差记入 SUMMARY);
+- profile 六庭(判据环境 = 一次性 mkdtemp,真实 ~/.dsh 只读指纹:before/after 相等);
+- BUILD.md:16 随此轮实测回填(发布执行日的本地/CI 子句口径)。
+
+---
+
+## 7. 发布面
+
+1. **CI_GREEN_SHA 硬闸**:先 push(触发 compat-matrix),再 `gh run list`/`gh run view` 现场读回**七格全 success**(含回归格)。绿 sha = `CI_GREEN_SHA`。未绿:先修 §5.4 类问题,禁止用「本地门代替 CI」直接发布。
+2. **纯性守卫三断言**:① CI_GREEN_SHA 是 HEAD 祖先;② `CI_GREEN_SHA..HEAD` 差集全部落在豁免面(.planning/文档类);③ porcelain 非 .planning 干净 + 三旁路 env 未设。
+3. **dry-run**:`npm publish --dry-run --registry https://registry.npmjs.org/ </dev/null`——记录 exit 0、gates 行、fileCount 与 candidate 对账。
+4. **OTP 检查点(唯一无法 defer 的人工断)**:
+   - 发布 = 用户凭据持有者执行,机器零代输、零轮询。
+   - 写 `*-PREPUBLISH-HANDOFF.md`(phase 目录):发布命令字面、发布后验证清单、三腿口径说明;
+   - 通知用户 → 听取回执 → 再 resume。
+5. **发布后验证**:registry 回读(`npm view dsh-gsd@<NEW> dist dist-tags.latest versions --registry https://registry.npmjs.org/`)并传播窗重试(从发布回执到可读约 7 分钟);下载 tgz sha1 现场复算 == dist.shasum;fileCount 与候选对账。
+6. **三腿对照**:腿1=candidate.shas、腿2=dry-run 清单、腿3=registry-tgz 解包清单——leg2==leg3 清单 cmp 恒等 + sha1 字节判据;逐字节等值对构建 nonce 按构造不可达,不作判据。
+7. **GitHub Release**:`gh release create <NEW> --target <CI_GREEN_SHA 全 40 位> --title <NEW>`(标题=纯版本号、正文双语中文在前 + Added/Changed/Fixed 分类,取 CHANGELOG dated 条目);回读四字段:isDraft=false / isPrerelease=false / name=/ targetCommitish。tag 由 gh 自建,零手工 tag/push。
+8. **恒不做**:deprecate 旧版(用户裁定)、dshmarket PR(版本无关)。
+
+---
+
+## 8. 收尾归档
+
+1. CHANGELOG dated 条目日期 == 实际发布日(不同则如实旋)。补 `### Fixed`(本轮红灯修复)。
+2. PROJECT/MILESTONES 状态句翻「已发布(npm latest + GitHub Release)」;ROADMAP 勾齐随引擎 transition;REQUIREMENTS checkbox+Traceability 全 Complete(引擎 transition 只勾部分 ID,剩余手工勾——v2.2 实况:phase.complete 只更新它判定的边)。
+3. 注解 tag:`git tag -a milestone-x.y -m "…"`(指向归档树;push 之——需 workflow scope 的远端,单 git ls-remote 会抖,可走 `gh api` 复核)。
+4. audit → complete → cleanup 链:`/gsd-audit-milestone`(四轴:需求覆盖/跨 phase 集成/tech debt/discourse 偏差面)→ status passed/gaps_found 路由 →`/gsd-complete-milestone`(归档)+ `/gsd-cleanup`(phase 目录归档入 v*-phases/)。
+5. 大数边界汇总:三 phase(追平/发布)· plans · tasks · commits · 全量测试终值。归档后 REQUIREMENTS.md 被删除(新里程碑重建)。
+6. push 全量,origin 与本地同 sha 后任务才算完。
+
+---
+
+## 9. 无人值守裁决表(最重要)
+
+| 场景 | 裁决 | 依据 |
+|---|---|---|
+| 可逆技术选型(证据目录名/计划切分/探测语句写法/提交粒度) | **自动**,记入 CONTEXT「Decided autonomously」或 PLAN-CHECK | 成本=0,可改 |
+| 计划门与锁定实现冲突(门断言 vs 已发布语义) | **锁定实现/测试胜**,按实现语义修 plan 门,PLAN-CHECK 登记修正 + commit | v1.25.0-1 ⑦ 门(文法 null vs 策略 false)先例 |
+| 计划内部字面 vs 硬同意门(如 token 数 4 vs 3) | 以**硬同意门**为准,语义不变改造词 | FL-02/GATE_C 三处旋转先例 |
+| 门机械不可满足(取时长 bug / 字面与自身注释矛盾) | 按**契约意图**等价改判据,逐条记入 SUMMARY 偏差节 | 六条任务门裁决先例 |
+| 计数/文件计回归格等 CI 红灯 | **先修 CI**(env 注入/锚旋转),修完 push 重跑,CI_GREEN_SHA 成立才能走发布 | gate C 72/73 死锁实锤 |
+| 网络抖动(github/npmjs) | **重试循环**;registry 失联→诚实停(write-to-file evidence + 停驻),绝不降级镜像为事实源 | 铁律 |
+| 需要用户权限/OTP/凭据 | **停驻等用户**,前置面全部先做完 + HANDOFF 文件;任务恢复判据 = 用户回执 | OTP 断点 |
+| 技术债/advisory | 有 owner 就**defer至最后**(audit/cleanup 环节登记) | 审计链 |
+| tier=未实测 行为面 | 显式承保 + Residual,不 block 主线 | 承保口径 |
+| 版本串/文法/新能力 | **不改**,若新版要求则切成单独里程碑并通知用户 | 本指南范围封顶 |
+
+**诚实底线(违者即红)**:永不改断言凑绿;永不伪造注册数;证据只来自现场 stdout/文件;执行者与判定者分离(判定者=独立会话的子代理)。
+
+---
+
+## 10. 失败与恢复协议
+
+- 任何一步失败 → 证据文件(路径)写进 phase 目录/SUMMARY(「偏差节」)→ 停下上报。恢复令牌:引擎 `phase.complete` 的 stale 闸会拦「verification 覆盖文件后改过」;重跑 execute-phase(或按 covered 清单重算 digest 回填)。
+- 中断恢复:STATE.md(Current Position/Stopped at)+ phase 目录 + git log 三重判据;`/gsd-autonomous --from <phase>` 续跑。
+- 防御面:波内零 git 写;提交一律 `--files` 面清单(禁 `git add -A`);真实 `~/.dsh` 只读;evidence 目录 gitignore。
+
+---
+
+## 11. 成功判据(exit criteria,全部满足才算完)
+
+- [ ] `npm view dsh-gsd dist-tags.latest` == 新版本串;registry-tgz sha1 == dist.shasum;三腿对照恒等;
+- [ ] GitHub Release 存在(`/releases/tag/<新版本串>`)且 isDraft=false、targetCommitish == CI_GREEN_SHA;
+- [ ] remote tags:matching 新版本串 tag 与 milestone 注解 tag 都在远端;
+- [ ] 全量测试最新一轮 exit 0 + fail 0;
+- [ ] audit passed;里程碑归档文件在 `.planning/milestones/`;ROADMAP 收缩、REQUIREMENTS 换新;
+- [ ] origin/main == local HEAD,工作树干净;
+- [ ] 无 deprecate、无 dshmarket PR。
+
+---
+
+## 附:两轮升级的校准数字(供后续轮做量级参考)
+
+| 轮 | 引擎 | skills | trees | rewrote | 全量测试 | CI |
+|---|---|---|---|---|---|---|
+| v2.1 | 1.23.0→1.24.0 | 72→72 | 76 | 298 | 99 registered | 七格(1.23 回归档) |
+| v2.2 | 1.24.0→1.25.0 | 72→73 | 77 | 300 | 102/95/0/7 | 七格,回归档需 gate C env 注入 |
+
+v2.2 发布面回执(参考锚):npm dist.shasum `e11505c0d68564c2060515e7fa033119fb165730`、fileCount 1002、GitHub Release `/releases/tag/1.25.0-1`、CI_GREEN_SHA `8653db7`(run 49315598497)。数字每轮必变,收到的新值永远以现场实测 + BUILD.md:16 回填纪律为准。
