@@ -3,29 +3,28 @@ gsd_state_version: "1.0"
 milestone: v2.2
 milestone_name: GSD 1.25.0 追齐与版本串简化
 current_phase: 15
-current_phase_name: 发布与收尾 (Release & Close-out)
-status: planning
-stopped_at: Phase 14 complete, ready to plan Phase 15
-last_updated: "2026-12-14T09:47:13.307Z"
-last_activity: 2026-12-14
-last_activity_desc: Phase 14 complete, transitioned to Phase 15
-state_head: 7fab4f44a75593d7b8b78af362225c3a999c5828
+status: completed
+stopped_at: Phase 15 complete — all phases complete
+last_updated: "2026-12-15T03:28:28.183Z"
+last_activity: 2026-12-15
+last_activity_desc: Phase 15 complete
+state_head: 1dd5bf47357b4fd85a2b410b923673709457f4d4
 progress:
   total_phases: 3
-  completed_phases: 2
-  total_plans: 6
-  completed_plans: 6
-  percent: 67
+  completed_phases: 3
+  total_plans: 9
+  completed_plans: 9
+  percent: 100
 ---
 
 # STATE: dsh-gsd
 
 ## Current Position
 
-Phase: 15 — 发布与收尾 (Release & Close-out)
+Phase: 15
 Plan: Not started
-Status: Ready to plan
-Last activity: 2026-12-14 — Phase 14 complete, transitioned to Phase 15
+Status: All phases complete
+Last activity: 2026-12-15 — Phase 15 complete
 
 
 ## Project Reference
@@ -33,7 +32,7 @@ Last activity: 2026-12-14 — Phase 14 complete, transitioned to Phase 15
 See: [.planning/PROJECT.md](PROJECT.md)（updated 2026-12-14 after Phase 14 — 版本串简化收官）
 
 **Core value:** 一条命令装好、声明式可回滚的 GSD —— 如果其他都失败，`dsh plugin add dsh-gsd` → 重启 → `/gsd-health` 可用这条链路必须成立。
-**Current focus:** Phase 15 — 发布与收尾 (Release & Close-out)，目标发布 `1.25.0-1`
+**Current focus:** Milestone v2.2 收官——audit → complete-milestone → cleanup；`1.25.0-1` 已发布（npm latest + GitHub Release）
 
 ## Artifacts
 
@@ -71,15 +70,14 @@ See: [.planning/PROJECT.md](PROJECT.md)（updated 2026-12-14 after Phase 14 — 
 
 ## Operator Next Steps
 
-- Phase 14 ✅ complete（VER-01..04 全绿，REQ 勾齐）→ Phase 15「发布与收尾」：`/gsd-plan-phase 15` → 本地门 + verifier → npm publish `1.25.0-1`（OTP 用户终端）+ GitHub Release（双语中文在前、--target 全 sha）+ `milestone-2.2` tag；旧版本不 deprecate、dshmarket 无 PR（用户裁定）
-- 发布前待办：CI compat-matrix 在 v2.2 树上全绿（CI_GREEN_SHA 穿透）;BUILD.md:16 本地子句随发布门实测回填(15-01)
-- Phase 13/14 引擎 advisory 遗留:14-VALIDATION draft nyquist 与 SECURITY.md 缺失(#4972,不阻塞)——里程碑审计前处理
-- 旧 v2.1 步骤已全部完成(发布面 SHIPPED 2026-12-03;web/headless 主 profile 升级维持「milestone 稳定后另行安装」转交口径)
+- ✅ **Milestone v2.2 全链完成**（Phases 13/14/15 全部执行、验证、review clean；npm `1.25.0-1` latest + GitHub Release `/releases/tag/1.25.0-1` 已上市；milestone-2.2 tag 在册）。
+- 生命周期待办：`gsd-audit-milestone` → 通过后 `gsd-complete-milestone v2.2`（归档）→ `gsd-cleanup`（phase 目录归档清理，需确认删除面）。
+- 转交项（非阻塞）：web/headless 主 profile 升级到 `1.25.0-1`（「milestone 稳定后另行安装」惯例）；autopause tier=未实测 承保结转；IN-02 compat-matrix 表达式在未来第三轴值时需随 pins matrix 改写；14/15 两轮 #4972 advisory（nyquist draft / SECURITY.md 缺失）记录不阻塞。
 
 ## Session
 
-**Last session:** 2026-12-14T09:50:00.000Z
-**Stopped at:** Phase 14 complete, ready to plan Phase 15
+**Last session:** 2026-12-15T03:05:00.000Z
+**Stopped at:** Phase 15 complete — all phases complete
 **Resume file:** None
 
 ## Performance Metrics
@@ -169,6 +167,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（updated 2026-12-14 after Phase 14 — 
 
 ### Roadmap Evolution
 
+- Phase 15 complete / milestone shipped (2026-12-15): v2.2 3/3 —— 15-01 CI 修复片(gate C `GATE_C_EXPECT_SKILLS` 注入,默认73/回归格72;七格 CI 全绿 run 49315598497@8653db7)+ 发布前门 ①-⑧ 全绿(BUILD.md:16 回填 95/7);15-02 发布面经 OTP 断点三段式承办(执行者前置腿+用户 publish+lead 发布后腿):npm `1.25.0-1` latest(dist.shasum=e11505c0d685…,fileCount 1002,leg2==leg3 1002 清单恒等)+ GitHub Release `/releases/tag/1.25.0-1`(标题纯版本号、双语中文在前、--target 8653db7);15-03 状态翻转(CHANGELOG 发布日 12-15+Fixed bullet、PROJECT/MILESTONES 已发布)+ milestone-2.2 注解 tag(→63254a1);code review 收敛 clean(WR-01/IN-01 fixed,IN-02 表达式 advisory);verifier 汇总 passed 27/27;REQ 10/10 全部 Complete
 - Phase 14 complete (2026-12-14): v2.2 2/3 —— 3 plans / 3 waves，verifier `passed` 20/20（lead 独立复核轮 8/8 全认可，负向探针五路 fail-closed）；code review 收敛 clean（WR-01/02 fixed，IN-01..03 accepted-advisory 移交 Phase 15/发布前门面）；全量 102 tests / 95 pass / 0 fail / 7 skip（build-smoke 真跑）；<gsd-ver>-<rev> 新文法（parseVersion 单解析器双形态、parseDeclaredVersion 整删除、validateVersion 分轴 + LEGACY_RELEASES==CHANGELOG 机器互锁）、pins.currentLine 行解耦（(g)-(k)/WR-06/三钉/engines.dsh "*" 逐字节守恒）、文档面新方案字样（历史字节保留、FL-07 守卫旋转为恰 1 全字面）、playbook §2/§3/§5/§6/附录新文法收口；REQ VER-01..04 全部判 Complete；计数 99→102 三步闭环一致
 - Phase 13 complete (2026-12-14): v2.2 1/3 —— 3 plans / 3 waves，verifier `passed`（code-review 修复后重验证 digest 刷新）；code review 收敛 clean（WR-01/02 fixed，IN-01 移交 Phase 14）；全量 99 tests / 92 pass / 0 fail / 7 skip（build-smoke 真跑）；引擎 1.25.0 + 全链锁步 `1.25.0-1`（Plan A 文法共生），canonical 双哈希 notices 行、三档构建取证 N=300、compat 七格与 gate C 计数旋转同波；UPG-01..03 REQ 全判 Complete；Phase 14 承接面（parseDeclaredVersion 临时门面/(e) 唯键规则/顶层 currentLine 负向 fixture/IN-01 BUILD:201-202 示例对）见 13-VERIFICATION.md Residual 与 13-REVIEW-DISPOSITION.md
 

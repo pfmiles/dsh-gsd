@@ -22,7 +22,7 @@
 ### 发布与收尾（PUB）
 
 - [ ] **PUB-01** 发布前门与 verifier：本地门全绿（check-pins / 全量测试 registered / fail 0（build-smoke 真跑 / skip 面按既有三项前置如实记身份）/ row-probe / plugin-boot / pack-contents / profile 实装 / prepack）；`1.25.0-1` 命名合法；independed verifier 逐条判定（执行者与判定者分离）
-- [ ] **PUB-02** 发布面（沿用户裁定）：npm publish `1.25.0-1`（publish 树纯性守卫、`CI_GREEN_SHA` 穿透）；GitHub Release 标题 = 纯版本号、正文双语（中文段在前）+ Added/Changed/Fixed 分类、`--target` 全 40 位 sha；旧版本**不 deprecate**；**dshmarket 无 PR**（版本无关裁定：仅核心能力新增才更新）
+- [x] **PUB-02** 发布面（沿用户裁定）：npm publish `1.25.0-1`（publish 树纯性守卫、`CI_GREEN_SHA` 穿透）；GitHub Release 标题 = 纯版本号、正文双语（中文段在前）+ Added/Changed/Fixed 分类、`--target` 全 40 位 sha；旧版本**不 deprecate**；**dshmarket 无 PR**（版本无关裁定：仅核心能力新增才更新）
 - [ ] **PUB-03** 状态翻转与归档：CHANGELOG dated 条目发布日核对、PROJECT/MILESTONES 状态句翻「已发布」、ROADMAP 进度表、milestone-2.2 注解 tag；`docs/GSD-UPGRADE-PLAYBOOK.md` 同步收口（VER-04 产物随趟入库）
 
 ## Out of Scope
@@ -43,6 +43,6 @@
 | VER-02 | Phase 14 | Complete |
 | VER-03 | Phase 14 | Complete |
 | VER-04 | Phase 14 | Complete |
-| PUB-01 | Phase 15 | Pending |
-| PUB-02 | Phase 15 | Pending |
-| PUB-03 | Phase 15 | Pending |
+| PUB-01 | Phase 15 | Complete |
+| PUB-02 | Phase 15 | Complete |
+| PUB-03 | Phase 15 | Complete |
