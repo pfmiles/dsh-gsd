@@ -166,7 +166,7 @@ evidence 指针：`/tmp/gsd15-evidence/{13-registry-readback.log, 12-pre-publish
 
 ### 8. 出口面
 
-- 引擎面：frontmatter `status: passed`（引擎闭集内）、`covered_digest` 由 `verification fingerprint` 现场生成（v4:sha256:4a24fedda032de37160923761937223c5438c8088d885c6afdf535dcc277dcdd，覆盖 14 文件）、`behavior_unverified: 0`、`overrides_applied: 0`。
+- 引擎面：frontmatter `status: passed`（引擎闭集内）、`covered_digest` 由 `verification fingerprint` 现场生成（v4:sha256:2596a7304124dda3c1464cbaedf0f48c9362ae0f619b66dfb875ad010b382b96，覆盖 14 文件）、`behavior_unverified: 0`、`overrides_applied: 0`。
 - `verification status .planning/phases/15-release-close-out --pick status` 现场读回 == `passed`（本环境 gsd-tools 无 `query` 动词，等价面已随 15-02 落账）。
 - phase.complete 15 前置预估：verification.status=passed + 三波证据链闭合 + 发布面 lead 已核；ROADMAP/REQUIREMENTS 进度勾齐（PUB-01..03 Pending → ✓）归引擎 transition（lead 侧），本文件面零触碰——预期可直通。
 
