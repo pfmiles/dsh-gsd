@@ -113,6 +113,53 @@
 
 ---
 
+## Milestone: v2.2 — GSD 1.25.0 追齐与版本串简化
+
+**Shipped:** 2026-12-15
+**Phases:** 3（13 / 14 / 15）| **Plans:** 9 | **Tasks:** 25
+
+### What Was Built
+
+- 引擎追齐 `@opengsd/gsd-core@1.25.0`：canonical 双哈希先行 → 403 行 diff 现场 → 31 行 tier 表（skills 72→73、hooks 注册面零改动、新 env 仅 +`SHELL_TOOL_LIB`）→ 三档取件构建各 exit 0 + gates A/B/C（77 trees / 300 files / 73 skills）→ 全链锁步 `1.25.0-1`
+- 版本串简化 `<gsd-ver>-<rev>`：parseVersion 单解析器双形态（parseDeclaredVersion 整删除）、validateVersion 分轴 + `LEGACY_RELEASES==CHANGELOG` 机器互锁、`pins.currentLine` 行解耦、文档/playbook 字样同步——历史 `1.x.y-*.dsh022` 字面在历史记录中字节不动
+- 发布收尾：CI 回归格 gate C 计数修复（`GATE_C_EXPECT_SKILLS` env 注入，零新注册）、本地门 8/8 + 独立 verifier、npm `dsh-gsd@1.25.0-1` latest（2026-12-15，旧版本不 deprecate）+ GitHub Release 1.25.0-1（纯版本号标题、双语 notes 中文在前、--target CI_GREEN_SHA 8653db7）、三腿对账 1002 清单逐字节恒等
+
+### What Worked
+
+- **OTP 断点三段式承办**：publish 这类外部不可逆动作按 plan 设计拆「执行者前置腿 → 用户凭据持有者执行 → lead 发布后腿核对」（#2648 完成闸），凭据零进 transcript，三段各有完整证据与记账
+- **回归格显式建模**：compat-matrix 的第二 GSD 轴值（1.24.0 旧串）在 CI 真跑 gate C 72 计数并当场暴露修复需求（13 轮计数旋转与白名单宇宙 = 一件事的两个面）——旧版本串的回归是由 CI 而不是人读保护的
+- **diff 表逐行两个分支**：每一行 tier 标注 + 「纯引擎升级直追平 / DSH 方言等效·显式承保」二分归属，autopause tier=未实测 以成文承保（注册面零改动 + 惰性复制不接线）而非静默跳过
+- **审计先于归档**：audit passed（REQ 10/10、integration 10/10、flows 8/8）+ 18 条 advisory 全部带 owner/resume——override_closeout 的每一条 override 都是「已知且记账」而非「漏检后补票」
+
+### What Was Inefficient
+
+- **covered_digest 陈旧第三次复现**：13/14 的 VERIFICATION 在收官时 stale（shared 文件被后续 phase 合法改动）——v1.0「隐含假设」、v2.0「同款教训」之后，v2.2 依然只能 override_closeout 记账。串行里程碑的 digest 模型需要一次机制级收敛
+- **SUMMARY frontmatter 世代差**：13/14 的 SUMMARY/PLAN 是早期格式（无 frontmatter），`summary-extract` 与 `milestone.complete` 读不到 one-liner/tasks（tasks 计 0），统计只能逐文件手算并保留口径——数据管道对旧格式静默降级
+- **状态翻转的人工修补轮**：audit 判 passed 时 PUB-01/03 checkbox 仍 `[ ]`（transition 半更新遗留），多花一轮 7dff79b 修补——checklist/traceability/ROADMAP 勾线应原子一致并由机器闸守护
+- **发布 wall clock 仍以人类等待为主**：15-02 的发布腿跨 OTP、传播窗口与 Release 四字段回读（v2.0 EOTP lesson 的再次兑现），plan 的 Task 粒度与 2FA 现实持续需要拆段
+
+### Patterns Established
+
+- **里程碑编号与版本编号分居**（延续 v1.0）：`milestone-2.2` 注解 tag → 63254a1，对外版本 tag `1.25.0-1` → 8653db7（gh 凭 `--target` 自动建）——两个命名空间不混用，归档时 tag 不重建不移动
+- **发布字节三腿对账**（leg1 候选自证 / leg2 npm 实发 / leg3 registry 回读）：`dist.shasum + fileCount + 1002 清单 cmp 恒等` 作为内容层证明——v2.0 accept-content-comparator 的历史续篇
+- **审计 advisory 编号化 + owner/resume 表**：18 条 advisory 以 A# 编号整体载入 MILESTONES § Closeout 的 tech-debt ledger——跨里程碑结转不再靠散句
+- **`audit-open acknowledge` 抑制器**：open-artifact（quick task missing）以 self-invalidating 标记记账，STATE `## Deferred Items` 只作披露记录——状态再变即自动复现
+
+### Key Lessons
+
+1. **covered_digest 的串行失效已三连**——要么里程碑开局就把「后续 phase 会改 shared 文件」写进 verifier 模型，要么承认 override_closeout 是串行项目的常态路径并做成一等公民（自动记账，而非每轮叙事豁免）
+2. **过渡期状态翻转要原子一次写完**：PUB-03 的 checklist、traceability、ROADMAP 勾线三处应同一提交同一闸，否则审计必然发现人工修补轮
+3. **旧格式 SUMMARY 的统计兜底**：summary-extract 失败时按 PLAN frontmatter `tasks:` 逐文件计数并保留口径，绝不把 0 写进正式统计
+
+### Cost Observations
+
+- **Phases:** 3 | **Plans:** 9 | **Tasks:** 25（13: 3+3+3 / 14: 3+3+2 / 15: 3+3+2）
+- **Commits:** 52（`770d650..HEAD`，2026-12-14 → 2026-12-15）| **Files changed:** 70（+5,963 / −216）
+- **Model mix:** 未按模型记录（延续本仓口径）
+- **Notable:** publish → GitHub Release 发布后腿全部由人执行/判定（OTP + 平台面）；三个 phase 从头到尾无 revert 波、无 BLOCKED 面残留——计划内门裁决全部有 owner 与残逻辑记账
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -121,12 +168,14 @@
 |-----------|----------|--------|------------|
 | v1.0 | 未统计 | 5 | 首个里程碑：从「机制已验证的 spike」走到一条命令可用；判据从手测转为 harness；dogfooding 全程由本插件在 3091 上驱动 |
 | v2.0 | 未统计 | 5 | 上下文预算：真 tokenMeter 读数进工具 + skill 波界 advisory；判据全面百分比化；七格 CI；发布面止血与判决面 UAT 真实会话闭环 |
+| v2.2 | 未统计 | 3 | 版本串简化与第三轮引擎追齐：playbook 三档取证全绿；里程碑 tag 与版本 tag 双命名空间；审计先于归档（18 advisory ledger + override_closeout 记账） |
 
 ### Cumulative Quality
 
 | Milestone | Tests | Coverage | Zero-Dep Additions |
 |-----------|-------|----------|-------------------|
 | v1.0 | 47（默认 40 pass / 7 skip；`DSH_UAT_LIVE=1` 时 42 pass / 5 skip） | 无覆盖率统计（判据面以 UAT/SECURITY/VALIDATION 报告承载，132/132 must-haves） | 0（依赖仅 DSH 与 GSD 上游） |
+| v2.2 | 102 registered / 95 pass / 0 fail / 7 skip（Phase 15 终态；含 build-smoke 真跑） | 无覆盖率统计（判据面以三份 VERIFICATION 16/16 + 20/20 + 27/27 passed 承载） | 0（依赖仅 DSH 与 GSD 上游） |
 
 ### Top Lessons (Verified Across Milestones)
 
