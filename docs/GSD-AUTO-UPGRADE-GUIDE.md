@@ -2,7 +2,7 @@
 
 > **读者**:无人值守的自动化升级任务(定时监控 `@opengsd/gsd-core` 版本,发现新版后按本指南端到端执行直至插件发布成功并归档)。也适用于人工督战的升级轮。
 > **范围**:仅覆盖「引擎版本追平 + 发布上市」——即 v2.2 里程碑中 Phase 13(追平)与 Phase 15(发布)的成套经验。**不包含**版本串文法改造(Phase 14 的 `<gsd-ver>-<rev>` 新方案是一次性改造,已落地,本指南把它当作既成事实直接沿用)、宿主(DSH)大版本抬升、新能力开发。
-> **先例基线**:本指南的全部判据来自两轮实战(1.23.0→1.24.0、1.24.0→1.25.0)与其沉淀的 [GSD-UPGRADE-PLAYBOOK.md](GSD-UPGRADE-PLAYBOOK.md)。PLAYBOOK §3(阶段 A/B/C)是机器判据来源,本指南是端到端 SOP + 无人值守裁决表。两者冲突时以本指南的「锁定裁决」节为准。
+> **先例基线**:本指南的全部判据来自三轮实战(1.20.1→1.23.0、1.23.0→1.24.0、1.24.0→1.25.0)与其沉淀的 [GSD-UPGRADE-PLAYBOOK.md](GSD-UPGRADE-PLAYBOOK.md)。PLAYBOOK §3(阶段 A/B/C)是机器判据来源,本指南是端到端 SOP + 无人值守裁决表。**冲突裁决:PLAYBOOK 第 1/2 节的铁律与裁定是禁止违反项、恒优先;本指南只决定无人值守时的流程与裁决方式,不新设任何放宽铁律的口子。**
 
 ---
 
@@ -121,12 +121,15 @@
 7. **CHANGELOG**:`[Unreleased]` 保留空段,其下按 Keep a Changelog 格式加 `## [<插件新版本>] - <日期>`(日期=执行当日;发布日 != 执行日时在发布波回旋)+ `### Changed` bullets(引擎、notices、compat 轴、skills 计数……);发布波再补 `### Fixed`/`### Added` 如实分类。
 8. **旧串白名单宇宙**:发行串宇宙 = CHANGELOG 历史 + version.test 回归样本。排除 node_modules/.build-cache/产物五树/.gsd-build-tmp/.planning 后,`grep -rln '<旧发布串>'` 结果硬等 {CHANGELOG.md, tests/version.test.mjs}(升级轮范围)。
 9. **收口命令**:`node build/lib/check-pins.mjs --offline` exit 0;全量 `node --test --test-concurrency=1 tests/*.test.mjs` exit 0、fail 0、build-smoke 真跑未 skip(输出含真实构建 + gates 行)。v2.2 基线是 102/95/0/7——数字每轮会变,BUILD.md:16 回填纪律(预测→实测→回填)是唯一合法路径。
+10. **升级不变式三件套**(1.23/1.24 两轮 UPG-04 形态,每轮必查):① 计数等值——skill 文件数 == `^name: gsd-` 行数 == commands 数(现由 upgrade-surface ② 承保);② 上游参考面字节守恒——`references/context-budget.md` 等「本轮不应动」的上游文件 cmp BYTE-IDENTICAL;③ **升级后包上真实可用性探针**——一次性 home + 隔离宿主树实装新快照 → row-probe 两行 load + TOOLTABLE/TOOLSCHEMA 含关键工具(如 read_context_budget)+ DONE/ERROR/dsh-exit 现场读数。判据形态永远是「真实消费路径」,不是 ls 数文件。
+11. **桥接行为回归**(引擎换血后必跑):5 个 DSH 方言钩(secret-read / context-monitor / injection-scanner / workflow 系 / agent 系)与共享 lib 在新引擎形态下过 uat-harness ①② + bridge-gate + on-crash-chain。宿主行为依赖舱(如 ON_CRASH)按三段静态推断定级:**消费点 grep → env 键源码核实 → 宿主级未实测声明**;能 live 则活跑,不能 live 则如实 tier,不冒充。
+12. **取证与全量测试并发禁令**:全量 `npm test` 会经 build-smoke 原地重建产物五树,与 ④ 档取证/审计读取**互斥**——取证波期间禁跑全量。两个连带事实:build-smoke 的构建版本恒读 `pins.matrix.gsd[0]`(禁止为「多验一格」临时调轴序,会把产物树重建回旧引擎);测试内 execFileSync 的 stdio pipe 会吞 build 输出——**「npm test 输出含 fetched/gates 行」类计划门按构造不成立**,证据只能取直接构建 stdout(计划缺陷如实记 SUMMARY,代偿等价)。
 
 ---
 
 ## 6. 发布前门(①-⑧ + 候选自证)
 
-全部门序执行 + tee 证据到 `gsdupg-evidence/(或 /tmp/gsd<n>-evidence/)`:
+门序严格串行(一次只跑一条构建型命令);每步 stdout tee 进证据册,**pass/skip 实数如实录档、不合成数字**;证据册末尾生成 sha256 自索引 index.sha,全卷可核可重跑:
 
 - ① 就绪锚:check-pins off、pkg.version 自洽、registry 前态(latest=上一版、versions 不含新版本串);
 - ② 全量 exit 0 + fail 0 + skip 逐条身份;
@@ -186,6 +189,7 @@
 | 上游删除/合并 hook 且 repo 侧守卫/测试引用它 | 显式退休或旋转守卫(证据入 SUMMARY),绝不静默留僵尸断言 | §12.3 |
 | 上游新增**硬依赖**而 DSH 无对应宿主面 | **停驻通知用户**(不可自动解决:升级与「带新能力发布」两条路须用户裁定);advisory/可选依赖才可失败降级/惰性进包承保 | §12.4 |
 | 版本串/文法/新能力 | **不改**,若新版要求则切成单独里程碑并通知用户 | 本指南范围封顶 |
+| 决策留痕 | 无人值守下仍按轮次维护 `N-AUTO-DECISIONS.md`(或沿用 CONTEXT/PLAN-CHECK 偏差节):每条自动决策记触发点/选择/理由 | 1.24 轮 10-AUTO-DECISIONS 先例 |
 
 **诚实底线(违者即红)**:永不改断言凑绿;永不伪造注册数;证据只来自现场 stdout/文件;执行者与判定者分离(判定者=独立会话的子代理)。
 
@@ -254,10 +258,28 @@ dsh-gsd 的构建不是原样复制上游,而有三层镀层。这三层是上�
 
 ---
 
-## 附:两轮升级的校准数字(供后续轮做量级参考)
+## 13. 三轮升级磨出的 Common Pitfalls 速查(上文未含的老坑,逐条是血)
+
+> 出处:`.planning/milestones/v2.0-phases/06-gsd-1-23-0/06-RESEARCH.md §Common Pitfalls`(P1-10)与 v2.1/v2.2 轮偏差记录。每条都是「按构造或按历史必踩」的坑,升级轮执行到相应位置前先对照一遍。
+
+- **P-镜像取件**:`build.mjs` 的 ④ 档 `npm pack` **不带 `--registry`**,吃本机 npm 配置(本机=npmmirror 镜像)。所以 ④ 档的「exit 0」只证镜像能下,不证 canonical 字节——字节判据只能靠事后双哈希;镜像永不作为事实源。npm cache 离线模式永不进代码路径(ENOTCACHED + 镜像 302 把缓存键带偏),离线兜底只有 ①/② 档。
+- **P-缓存单源**:`.build-cache` 的 tgz 是 ② 档唯一来源;④ 档移档窗口中断 → ② 档永久 exit 1 且 build-smoke 从「跑」变「skip」(整卷数字滑一档,如 50/8→49/9)。移开→构建→**无条件归位**→复算,单块串行,禁 trap、禁并发。
+- **P-NOTICES 列序**:build.mjs `checkTarballIntegrity` 按列位取 `cells[3]`(shasum)/`cells[4]`(integrity)——NOTICES 表头与列序是**隐式契约**:只新增/更新行,永不插列/换列序(症状:明明 shasum 对得上却报 checksum mismatch)。
+- **P-workflow 注释位**:compat-matrix.yml 被三条守卫锁定(⑦ 每个 `run:` 的**上一行**必须恰是四词 `if:` 门行;⑧(1) canonical 门行整行锚定;⑧(2) `matrix.expect` 在非注释行恰 2 次——守卫自身有 4 次绕过史)。注释只放 `matrix:`/`include:` 之上;`if:` 与 `run:` 之间禁插任何行;`env:` 键是 `run:` 的兄弟键,排其后。
+- **P-README 七守卫**:README 被 docs-consistency 的 ①②③⑤⑦⑨⑫ 同时阅读(engines.dsh 串双语 ≥2、所有 `dsh-gsd@` 示例可被 parseVersion 拆、裸名 install 行 zh/en 各恰 1、盾牌在首个 H1 前、链接双语)。升级轮对 README **只做增量句**,不重排章节/不删徽章/不复制安装行;改完先单跑 docs-consistency(秒级)。
+- **P-两套阈值尺**:上游 `references/context-budget.md` 用 30/50/70 档,插件重锚档是 50/65/75(在 context-budget.js)。比对「阈值面守恒」时 grep 别再混用两套数字(1.24 轮的 50/65/75 门曾因上游表本无此字面而构造性红,以 probe 现场默认值代偿)。
+- **P-xxd 不可靠**:`xxd -r -p` 在本机部分场景间歇 SIGKILL;hex→base64 换 openssl dgst -binary 或 node:crypto 双路复算,别把 xxd 管道写进自动化守卫。
+- **P-探针工具选型**:本机只有 `row-probe`(读 `DSH_INSTALL_DIR`)可用;`compat-probe` 只在 CI 的宿主安装树里跑得动——矩阵格真证据留给 CI 绿 sha,别为此往 repo 装宿主。判据环境一律一次性 mkdtemp,真实 `~/.dsh` 只读指纹(before/after 相等)。
+- **P-计划行号漂移**:计划里对源码/文档的行号引用(如 CHANGELOG 条目行、BUILD 锚行)在跨轮必然漂移——**执行期一律以现场 grep 全量为准**,计划行号只作线索。
+- **P-zombie 守卫**:hooks/skills 删除面若 repo 侧守卫仍引用,该守卫变成「对着空气断言」;处理规则见 §12.2/§12.3(显式退休或旋转,绝不静默留存)。
+
+---
+
+## 附:三轮升级的校准数字(供后续轮做量级参考)
 
 | 轮 | 引擎 | skills | trees | rewrote | 全量测试 | CI |
 |---|---|---|---|---|---|---|
+| v2.0(基线迁移) | 1.20.1→1.23.0 | 72→72 | — | — | 58 registered | 七格矩阵初建 |
 | v2.1 | 1.23.0→1.24.0 | 72→72 | 76 | 298 | 99 registered | 七格(1.23 回归档) |
 | v2.2 | 1.24.0→1.25.0 | 72→73 | 77 | 300 | 102/95/0/7 | 七格,回归档需 gate C env 注入 |
 
