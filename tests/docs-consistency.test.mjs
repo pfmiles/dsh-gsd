@@ -216,13 +216,16 @@ test('⑩ INST-06 插件管理器元数据合规（locale 双语键 + icon 三�
     assert.ok(nonEmptyText(meta.description), `locale/${name}.json 的 meta.description 缺失或为空`)
   }
   assert.deepEqual(en.title, zh.title, 'locale 双语 meta.title 漂移（同一产品名应按语言各自呈现）')
-  // bridge 行文案通道（IN-02）：宿主 readPluginMeta 按 `${specifier}/locale/en.json` 解析子路径文案，
-  // 顶层 "./locale/*.json" 模式不覆盖 bridge/locale/*，缺此导出 ⇒ bridge 行 title/description 拿不到本地化。
-  // 目标与顶层 "./locale/*.json" 同目录，满足宿主 dictionariesOf 的 share-directory 校验。
-  assert.equal(
-    pkg.exports['./bridge/locale/*.json'],
-    './locale/*.json',
-    'exports["./bridge/locale/*.json"] 缺失或指向漂移（INST-06 第三文案通道）',
+  // 261216-g3h（IN-02 第三文案通道回滚）：宿主 readPluginMeta 对子路径行按
+  // `${specifier}/locale/en.json` 解析文案；该导出存在时桥行与主行共用 locale/*.json，
+  // 双行同显 "GSD on DSH"。缺此导出 ⇒ readPluginMeta 返回无 title 的行元数据，
+  // 插件管理器回落行模块名 dsh-gsd/bridge（presentation.ts title 回落 moduleName）。
+  // 目标显示名即 dsh-gsd/bridge——禁止再加回 bridge locale 通道。
+  assert.ok(
+    !('./bridge/locale/*.json' in pkg.exports),
+    'exports 重新出现 "./bridge/locale/*.json"（261216-g3h 已回滚 IN-02 第三文案通道：'
+      + '加回会使桥行与主行共用 locale 文案、双行同显 "GSD on DSH"，'
+      + '桥行显示名失去 dsh-gsd/bridge 模块名回落）',
   )
   assert.equal(pkg.icon, 'icon.svg', 'package.json icon 未指向包内 icon.svg（INST-06 展示通道）')
   assert.equal(pkg.exports['./icon'], './icon.svg', 'exports["./icon"] 缺失或指向漂移（INST-06 第二通道）')
