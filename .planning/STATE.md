@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
 milestone: v2.2
-milestone_name: GSD 1.25.0 追齐与版本串简化
 status: Awaiting next milestone
 stopped_at: Phase 15 complete — all phases complete
-last_updated: "2026-12-15T03:55:24.937Z"
+last_updated: "2026-12-16T04:14:27.802Z"
 last_activity: 2026-12-15
 last_activity_desc: Milestone v2.2 completed and archived
-state_head: 7dff79b9972a45f7f2ffe759c2e61ab02211774e
+state_head: 0ee96e36d374894b32c3024af425b6b406370d27
 progress:
   total_phases: 3
   completed_phases: 3
   total_plans: 9
   completed_plans: 9
   percent: 100
+milestone_name: GSD 1.25.0 追齐与版本串简化
 current_phase: 15
 ---
 
@@ -24,7 +24,7 @@ current_phase: 15
 Phase: Milestone v2.2 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-12-15 — Milestone v2.2 completed and archived
+Last activity: 2026-12-16 — Completed quick task 261216-g3h: 删除 ./bridge/locale/*.json 导出与测试第三通道断言，恢复 bridge 行显示名为 dsh-gsd/bridge 兜底
 
 ## Project Reference
 
@@ -66,6 +66,12 @@ See: [.planning/PROJECT.md](PROJECT.md)（updated 2026-12-15 — Milestone v2.2 
 - CI 从未设 `DSH_UAT_LIVE` ⇒ ①②两个 live 用例在 CI 恒 skip
 - `gsd-p3-release` profile 是 CR-01 修复前形态（0 个 `gsd-*` 技能来源），待裁决（重装 or 删除）
 - README 状态句过时（DOC-01）；`05-UAT.md` 与 `verify-work.md:368` 产物同名（PLAN-01）
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Status | Directory |
+|---|-------------|------|--------|--------|-----------|
+| 261216-g3h | 删除 ./bridge/locale/*.json 导出与测试第三通道断言，恢复 bridge 行显示名为 dsh-gsd/bridge 兜底 | 2026-12-16 | 0ee96e3 | Verified | [261216-g3h-remove-the-bridge-locale-json-export-fro](./quick/261216-g3h-remove-the-bridge-locale-json-export-fro/) |
 
 ## Deferred Items
 
