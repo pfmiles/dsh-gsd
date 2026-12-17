@@ -3,6 +3,7 @@
 # dsh-gsd
 
 **给 DeepSeek Harness 一条命令装上 GSD —— 规格驱动的 AI 编码工作流。**
+**Listed in the GSD EoS Registry** —— dsh-gsd 已收录于 gsd-core 官方 [GSD EoS Registry](https://github.com/open-gsd/gsd-core/blob/next/docs/registries/eos-registry.md)。
 
 GSD(Spec-Driven Development)是一套规格驱动的 AI 编码工作流:73 个 skills、一套工作流引擎、一层守卫 hooks。它最初为 Claude Code 打造;dsh-gsd 把它移植为 DeepSeek Harness(DSH)的**原生插件**,并补齐了 Claude Code 版所依赖、而 DSH 环境缺失的基础设施,让 GSD 的功能与体验在 DSH 上与 Claude Code 版拉齐。
 
@@ -108,6 +109,7 @@ MIT,见 [LICENSE](./LICENSE)。含上游内容:GSD Core (MIT, © 2026 Open GSD)�
 # dsh-gsd
 
 **GSD for DeepSeek Harness, one command away.**
+**Listed in the [GSD EoS Registry](https://github.com/open-gsd/gsd-core/blob/next/docs/registries/eos-registry.md).**
 
 GSD (Spec-Driven Development) is a spec-driven AI coding workflow: 73 skills, a workflow engine, and a layer of guard hooks. Originally built for Claude Code, dsh-gsd ports it as a **native DeepSeek Harness (DSH) plugin** — and fills in the infrastructure the Claude Code edition depends on that DSH lacks, bringing GSD's features and experience on DSH in line with Claude Code.
 
