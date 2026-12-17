@@ -99,7 +99,7 @@ dsh plugin --profile web add dsh-gsd
 
 构建与复验见 [BUILD.md](./BUILD.md);上游包元数据(SBOM)见 [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md)。
 
-**Listed in the GSD EoS Registry** —— dsh-gsd 已收录于 gsd-core 官方 [GSD EoS Registry](https://github.com/open-gsd/gsd-core/blob/next/docs/registries/eos-registry.md)。
+dsh-gsd 已列入 [GSD EoS Registry](https://github.com/open-gsd/gsd-core/blob/next/docs/registries/eos-registry.md)。
 
 ## License
 
