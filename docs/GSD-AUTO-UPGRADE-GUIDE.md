@@ -8,7 +8,7 @@
 
 ## 0. 触发与目标判定
 
-1. **查事实源**(canonical 唯一事实源是 npmjs 主站,不是本机镜像):
+1. **查事实源**(canonical 唯一事实源是 npmjs 主站,不是执行机的镜像/私有源):
    ```bash
    npm view @opengsd/gsd-core dist-tags.latest --registry https://registry.npmjs.org/
    ```
@@ -23,19 +23,46 @@
 
 ## 1. 执行环境自检(第 0 波,失败即停)
 
+**路径与变量约定(硬规则:全文档绝对路径不得写死——元代机器的 home/用户/scratch 路径各异,一律用下列变量,执行器在各机器现场解析并自检)**:
+
+```bash
+# $REPO —— 仓库根:所有命令的 CWD 都是它,不再写 /任何用户的/ 前缀
+REPO="$PWD"                     # 任务启动时 cd <repo 所在目录> 后取
+
+# $GSDROOT —— 引擎 CLI(gsd-tools.cjs)所在根,三级解析、机器无关:
+GSDROOT="${GSDROOT:-}"          # ① 若编排器已显式传入,用之
+[ -d "${GSDROOT:-}/bin" ] \
+ || GSDROOT="${DSH_PROFILE_DIR:+$DSH_PROFILE_DIR/node_modules/dsh-gsd/gsd-core}"   # ② DSH 会话内
+[ -d "${GSDROOT:-}/bin" ] \
+ || GSDROOT="$REPO/gsd-core"    # ③ 本仓 vendored 构建树(首次 build 后在场)
+gsd_run() { node "$GSDROOT/bin/gsd-tools.cjs" "$@"; }
+gsd_run runtime-identity         # 自检:能回出 @opengsd/gsd-core 即解析成功
+#   冷克隆(尚无构建树)且无 DSH env 时:先按本指南 §3 完成一次
+#   GSD_VERSION=<当前版> node build.mjs 让 ③ 就位,或显式 export GSDROOT=<插件安装根>。
+
+# $REMOTE —— 远端仓库(项目常量,非路径)
+REMOTE="https://github.com/pfmiles/dsh-gsd.git"
+
+# $EVIDENCE_DIR —— 证据册根($TMPDIR 不可靠时以 mkdir -p 保证在场;名字可换,位置自主)
+EVIDENCE_DIR="${EVIDENCE_DIR:-/tmp/gsdupg-evidence}"
+mkdir -p "$EVIDENCE_DIR"
+```
+
+> 项目身份常量(非路径,与机器无关):GitHub owner `pfmiles`、npm owner `pf_miles1`、npm 包名 `dsh-gsd`、上游引擎 `@opengsd/gsd-core`。
+
 无人值守任务是长命进程,环境失配是最常见的静默失败源。逐条自检:
 
 | 项 | 判据 | 修复 |
 |---|---|---|
-| git 可用 | `/usr/bin/git` 可能被 Xcode license 卡死(Xcode 安装过/更新过时必现)。用 `export PATH="/Library/Developer/CommandLineTools/usr/bin:$PATH"` 强制 CLT git | 每个新 shell 都先 export PATH |
-| `gsd_run` | `gsd_run() { node /Users/wenyue/.dsh/profiles/web/node_modules/dsh-gsd/gsd-core/bin/gsd-tools.cjs "$@"; }`(每个 bash 块重定义) | 见 PLAYBOOK 运行时注记 |
+| git 可用 | 仅 macOS:若 `/usr/bin/git` 报 Xcode license 错误(Xcode 安装/更新后必现),用 `export PATH="/Library/Developer/CommandLineTools/usr/bin:$PATH"` 强制 CLT git。**Linux 服务器无此项,跳过** | 每个新 shell 都先按需 export PATH |
+| `gsd_run` | 按上方三级解析定义;`gsd_run runtime-identity` 回出 `@opengsd/gsd-core` 才算数 | 解析失败按 ③ 先构建 / 显式 export GSDROOT |
 | gh 身份 + scope | `gh auth status` 显示账号 pfmiles 且 token scope 含 `repo` **与 `workflow`**(缺 workflow 无法 push 任何 `.github/workflows/*` 变更,报 "refusing to allow an OAuth App to create or update workflow") | `gh auth refresh -s workflow -h github.com` → 需用户 device 授权一次(人工) |
-| npm 身份 | `npm whoami --registry https://registry.npmjs.org/` 且在 `npm owner ls dsh-gsd --registry https://registry.npmjs.org/` 里 | `npm login --registry https://registry.npmjs.org/`(注意:本机默认 registry 是 npmmirror,任何主站登录/发布都必须显式带 `--registry`) |
+| npm 身份 | `npm whoami --registry https://registry.npmjs.org/` 且在 `npm owner ls dsh-gsd --registry https://registry.npmjs.org/` 里 | `npm login --registry https://registry.npmjs.org/`(注意:执行机默认 registry 可能指向私有镜像——作者机器是 npmmirror;任何主站登录/发布都必须显式带 `--registry`) |
 | Node | node 主版本 ≥ pins.node(当前 `>=24`) | 升级运行时 |
 
 **网络纪律**(两条铁律,违者即错):
-- canonical 事实一律 `--registry https://registry.npmjs.org/`。本机 npm 默认 npmmirror——**镜像只可作取件途径,永不作为事实源**。
-- git 推送一律 `git -c credential.helper= -c credential.helper='!gh auth git-credential' -c http.version=HTTP/1.1 push https://github.com/pfmiles/dsh-gsd.git …`,并配重试循环(最多 5 次、12s 间隔;github.com:443 抖动是本机已知常态,首推失败不代表有问题)。push 后单独 fetch 同步 tracking ref(`git fetch https://… refs/heads/main:refs/remotes/origin/main`)。
+- canonical 事实一律 `--registry https://registry.npmjs.org/`。若执行机 npm 默认指向镜像(作者机器是 npmmirror)——**镜像只可作取件途径,永不作为事实源**;主站读写全程显式带 `--registry`。
+- git 推送一律 `git -c credential.helper= -c credential.helper='!gh auth git-credential' -c http.version=HTTP/1.1 push "$REMOTE" …`,并配重试循环(最多 5 次、12s 间隔;github.com:443 抖动是已知常态,首推失败不代表有问题)。push 后单独 fetch 同步 tracking ref(`git fetch "$REMOTE" refs/heads/main:refs/remotes/origin/main`)。
 
 **无头机认证(定时任务部署在 Linux 无 GUI 服务器时)**:
 - 首选「**发布 token 注入**」——浏览器只在管理机用一次:`npm login` 后 `npm token create`(或官网 Access Tokens → Automation 型、最小化只授 dsh-gsd 读写);服务器侧 `echo '//registry.npmjs.org/:_authToken=npm_XXX' >> ~/.npmrc && chmod 600 ~/.npmrc` 或用 `NPM_TOKEN` env。此后 publish **不弹 2FA/OTP**。
@@ -49,9 +76,9 @@
 
 唯一事实源 = canonical tarball 双解包 `diff -rq`。绝不先改任何实现文件。
 
-1. scratch 解包(例:`/tmp/gsdupg-evidence/`):
+1. scratch 解包(路径用 §1 的 `$EVIDENCE_DIR`,勿写死机器路径):
    ```bash
-   cd /tmp/gsdupg-evidence && npm pack @opengsd/gsd-core@<OLD> --registry https://registry.npmjs.org/
+   cd "$EVIDENCE_DIR" && npm pack @opengsd/gsd-core@<OLD> --registry https://registry.npmjs.org/
    npm pack @opengsd/gsd-core@<NEW> --registry https://registry.npmjs.org/
    tar xzf opengsd-gsd-core-<OLD>.tgz; tar xzf opengsd-gsd-core-<NEW>.tgz
    diff -rq package_dir_old package_dir_new
@@ -268,14 +295,14 @@ dsh-gsd 的构建不是原样复制上游,而有三层镀层。这三层是上�
 
 > 出处:`.planning/milestones/v2.0-phases/06-gsd-1-23-0/06-RESEARCH.md §Common Pitfalls`(P1-10)与 v2.1/v2.2 轮偏差记录。每条都是「按构造或按历史必踩」的坑,升级轮执行到相应位置前先对照一遍。
 
-- **P-镜像取件**:`build.mjs` 的 ④ 档 `npm pack` **不带 `--registry`**,吃本机 npm 配置(本机=npmmirror 镜像)。所以 ④ 档的「exit 0」只证镜像能下,不证 canonical 字节——字节判据只能靠事后双哈希;镜像永不作为事实源。npm cache 离线模式永不进代码路径(ENOTCACHED + 镜像 302 把缓存键带偏),离线兜底 = ①/②(及 ③ `GSD_PACKAGE_DIR` 解包档)。
+- **P-镜像取件**:`build.mjs` 的 ④ 档 `npm pack` **不带 `--registry`**,吃执行机 npm 配置(作者机器默认 npmmirror)。所以 ④ 档的「exit 0」只证镜像能下,不证 canonical 字节——字节判据只能靠事后双哈希;镜像永不作为事实源。npm cache 离线模式永不进代码路径(ENOTCACHED + 镜像 302 把缓存键带偏),离线兜底 = ①/②(及 ③ `GSD_PACKAGE_DIR` 解包档)。
 - **P-缓存单源**:`.build-cache` 的 tgz 是 ② 档唯一来源;④ 档移档窗口中断 → ② 档永久 exit 1 且 build-smoke 从「跑」变「skip」(整卷数字滑一档,如 50/8→49/9)。移开→构建→**无条件归位**→复算,单块串行,禁 trap、禁并发。
 - **P-NOTICES 列序**:build.mjs `checkTarballIntegrity` 按列位取 `cells[3]`(shasum)/`cells[4]`(integrity)——NOTICES 表头与列序是**隐式契约**:只新增/更新行,永不插列/换列序(症状:明明 shasum 对得上却报 checksum mismatch)。
 - **P-workflow 注释位**:compat-matrix.yml 被三条守卫锁定(⑦ 每个 `run:` 的**上一行**必须恰是四词 `if:` 门行;⑧(1) canonical 门行整行锚定;⑧(2) `matrix.expect` 在非注释行恰 2 次——守卫自身有 4 次绕过史)。注释只放 `matrix:`/`include:` 之上;`if:` 与 `run:` 之间禁插任何行;`env:` 键是 `run:` 的兄弟键,排其后。
 - **P-README 七守卫**:README 被 docs-consistency 的 ①②③⑤⑦⑨⑫ 同时阅读(engines.dsh 串双语 ≥2、所有 `dsh-gsd@` 示例可被 parseVersion 拆、裸名 install 行 zh/en 各恰 1、盾牌在首个 H1 前、链接双语)。升级轮对 README **只做增量句**,不重排章节/不删徽章/不复制安装行;改完先单跑 docs-consistency(秒级)。
 - **P-两套阈值尺**:上游 `references/context-budget.md` 用 30/50/70 档,插件重锚档是 50/65/75(在 context-budget.js)。比对「阈值面守恒」时 grep 别再混用两套数字(1.24 轮的 50/65/75 门曾因上游表本无此字面而构造性红,以 probe 现场默认值代偿)。
-- **P-xxd 不可靠**:`xxd -r -p` 在本机部分场景间歇 SIGKILL;hex→base64 换 openssl dgst -binary 或 node:crypto 双路复算,别把 xxd 管道写进自动化守卫。
-- **P-探针工具选型**:本机只有 `row-probe`(读 `DSH_INSTALL_DIR`)可用;`compat-probe` 只在 CI 的宿主安装树里跑得动——矩阵格真证据留给 CI 绿 sha,别为此往 repo 装宿主。判据环境一律一次性 mkdtemp,真实 `~/.dsh` 只读指纹(before/after 相等)。
+- **P-xxd 不可靠**:`xxd -r -p` 在部分 macOS 环境间歇 SIGKILL;hex→base64 换 openssl dgst -binary 或 node:crypto 双路复算,别把 xxd 管道写进自动化守卫。
+- **P-探针工具选型**:无宿主 checkout 的执行机只有 `row-probe`(读 `DSH_INSTALL_DIR`)可用;`compat-probe` 只在 CI 的宿主安装树里跑得动——矩阵格真证据留给 CI 绿 sha,别为此往 repo 装宿主。判据环境一律一次性 mkdtemp,真实 `~/.dsh` 只读指纹(before/after 相等)。
 - **P-计划行号漂移**:计划里对源码/文档的行号引用(如 CHANGELOG 条目行、BUILD 锚行)在跨轮必然漂移——**执行期一律以现场 grep 全量为准**,计划行号只作线索。
 - **P-zombie 守卫**:hooks/skills 删除面若 repo 侧守卫仍引用,该守卫变成「对着空气断言」;处理规则见 §12.2/§12.3(显式退休或旋转,绝不静默留存)。
 
