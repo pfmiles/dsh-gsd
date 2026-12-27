@@ -1,5 +1,21 @@
 # Milestones
 
+## v2.3 GSD 1.26.0 追平 (Shipped: 2026-12-27)
+
+**Phases completed:** 2 phases, 6 plans, 17 tasks
+
+**Key accomplishments:**
+- 引擎 1.26.0 追齐（Phase 16）：差异清点 skills 73→73 计数不变（9 份 content 变化、路径改写面 300→315 文件）+ NOTICES 1.26.0 canonical 行 + 三档取证（77 trees / 315 files / 73 skills，gates A/B/C）+ 全链锁步 `1.26.0-1`——verifier 21/21、review clean 0/0/0（3 accepted-advisory 台账终态）、全量 102/93/0/9（UPG-01..03）
+- 发布与收尾（Phase 17）：发布前本地门 ①-⑧ 单程全绿 + 独立 verifier（证据册 /tmp/gsdupg-evidence/）；CI 七格绿灯（CI_GREEN_SHA `3b1d5bb2278e11eb3dd0cf54890b7b9030ef46ec`，run 52076310795）+ 纯性守卫 + 三腿对照（reg==local==1035 files / top-level 15，tgz sha1 == dist.shasum == `df598b13…`）；npm latest = `dsh-gsd@1.26.0-1`（2026-12-27；旧版本不 deprecate：用户裁定）+ GitHub Release `1.26.0-1`（--target CI_GREEN_SHA、纯版本号标题、双语 notes）；dshmarket 无 PR（版本无关裁定）
+- 状态翻转与归档收口：CHANGELOG dated 条目 `2026-12-27` == 实发日（零改动形态）、[Unreleased] 零 bullet 守恒；PROJECT/MILESTONES 状态句翻「已发布」；`milestone-2.3` 注解 tag 口径在册（tag 本体由编排器执）
+- 终态全量复跑 102 tests / 93 pass / 0 fail / 9 skipped（17-03 终态，与 17-01 基线同值）
+
+**Status:** **已发布 2026-12-27**。Phases 16–17 收官：发布前本地门 8/8 全绿（证据册 /tmp/gsdupg-evidence/）+ 独立 verifier；compat-matrix 七格绿灯（CI_GREEN_SHA 3b1d5bb2278e11eb3dd0cf54890b7b9030ef46ec，run 52076310795）；发布面完成——npm latest = `dsh-gsd@1.26.0-1`（2026-12-27；旧版本不 deprecate：用户裁定）、GitHub Release `1.26.0-1`（--target CI_GREEN_SHA、纯版本号标题、双语 notes，draft=false/prerelease=false 已回读）；dshmarket 无 PR（版本无关裁定）。
+
+### Closeout
+
+Closeout 段落留待里程碑归档补写（`git tag -a milestone-2.3` 注解 tag，沿 v2.2 先例；audit → complete-milestone → cleanup 链由编排器/引擎侧收官）。
+
 ## v2.2 GSD 1.25.0 追齐与版本串简化 (Shipped: 2026-12-15)
 
 **Phases completed:** 3 phases, 9 plans, 25 tasks
