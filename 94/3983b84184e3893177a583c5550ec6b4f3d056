@@ -1,0 +1,40 @@
+.planning/PROJECT.md
+  h_020d2227efd970 19,21,23,26-27,62,64,141
+.planning/REQUIREMENTS.md
+  h_020d2227efd970 1-40
+.planning/ROADMAP.md
+  h_020d2227efd970 19,63-70,83
+.planning/STATE.md
+  h_020d2227efd970 3-9,11-17,24,26-27,31,34,38,61,87-89,93-94,184
+.planning/milestones/v2.2-STATE.md
+  h_020d2227efd970 1-192
+.planning/phases/16-gsd-1-26-0/16-01-PLAN.md
+  h_020d2227efd970 1-247
+.planning/phases/16-gsd-1-26-0/16-02-PLAN.md
+  h_020d2227efd970 1-288
+.planning/phases/16-gsd-1-26-0/16-03-PLAN.md
+  h_020d2227efd970 1-326
+.planning/phases/16-gsd-1-26-0/16-CONTEXT.md
+  h_020d2227efd970 1-94
+.planning/phases/16-gsd-1-26-0/16-DIFFS.md
+  h_020d2227efd970 1-53
+.planning/phases/16-gsd-1-26-0/16-PATTERNS.md
+  h_020d2227efd970 1-107
+.planning/phases/16-gsd-1-26-0/16-PLAN-CHECK.md
+  h_020d2227efd970 1-74
+.planning/phases/16-gsd-1-26-0/16-RESEARCH.md
+  h_020d2227efd970 1-255
+.planning/phases/16-gsd-1-26-0/N-AUTO-DECISIONS.md
+  h_020d2227efd970 1-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "943983b84184e3893177a583c5550ec6b4f3d056",
+  "prompts": {},
+  "humans": {
+    "h_020d2227efd970": {
+      "author": "pf_miles <yue.weny@antgroup.com>"
+    }
+  }
+}
