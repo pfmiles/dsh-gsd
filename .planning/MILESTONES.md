@@ -26,7 +26,10 @@
 
 ### Closeout
 
-Closeout 段落留待里程碑归档补写（`git tag -a milestone-2.3` 注解 tag，沿 v2.2 先例；audit → complete-milestone → cleanup 链由编排器/引擎侧收官）。
+- **Archived 2026-12-27 → SHIPPED 2026-12-27**——milestone audit `passed`（`milestones/v2.3-MILESTONE-AUDIT.md`：需求覆盖 6/6、跨 phase 集成 9/9、tech-debt ledger、偏差表 27 行）。归档件 `milestones/v2.3-{ROADMAP,REQUIREMENTS,STATE,MILESTONE-AUDIT}.md` + `v2.3-phases/`（Phase 16/17 两目录 30 件）；活跃 `REQUIREMENTS.md` 已删（下一里程碑重建）。
+- **Milestone marker:** git tag `milestone-2.3`（annotated → `9be62db`，已 push）；对外版本 tag `1.26.0-1` → `3b1d5bb`（GitHub Release 由 gh 按 `--target` 自建）。
+- **Tech debt carried forward**（= audit ledger，owner/resume 逐条见 `milestones/v2.3-MILESTONE-AUDIT.md` §tech-debt）：F-16-02 on-crash-chain 陈旧注记、antigravity/live-hook 承保结转、OV-1/2 digest 收官 stale（判定未被推翻）、台账 blemish 三连、A7/A8/A9/A10、Phase 02 三条 open finding、主 profile 升级、`0.0.0-stage` 残留等。
+- **Formal exemption #4972（用户裁定 2026-12-27）**：phase 级 `/gsd-validate-phase`（→ `VALIDATION.md`）与 `/gsd-secure-phase`（→ `SECURITY.md`）审计自 v1.0 起从未执行，引擎 `phase.complete` 与 milestone 审计每轮产生非阻塞 warning（#4972：verify:post 只路由不阻塞）。**裁定：记正式豁免、不补跑**；等效承保面 = 里程碑级四轴审计（passed）+ §14 code-review 循环收敛 clean + 独立 verifier（Phase 16 21/21、Phase 17 32/32）+ 全量 102/93/0/9。豁免跨里程碑持续有效；**重开条件** = 未来轮源码改动面出现新的安全敏感面（新代码执行路径 / hook 载荷 / 网络暴露面），由当轮 review/audit 触发重议。
 
 ## v2.2 GSD 1.25.0 追齐与版本串简化 (Shipped: 2026-12-15)
 
@@ -181,6 +184,7 @@ phase 5 的 21 个 covered 文件里，`build.mjs` / `package.json` / `tests/*` 
 - **OPEN-3（registry 通道的升级/回滚语义）与 OPEN-4（codegraph 同层合成）**：按决定推迟，理由在 `05-UAT.md` §(d)。
 - **CI 从不设 `DSH_UAT_LIVE`**：①② 两个 live 用例在 CI 里恒 skip（T-5-12 的 opt-in 策略）；要覆盖需在 `compat-matrix.yml:56` 加 `env: DSH_UAT_LIVE: '1'`。
 - **`05-VALIDATION.md` 保持 `nyquist_compliant: false`**：auditor 拒绝自证。
+- **#4972 phase 级 nyquist/security 审计**：2026-12-27 用户裁定**正式豁免**（不补跑）；等效承保面与重开条件见「v2.3 → Closeout → Formal exemption #4972」。
 - **README 状态句已过时**（DOC-01：「首发…随后落地」），**`05-UAT.md` 与 `verify-work.md:368` 的产物文件名撞车**（PLAN-01：`{phase_num}-UAT.md` 同名）。
 
 ---
