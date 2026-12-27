@@ -1,0 +1,14 @@
+.planning/STATE.md
+  h_020d2227efd970 9,87-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "b7505cd0848d432a7e61d582f86adbd8c151c9a3",
+  "prompts": {},
+  "humans": {
+    "h_020d2227efd970": {
+      "author": "pf_miles <yue.weny@antgroup.com>"
+    }
+  }
+}
