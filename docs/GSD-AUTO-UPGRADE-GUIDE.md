@@ -65,7 +65,7 @@ mkdir -p "$EVIDENCE_DIR"
 - git 推送一律 `git -c credential.helper= -c credential.helper='!gh auth git-credential' -c http.version=HTTP/1.1 push "$REMOTE" …`,并配重试循环(最多 5 次、12s 间隔;github.com:443 抖动是已知常态,首推失败不代表有问题)。push 后单独 fetch 同步 tracking ref(`git fetch "$REMOTE" refs/heads/main:refs/remotes/origin/main`)。
 
 **无头机认证(定时任务部署在 Linux 无 GUI 服务器时)**:
-- 首选「**发布 token 注入**」——浏览器只在管理机用一次:`npm login` 后 `npm token create`(或官网 Access Tokens → Automation 型、最小化只授 dsh-gsd 读写);服务器侧 `echo '//registry.npmjs.org/:_authToken=npm_XXX' >> ~/.npmrc && chmod 600 ~/.npmrc` 或用 `NPM_TOKEN` env。此后 publish **不弹 2FA/OTP**。
+- 首选「**发布 token 注入**」——浏览器只在管理机用一次:`npm login` 后 `npm token create`(或官网 Access Tokens → Automation 型、最小化只授 dsh-gsd 读写);服务器侧 `echo '//registry.npmjs.org/:_authToken=npm_XXX' >> ~/.npmrc && chmod 600 ~/.npmrc` 或用 `NPM_TOKEN` env。此后 publish **不弹 2FA/OTP**。**执行机实测形态(1.26 轮)**:token 常以 `export NPMJS_TOKEN=…` 存于 `~/.bashrc`,非交互 shell 不会自动 source——发布波固定三段式:`source ~/.bashrc` → `npm whoami --registry https://registry.npmjs.org/`(须回 `pf_miles1`)→ `npm publish --registry https://registry.npmjs.org/`;任何 E401/E403/身份不符 → §7.4 HANDOFF 停驻,禁止自动重试密码,token 值永不入册。
 - 备选 ①「**device-flow**」:`npm login --registry https://registry.npmjs.org/` 在无头服务器打印一个 `npmjs.com/auth/cli/…` 链接,任意设备浏览器打开完成授权即可,服务器 CLI 自动完成——会话 token 会过期,不适合全自动周期。
 - 备选 ②「**legacy stdin**」:`npm login --auth-type=legacy …` 终端问答用户名/密码/邮箱 + TOTP(手机验证器,零浏览器);npm 对 legacy 登录在收紧,作兜底。
 - **token 纪律**:token = 完全发布权,最小 scope、定期轮换、永不入 git;npm 已开始收紧可绕过 2FA 的 token 直接发布(gh.io/npm-gat-bypass2fa-deprecation)——发布轮每次遇 E401/E403 一律**停驻**,回退人工 OTP 通道,不自动重试密码。
@@ -114,7 +114,7 @@ mkdir -p "$EVIDENCE_DIR"
 4. **三档构建取证**(每档至少一次、全部 exit 0、stdout tee 留证):
    - ② `.build-cache` 命中:`GSD_VERSION=<NEW> node build.mjs`(env GSD_TARBALL/GSD_PACKAGE_DIR/GSD_BUILD_SOURCE 不得设);
    - ① 显式档:`GSD_VERSION=<NEW> GSD_TARBALL=$PWD/.build-cache/opengsd-gsd-core-<NEW>.tgz node build.mjs`;
-   - ④ 在线档:缓存移开 → 裸 `GSD_VERSION=<NEW> node build.mjs`(在线 `npm pack`)→ 无条件归位 → 复算缓存哈希不变;④ 残留 tgz 事后双哈希 == canonical(唯一字节判据)。
+   - ④ 在线档:缓存移开 → 裸 `GSD_VERSION=<NEW> node build.mjs`(在线 `npm pack`)→ 无条件归位 → 复算缓存哈希不变;④ 残留 tgz 事后双哈希 == canonical(唯一字节判据)。**1.26 轮起(裁决 D-10):④ 档执行环境显式 `NPM_CONFIG_REGISTRY=https://registry.npmjs.org/`**——内嵌 `npm pack` 不带 `--registry` 会吃执行机默认私有镜像,镜像未同步新版是确定性阻塞;该 env 只定取件渠道、字节判据照旧,且 canonical 直取字节证据严格更强。
    - 每档 stdout 硬锚:成功行 `fetched @opengsd/gsd-core@<NEW>, copied N trees, rewrote paths in M files, injected notes into K skills (K total)` **且** `gates: all passed (A/B/C)`;计数若与清单预估漂移 → 停,对照差异清单定位,不硬凑。
    - 每档身份双锚:`cat gsd-core/VERSION` == `<NEW>` ∧ `node gsd-core/bin/gsd-tools.cjs runtime-identity --raw` == `{"packageName":"@opengsd/gsd-core","version":"<NEW>"}`。
    - ① 与 ② 的完整性标记行 tier token 不同字(`GSD_TARBALL integrity verified …` vs `.build-cache` 形态),证据不可互替。
@@ -187,7 +187,7 @@ mkdir -p "$EVIDENCE_DIR"
    - 发布 = 用户凭据持有者执行,机器零代输、零轮询。
    - 写 `*-PREPUBLISH-HANDOFF.md`(phase 目录):发布命令字面、发布后验证清单、三腿口径说明;
    - 通知用户 → 收取回执 → 再 resume。
-5. **发布后验证**:registry 回读(`npm view dsh-gsd@<NEW> dist dist-tags.latest versions --registry https://registry.npmjs.org/`)并传播窗重试(从发布回执到可读约 7 分钟);下载 tgz sha1 现场复算 == dist.shasum;fileCount 与候选对账。
+5. **发布后验证**:registry 回读(`npm view dsh-gsd@<NEW> dist dist-tags.latest versions --registry https://registry.npmjs.org/`)并传播窗重试(1.26 轮实测从发布回执到可读约 10 分钟——窗按 15 分钟,更稳的翻转判据 = 该 view 不再 E404 且 packument `time.modified` 已更新;窗内不判红,窗尽仍不可读 = 停驻上报,不伪造);下载 tgz sha1 现场复算 == dist.shasum;fileCount 与候选对账。
 6. **三腿对照**:腿1=candidate.shas、腿2=dry-run 清单、腿3=registry-tgz 解包清单——leg2==leg3 清单 cmp 恒等 + sha1 字节判据;逐字节等值对构建 nonce 按构造不可达,不作判据。
 7. **GitHub Release**:`gh release create <NEW> --target <CI_GREEN_SHA 全 40 位> --title <NEW>`(标题=纯版本号、正文双语中文在前 + Added/Changed/Fixed 分类,取 CHANGELOG dated 条目);回读四字段:isDraft=false / isPrerelease=false / name=/ targetCommitish。tag 由 gh 自建,零手工 tag/push。
 8. **恒不做**:deprecate 旧版(用户裁定)、dshmarket PR(版本无关)。
@@ -201,7 +201,8 @@ mkdir -p "$EVIDENCE_DIR"
 3. 注解 tag:`git tag -a milestone-x.y -m "…"`(指向归档树;push 之——需 workflow scope 的远端,单 git ls-remote 会抖,可走 `gh api` 复核)。
 4. audit → complete → cleanup 链:`/gsd-audit-milestone`(四轴:需求覆盖/跨 phase 集成/tech debt/偏差面)→ status passed/gaps_found 路由 → `/gsd-complete-milestone`(归档)+ `/gsd-cleanup`(phase 目录归档入 v*-phases/)。
 5. 大数边界汇总:两 phase(追平/发布)· plans · tasks · commits · 全量测试终值。归档后 REQUIREMENTS.md 被删除(新里程碑重建)。
-6. push 全量,origin 与本地同 sha 后任务才算完。
+6. push 全量,origin 与本地同 sha 后任务才算完(远端 sha 复核优先走 `gh api repos/pfmiles/dsh-gsd/commits/main --jq .sha`——github.com git 通道 DNS/SSL 抖动时本地 fetch 会假阴性,api 通道 1.26 轮全程稳定)。
+7. **归档波提交形态**:引擎 complete-milestone/cleanup 产生的是目录搬移(rename)与 REQUIREMENTS 删除(delete)面,`gsd commit --files` 会 skipped 这类件(1.26 轮两次踩坑)——改用 `git add <具体路径清单>` + `git commit` 收口;仍是面清单,禁 `git add -A`。
 
 ---
 
@@ -230,7 +231,7 @@ mkdir -p "$EVIDENCE_DIR"
 
 ## 10. 失败与恢复协议
 
-- 任何一步失败 → 证据文件(路径)写进 phase 目录/SUMMARY(「偏差节」)→ 停下上报。恢复令牌:引擎 `phase.complete` 的 stale 闸会拦「verification 覆盖文件后改过」;重跑 execute-phase(或按 covered 清单重算 digest 回填)。
+- 任何一步失败 → 证据文件(路径)写进 phase 目录/SUMMARY(「偏差节」)→ 停下上报。恢复令牌:引擎 `phase.complete` 的 stale 闸会拦「verification 覆盖文件后改过」;重跑 execute-phase(或按 covered 清单重算 digest 回填)。**VERIFICATION digest 纪律(1.26 轮两次实战)**:verifier 产出的 `*-VERIFICATION.md` 必须用引擎命令 `gsd-tools verification fingerprint <phase_dir> --files <covered 文件清单>` 生成 `covered_files` + `covered_digest` 原样写入 frontmatter——手写或缺 digest 会被 `phase.complete` 的 stale 闸拦截(Phase 16 踩坑回填、Phase 17 固化);派发 verifier 子代理时 prompt 必须自带此步。
 - 中断恢复:STATE.md(Current Position/Stopped at)+ phase 目录 + git log 三重判据;`/gsd-autonomous --from <phase>` 续跑。
 - 防御面:波内零 git 写;提交一律 `--files` 面清单(禁 `git add -A`);真实 `~/.dsh` 只读;evidence 目录 gitignore。
 
@@ -243,7 +244,7 @@ mkdir -p "$EVIDENCE_DIR"
 - [ ] remote tags:matching 新版本串 tag 与 milestone 注解 tag 都在远端;
 - [ ] 全量测试最新一轮 exit 0 + fail 0;
 - [ ] audit passed;里程碑归档文件在 `.planning/milestones/`;ROADMAP 收缩、REQUIREMENTS 换新;
-- [ ] origin/main == local HEAD,工作树干净;
+- [ ] origin/main == local HEAD,工作树干净;(按 §8.6 优先 gh api 读远端 sha,本地 fetch 抖动不作假阴性)
 - [ ] 无 deprecate、无 dshmarket PR。
 
 ---
@@ -295,7 +296,7 @@ dsh-gsd 的构建不是原样复制上游,而有三层镀层。这三层是上�
 
 > 出处:`.planning/milestones/v2.0-phases/06-gsd-1-23-0/06-RESEARCH.md §Common Pitfalls`(P1-10)与 v2.1/v2.2 轮偏差记录。每条都是「按构造或按历史必踩」的坑,升级轮执行到相应位置前先对照一遍。
 
-- **P-镜像取件**:`build.mjs` 的 ④ 档 `npm pack` **不带 `--registry`**,吃执行机 npm 配置(作者机器默认 npmmirror)。所以 ④ 档的「exit 0」只证镜像能下,不证 canonical 字节——字节判据只能靠事后双哈希;镜像永不作为事实源。npm cache 离线模式永不进代码路径(ENOTCACHED + 镜像 302 把缓存键带偏),离线兜底 = ①/②(及 ③ `GSD_PACKAGE_DIR` 解包档)。
+- **P-镜像取件**:`build.mjs` 的 ④ 档 `npm pack` **不带 `--registry`**,吃执行机 npm 配置(作者机器默认 npmmirror)。所以 ④ 档的「exit 0」只证镜像能下,不证 canonical 字节——字节判据只能靠事后双哈希;镜像永不作为事实源。npm cache 离线模式永不进代码路径(ENOTCACHED + 镜像 302 把缓存键带偏),离线兜底 = ①/②(及 ③ `GSD_PACKAGE_DIR` 解包档)。**1.26 轮起**:④ 档执行环境显式 `NPM_CONFIG_REGISTRY=https://registry.npmjs.org/` 直取 canonical(裁决 D-10,见 §3.4),镜像滞后不再阻塞,字节判据不变。
 - **P-缓存单源**:`.build-cache` 的 tgz 是 ② 档唯一来源;④ 档移档窗口中断 → ② 档永久 exit 1 且 build-smoke 从「跑」变「skip」(整卷数字滑一档,如 50/8→49/9)。移开→构建→**无条件归位**→复算,单块串行,禁 trap、禁并发。
 - **P-NOTICES 列序**:build.mjs `checkTarballIntegrity` 按列位取 `cells[3]`(shasum)/`cells[4]`(integrity)——NOTICES 表头与列序是**隐式契约**:只新增/更新行,永不插列/换列序(症状:明明 shasum 对得上却报 checksum mismatch)。
 - **P-workflow 注释位**:compat-matrix.yml 被三条守卫锁定(⑦ 每个 `run:` 的**上一行**必须恰是四词 `if:` 门行;⑧(1) canonical 门行整行锚定;⑧(2) `matrix.expect` 在非注释行恰 2 次——守卫自身有 4 次绕过史)。注释只放 `matrix:`/`include:` 之上;`if:` 与 `run:` 之间禁插任何行;`env:` 键是 `run:` 的兄弟键,排其后。
@@ -339,6 +340,7 @@ dsh-gsd 的构建不是原样复制上游,而有三层镀层。这三层是上�
    - 子代理**不能嵌套**(委派深度 0):子代理内部遇到工作流要求的「再派发角色」,一律按角色 contract 内联执行 + 自写独立脚本现场复核,并在终报里如实声明执行形态;
    - **prompt 自足**:把该 stage 的全部事实(锁定决策 / 先例 / 技术事实单 / 文件清单 / 边界命令)写进子代理 prompt,不依赖对话上下文;子代理结果落文件(SUMMARY / evidence),完成核对以「文件系统 + git 状态」为准;
    - **并行只允许文件系统互斥的 stage**(例如 verifier 复核与 CI 观察并行);涉 git 写 / npm build / 发布子代理同一时刻只能有一个持有写侧。
+   - **判据环境 env 红线**:隔离安装一律显式 `--prefix <mkdtemp>` 旗标;禁 `npm_config_*` env 形态(1.26 轮 17-verifier 误用 `npm_config_prefix` 污染仓内 node_modules,已手术清除+基线复证——教训入册,verifier/executor prompt 必写)。
 4. **上下文卫生(根侧)**:
    - 根只读子代理最终报告的关键行;证据细节留在证据册与 phase 文件,不整段粘贴回主上下文;
    - **波界用 `read_context_budget`**:notice → 收尾当前任务不再开大块;warn → 状态写盘、交新会话 `/gsd-autonomous --from N` 续跑;critical → 停手保存状态(与 §10 恢复协议配套)。
