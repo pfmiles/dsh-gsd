@@ -1,0 +1,16 @@
+.planning/MILESTONES.md
+  h_020d2227efd970 29-32,187
+.planning/STATE.md
+  h_020d2227efd970 88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "44ad98de07334cf4ab8565ed387711bfa2af0766",
+  "prompts": {},
+  "humans": {
+    "h_020d2227efd970": {
+      "author": "pf_miles <yue.weny@antgroup.com>"
+    }
+  }
+}
