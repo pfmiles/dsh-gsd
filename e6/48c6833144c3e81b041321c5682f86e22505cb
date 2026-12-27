@@ -1,0 +1,38 @@
+.github/workflows/compat-matrix.yml
+  h_020d2227efd970 20,27-32,95,97
+.planning/phases/16-gsd-1-26-0/16-03-SUMMARY.md
+  h_020d2227efd970 1-36
+.planning/phases/16-gsd-1-26-0/16-PLAN-CHECK.md
+  h_020d2227efd970 64-65
+BUILD.md
+  h_020d2227efd970 10,14,23,29,38,40,42,81,87,111,140-141,149,151,153-154,162,166,178-179,201-202
+CHANGELOG.md
+  h_020d2227efd970 9-16,91
+build.mjs
+  h_020d2227efd970 319-320
+build/assets/pins.json
+  h_020d2227efd970 3,37-38
+package.json
+  h_020d2227efd970 3
+tests/build-docs-rotation.test.mjs
+  h_020d2227efd970 6-7,10,41-44,54,71-72,74-75,77-78
+tests/docs-consistency.test.mjs
+  h_020d2227efd970 140,161,404
+tests/notices-consistency.test.mjs
+  h_020d2227efd970 6,8-9,23,40-42,47-50,54-55,63-64,68-69
+tests/run-gates.sh
+  h_020d2227efd970 17-19,85
+tests/version.test.mjs
+  h_020d2227efd970 24-25,48-51,61-62,74-75,79,99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "e648c6833144c3e81b041321c5682f86e22505cb",
+  "prompts": {},
+  "humans": {
+    "h_020d2227efd970": {
+      "author": "pf_miles <yue.weny@antgroup.com>"
+    }
+  }
+}
