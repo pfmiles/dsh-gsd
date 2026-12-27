@@ -4,6 +4,7 @@ verified: 2026-12-27T14:41:01+08:00
 status: passed
 score: 21/21 must-haves verified
 covered_files: [".github/workflows/compat-matrix.yml", ".planning/phases/16-gsd-1-26-0/16-01-PLAN.md", ".planning/phases/16-gsd-1-26-0/16-01-SUMMARY.md", ".planning/phases/16-gsd-1-26-0/16-02-PLAN.md", ".planning/phases/16-gsd-1-26-0/16-02-SUMMARY.md", ".planning/phases/16-gsd-1-26-0/16-03-PLAN.md", ".planning/phases/16-gsd-1-26-0/16-03-SUMMARY.md", ".planning/phases/16-gsd-1-26-0/16-DIFFS.md", ".planning/phases/16-gsd-1-26-0/16-REVIEW.md", ".planning/phases/16-gsd-1-26-0/16-REVIEW-DISPOSITION.md", "BUILD.md", "CHANGELOG.md", "README.md", "THIRD-PARTY-NOTICES.md", "build.mjs", "build/assets/pins.json", "build/lib/check-pins.mjs", "package.json", "tests/build-docs-rotation.test.mjs", "tests/build-smoke.test.mjs", "tests/docs-consistency.test.mjs", "tests/notices-consistency.test.mjs", "tests/run-gates.sh", "tests/version.test.mjs"]
+covered_digest: "v4:sha256:8bfbf32e364158217a0a59f0b408fb9f4359f2cb36b68c2b30e31ed0008cb8b1"
 behavior_unverified: 0
 ---
 
