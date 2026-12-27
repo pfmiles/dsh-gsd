@@ -46,10 +46,10 @@
 | scripts/ 件组(新,16 行) | gen-install-manifest.cjs、lint-phase-resolution-drift.cjs、lint-shipped-contract.cjs、lib/×3、**新目录 raw-state-write/**、static-checks/text-contracts/×9(现场计数 3+3+1+9=16) | 纯引擎升级直追平(树拷贝清单内,全树拷贝) | 16-01-diff.txt Only in up126(scripts 域 16 行现场计数) | 实测 |
 | agents/*.md(71 行 differ) | 上游 agent 档案推进(现场计数 71 行 differ);**agents 不进构建拷贝清单(build.mjs:206 `['skills','gsd-core','hooks','config','scripts']` 无 agents),DSH 零影响**(1.24 轮既定事实延续) | 纯引擎升级直追平(零 face) | 16-01-diff.txt(agents 域 71 行现场计数);build.mjs:206 现场 | 实测/静态推断(零影响的「不进包」面为构建机制静态面) |
 | pi/ + package.json + .claude-plugin/ 等 | 自举清单与制品同步 | 纯引擎升级直追平(不进包面) | 16-01-diff.txt | 实测 |
-| 树计数 | copied trees = 73 skill dirs + gsd-core + hooks + scripts + config = **77(与 1.25 相同,零变化)**;tarball 文件 1512→1565(现场 `tar tzf | wc -l` 双侧) | 纯引擎升级直追平 | 现场 tar tzf 计数 + build.mjs:206 拷贝清单机制推导 | 静态推断(机制推导,16-02 构建现场确认) |
+| 树计数 | copied trees = 73 skill dirs + gsd-core + hooks + scripts + config = **77(与 1.25 相同,零变化)**;tarball 文件 1512→1565(现场 `tar tzf | wc -l` 双侧) | 纯引擎升级直追平 | 现场 tar tzf 计数 + build.mjs:206 拷贝清单机制推导 | 实测(16-02 三档构建成功行 `copied 77 trees` 现场确认,16-02-SUMMARY relay) |
 
 ## tier 汇总(本表诚实性声明)
 
 - 实测:diff -rq 518 行现场、hooks.json `cmp` identical、context-budget `cmp` identical、双哈希 == registry 回执、skills 73↔73 与名集 diff、frontmatter census 73/73、env comm 差集(60→62,+THREAT_SCAN/TMPDIR 零消失)、secret-read-guard ON_CRASH 字面 grep、commands 73↔73、全部 Only-in 清单、antigravity 在 upstream hooks.json 的 0 引用 grep。
-- 静态推断:copied trees 77(计数机制推导,build 现场取定);agents 面「不进包即零影响」(构建白名单静态面)。
+- 实测:copied trees 77 —— 16-02 三档构建成功行现场确认(`copied 77 trees, rewrote paths in 315 files`);agents 面「不进包即零影响」(构建白名单静态面)。
 - 未实测:antigravity 的 DSH 行为面(DSH 注册面零接线 → 惰性进包承保声明,非宿主现场)、live 会话内 10 份变更 hook 的 DSH 分发(wheel 载荷回归与全量守卫归 16-02/16-03 测试面,live 面按 16-03 VALIDATION 口径如实记录)。静态推断≠实测,本表不跨档。

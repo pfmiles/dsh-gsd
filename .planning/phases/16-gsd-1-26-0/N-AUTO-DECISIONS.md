@@ -15,4 +15,7 @@
 | D-08 | version.test ③④ 语义面在新轴下的样本设计 | ③ `'1.26.0-1' true`（当前轴）+ 新增 `'1.25.0-1' true`（轴第二值=上一发布回归句）；④ 新增 `'1.26.0-1.dsh022' false`；`'1.25.0-1.dsh022' false` 保留（历史「不存在的组合」样本）；注册数零新增 | 新方案定型后 validateVersion 轴判定直接吃 matrix.gsd；语义面随轴换而不换文法；样本扩容留在既有 test() 体内（13-03 同纪律） |
 | D-09 | 1.26 树 3 份 skill（graphify/quick/surface）的 `^---$` 计数 >2 | 判「正文 hrule 分隔线」而非 frontmatter 缺陷；must-have 门 = `^---$` ≥2 ∧ `^name: gsd-` ≥1（两者 73/73 全绿）；adapter 注入完整性由 gate C「每文件恰 1 注入标记」在构建期承保 | 现场 frontmatter census（70 份恰 2、3 份 6/6/11）；与 13-01 的双 `---` 检查同语义（前置 frontmatter 完整性），hrule 属正常正文 |
 
-（无 D-10 及后续——本轮自动决策收敛；需要人工裁决的面（发布凭据/停驻类）全部按 SOP 移交 Phase 17 的 PUB-02。）
+| D-10 | execution 16-02 Task 3：④ 档 build.mjs 内嵌在线 `npm pack`（无 `--registry`）落本机默认镜像 registry.antgroup-inc.cn，镜像 latest=1.25.0、`@1.26.0` 404/ETARGET，60s×~4 轮探测未见同步 → 确定性阻塞（非抖动），按失败协议首报 EXECUTION STOPPED | **根裁决（§9 可逆技术选型）：以 `NPM_CONFIG_REGISTRY=https://registry.npmjs.org/` 环境变量把内嵌 `npm pack` 取件渠道显式指回 canonical 后重跑 ④ 档**；该变量非三 GSD_* 离线档变量，不属于「裸档」禁止面；字节判据严格更强——残留 tgz 直接是 canonical 字节（事后双哈希仍照跑） | canonical 可达刚验（16-01 回执同刻 exit 0、this 波 Task 1 重查 exit 0）；镜像目录滞后不可控、重试无界；铁律不变——镜像永不作为事实源，byte=judge 唯一口径 |
+| D-11 | ④ 档重试仍失败（canonical 网络失联）的处置 | 网络纪律重试循环（最多 3 次、12s 间隔）→ 仍失败则硬停：16-02-SUMMARY 保持 status: stopped，④ 档证据+重试记录+阻塞原因写明，终报 `## EXECUTION STOPPED` 由根按 hard-stop 收尾；**不得以镜像字节冒填 ④ 档证据** | 网络抖动→重试循环、registry 失联→诚实停（SOP §9）;canonical 失联是本波唯一合法硬停条件(镜像 lag 已由 D-10 裁决绕开) |
+
+（D-11 及后续随执行现场滚动登记。）
