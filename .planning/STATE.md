@@ -6,7 +6,7 @@ stopped_at: Phase 17 complete — all phases complete
 last_updated: "2026-12-27T09:04:32.554Z"
 last_activity: 2026-12-27
 last_activity_desc: Milestone v2.3 completed and archived
-state_head: 9b0715168ad56ce8a0a20da1ec24f86f64e4a535
+state_head: 9be62db63dd0be22c40906f6de0ed57f5a8d4b04
 progress:
   total_phases: 2
   completed_phases: 1
@@ -83,8 +83,9 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Operator Next Steps
 
-
 - Start the next milestone with /gsd-new-milestone
+- ✅ **Milestone v2.3 shipped 2026-12-27（无人值守轮 N=14 全程）**：npm `dsh-gsd@1.26.0-1` latest + GitHub Release（draft=false）＋ CI 七格全绿；§11 exit criteria 全部满足（origin/main==HEAD=9be62db、工作树干净、远端 tag 1.26.0-1 与 milestone-2.3 在位、零 deprecate/零 dshmarket PR、audit passed）。归档件 `milestones/v2.3-{ROADMAP,REQUIREMENTS,STATE,MILESTONE-AUDIT}.md` + `v2.3-phases/`；活跃 `REQUIREMENTS.md` 已删待下一里程碑重建。
+- 转交项（非阻塞）：web/headless 主 profile 升级到 `1.26.0-1`（「milestone 稳定后另行安装」惯例，用户执行）；历史转交项沿 v2.3-MILESTONE-AUDIT.md §tech-debt ledger。
 
 
 ## Session
