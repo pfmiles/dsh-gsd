@@ -1,0 +1,14 @@
+.planning/phases/17-release-close-out/17-02-SUMMARY.md
+  h_020d2227efd970 1-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "e3981a9c5e2de829844b24646ef548d1638f7263",
+  "prompts": {},
+  "humans": {
+    "h_020d2227efd970": {
+      "author": "pf_miles <yue.weny@antgroup.com>"
+    }
+  }
+}
