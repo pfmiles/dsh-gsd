@@ -57,6 +57,7 @@
 | SOP §3.5「skills 计数变化 → gate C 前置旋转」vs 本轮 73→73 | **不触发**,零前置片;16-02 显式零触碰 run-gates.sh;prohibitions 第 6 条固化 | 16-01 现场三次取证(双侧 ls 73、名集 diff 空、1.26 独立 ls 73)|
 | SOP §5.4「env 注入双值」vs 本轮两轴格 skills 同为 73 | **机制保留、值退化为恒等**（`matrix.gsd == '1.25.0' && '73' || '73'`）,compat-matrix.test ⑦ 的 if: 门断言面不动 | §9「计划内部字面 vs 硬同意门 → 以硬门为准,语义不变改造词」;N-AUTO-DECISIONS D-05 |
 | 任务书「must-have 断言测试化」vs 13-01 先例（不新增 tracked 测试文件） | **计划内 automated 门 + must_haves.truths 显式断言** = 测试化口径,不新增 test 文件 | BUILDS.md:16 活体计数零旋转 + docs-consistency ⑯ 联动代价 > 收益;§9 可逆技术选型自动留痕;N-AUTO-DECISIONS D-04 |
+| 16-01 Task 1 gate 5 的 `grep -Lq '^name: gsd-'` 在本机 GNU grep 3.1 语义倒置（`-L` 退出码跟随普通匹配语义而非「文件被列出」语义,3.2+ 才修正）→ 健康树（73/73 全部有 name 行）下该 if 恒真、gate 恒 FAIL（执行波现场复现:两文件对照实验 `-Lq` 在含匹配时仍 exit 0） | **判据不动、机制修正**:同一可观察面 `without-name==0` 改用 `grep -L …` 显式列举计数 `== 0` 复核（空列表）;另做逐文件 `grep -c '^name: gsd-'` 全量 census（73 份各恰 1、0 份为 0）与 gate 既有 `named>=73` 三重印证;修正后 gate 5 全绿（cb-drill 三目标 dashes=2/name=1、all-skills=73、named=73、without-name=0、hooks-json-antigravity-refs=0） | 执行波现场语义对照实验 + 三重 census 证据;§9「计划门与现场环境冲突 → 判寸不动、改写 mechanization」;未放宽任何判据（详见 16-01-SUMMARY Deviations #1） |
 
 ## Advisories（已处置/记录）
 
