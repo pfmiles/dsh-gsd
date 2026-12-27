@@ -1,0 +1,16 @@
+.planning/MILESTONES.md
+  h_020d2227efd970 9,13
+.planning/PROJECT.md
+  h_020d2227efd970 62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "98b36dffc245c83641d5ec105831a0742c956cb2",
+  "prompts": {},
+  "humans": {
+    "h_020d2227efd970": {
+      "author": "pf_miles <yue.weny@antgroup.com>"
+    }
+  }
+}
