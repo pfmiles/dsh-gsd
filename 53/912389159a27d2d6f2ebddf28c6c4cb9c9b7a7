@@ -1,0 +1,14 @@
+docs/GSD-AUTO-UPGRADE-GUIDE.md
+  h_020d2227efd970 68,117,190,204-205,234,247,299,343
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "53912389159a27d2d6f2ebddf28c6c4cb9c9b7a7",
+  "prompts": {},
+  "humans": {
+    "h_020d2227efd970": {
+      "author": "pf_miles <yue.weny@antgroup.com>"
+    }
+  }
+}
