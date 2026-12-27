@@ -1,0 +1,18 @@
+.planning/estimation-calibration.json
+  h_020d2227efd970 1-4
+.planning/phases/17-release-close-out/17-01-SUMMARY.md
+  h_020d2227efd970 1-76
+BUILD.md
+  h_020d2227efd970 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "3b1d5bb2278e11eb3dd0cf54890b7b9030ef46ec",
+  "prompts": {},
+  "humans": {
+    "h_020d2227efd970": {
+      "author": "pf_miles <yue.weny@antgroup.com>"
+    }
+  }
+}
