@@ -1,0 +1,26 @@
+.planning/phases/17-release-close-out/17-01-PLAN.md
+  h_020d2227efd970 1-322
+.planning/phases/17-release-close-out/17-02-PLAN.md
+  h_020d2227efd970 1-311
+.planning/phases/17-release-close-out/17-03-PLAN.md
+  h_020d2227efd970 1-282
+.planning/phases/17-release-close-out/17-CONTEXT.md
+  h_020d2227efd970 1-86
+.planning/phases/17-release-close-out/17-PLAN-CHECK.md
+  h_020d2227efd970 1-73
+.planning/phases/17-release-close-out/17-RESEARCH.md
+  h_020d2227efd970 1-55
+.planning/phases/17-release-close-out/N-AUTO-DECISIONS.md
+  h_020d2227efd970 1-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "fdf0226f9eef2261452d61d2f847f75da3cc176a",
+  "prompts": {},
+  "humans": {
+    "h_020d2227efd970": {
+      "author": "pf_miles <yue.weny@antgroup.com>"
+    }
+  }
+}
