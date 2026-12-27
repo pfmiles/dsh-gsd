@@ -16,16 +16,15 @@
 
 **一条命令装好、声明式可回滚的 GSD**：安装/升级/卸载全部由 DSH 原生 bundle 机制承载，如果其他都失败，`dsh plugin add dsh-gsd` → 重启 → `/gsd-health` 可用这条链路必须成立。
 
-## Current Milestone: v2.2 GSD 1.25.0 追齐与版本串简化
+## Current Milestone: v2.3 GSD 1.26.0 追平
 
-**Status**：**已发布 2026-12-15**（2026-12-14 启动。**Phase 13 已完成**：引擎追平 1.25.0、全链锁步 `1.25.0-1`。**Phase 14 已完成**：版本串简化 VER-01..04 全落地——单解析器新文法 `<gsd-ver>-<rev>`、pins.currentLine 行解耦、文档字样同步、playbook §2 新文法收口；verifier passed + 独立复核 8/8、code review 收敛 clean、全量 102/95/0/7。**Phase 15 已发布 2026-12-15 → v2.2 全链收官**：发布前本地门 8/8 全绿 + 独立 verifier；npm `dsh-gsd@1.25.0-1` 已上线 latest + GitHub Release（title = 1.25.0-1 纯版本号、双语 notes，--target CI_GREEN_SHA 8653db7，2026-12-15 已建）；旧版本不 deprecate、dshmarket 无 PR（版本无关裁定）；状态翻转与归档收口）。**Milestone v2.2 已归档 2026-12-15（complete-milestone：audit passed；归档件 `milestones/v2.2-{ROADMAP,REQUIREMENTS,MILESTONE-AUDIT}.md`；Closeout 与 tech-debt ledger 见 MILESTONES.md）。下一里程碑经 `/gsd-new-milestone` 启动。**
+**Status**：**进行中 2026-12-27**（自动监控轮 N=14 触发：canonical npm `dist-tags.latest` = `1.26.0` > 基准 `matrix.gsd[0]` = `1.25.0`，GitHub latest tag `v1.26.0` 三方一致；无人值守 SOP = [`docs/GSD-AUTO-UPGRADE-GUIDE.md`](../docs/GSD-AUTO-UPGRADE-GUIDE.md)）。Phase 16 追齐（research & planning 进行中）/ Phase 17 发布与收尾（待）。
 
-**Goal:** 按 [`docs/GSD-UPGRADE-PLAYBOOK.md`](../docs/GSD-UPGRADE-PLAYBOOK.md)（两轮升级经验提炼）追平 `@opengsd/gsd-core@1.25.0`，并把对外版本串从 `<gsd-ver>-<rev>.dsh<line>` 简化为 `<gsd-ver>-<rev>`（rev 保留作 bug 修订位），发布 `1.25.0-1` 为新方案首版。
+**Goal:** 按 [`docs/GSD-AUTO-UPGRADE-GUIDE.md`](../docs/GSD-AUTO-UPGRADE-GUIDE.md) 追平 `@opengsd/gsd-core@1.26.0`，发布 `1.26.0-1`。版本串方案沿 v2.2 已定型新文法 `<gsd-ver>-<rev>`；本轮不改文法、不改 `pins.lines` 结构、不改 `engines.dsh`、不改 dshmarket、不 deprecate 旧版（全部为保持不变面或用户既定裁定）。
 
 **Target features:**
-- ~~**UPG — GSD 1.25.0 追齐**~~ → **✅ Phase 13 已完成**：canonical 双哈希锁定先行 → 差异清点 31 行 tier 定级（skills 72→73、hooks 面 DSH 注册面零改动 + autopause 惰性承保、context-budget 124↔125 字节 identical、新 env 仅 +`SHELL_TOOL_LIB`）→ notices 1.25.0 行 + 三档取证（各 exit 0 + gates A/B/C + 身份双锚，N=300）→ 全链锁步（version/parseDeclaredVersion 双形态门面 + check-pins exit 0 + compat 七格 + 计数旋转 gate C 73×1）→ 全量回归 + 白名单宇宙恰两文件
-- ~~**VER — 版本串简化**~~ → **✅ Phase 14 已完成**：`<gsd-ver>-<rev>` 新文法（parseVersion 单解析器双形态；validateVersion 分轴 + LEGACY_RELEASES==CHANGELOG 机器互锁）；`pins.currentLine` 顶层行指示（`lines` 键保留纯代号）；check-pins (g) `"*"` 回缩门/三钉断言/WR-06 原样保留；README/CHANGELOG/BUILD/PROJECT/playbook 版本方案字样同步（历史 `1.x.y-*.dsh022` 原样保留）
-- ~~**PUB — 发布与收尾**~~ → **✅ Phase 15 已完成**：发布前本地门 8/8 全绿 + 独立 verifier；npm `dsh-gsd@1.25.0-1` latest（2026-12-15）+ GitHub Release（title = 1.25.0-1 纯版本号、双语 notes，--target CI_GREEN_SHA 8653db7，2026-12-15 已建）；旧版本不 deprecate；dshmarket 无 PR（版本无关裁定）；状态翻转与归档收口
+- **UPG — GSD 1.26.0 追齐**（Phase 16）：差异清点 tier 定级 → canonical 双哈希 NOTICES 行 → 三档取证（gates A/B/C + 身份双锚）→ 全链锁步 `1.26.0-1` → 全量回归 + 升级不变式守恒
+- **PUB — 发布与收尾**（Phase 17）：发布前门 ①-⑧ + 独立 verifier → CI 七格绿灯 + `CI_GREEN_SHA` 穿透 → npm publish + GitHub Release（纯版本号标题、双语 notes）→ 状态翻转与归档
 
 
 
@@ -60,9 +59,9 @@
 
 > **记账缺口（保留，不抹掉）**：上面 7 组里有 **10 个需求 ID**（SKIL-01/02/05、HOOK-01..04、DEV-01/02/04）从未被任何 phase 的 `Requirements:` 行承保 ⇒ 没有 verifier 针对这些 ID 逐条判过。能力有证据（6 条直接、4 条间接），缺的是 ID 级承保。逐条出处见 `MILESTONES.md` § Known gaps。
 
-### Active（里程碑 v2.2）
+### Active（里程碑 v2.3）
 
-> **Milestone v2.2 已归档（2026-12-15，complete-milestone）**：v2.2 的 10 条需求（UPG-01..03 / VER-01..04 / PUB-01..03）已全部移至 Validated；`REQUIREMENTS.md` 已归档为 `milestones/v2.2-REQUIREMENTS.md` 并删除活跃件。下一里程碑的需求经 `/gsd-new-milestone` 新建（questioning → research → requirements → roadmap）。
+> **Milestone v2.3 已启动（2026-12-27，自动监控轮 N=14）**：v2.2 已归档至 Validated；本轮需求 = UPG-01..03（Phase 16 追齐）+ PUB-01..03（Phase 17 发布与收尾），详见活跃件 [`REQUIREMENTS.md`](REQUIREMENTS.md)。无人值守升级 SOP = [`docs/GSD-AUTO-UPGRADE-GUIDE.md`](../docs/GSD-AUTO-UPGRADE-GUIDE.md)。
 
 
 ### Backlog

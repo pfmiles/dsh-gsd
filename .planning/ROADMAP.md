@@ -16,6 +16,7 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
 - ✅ **v2.0 上下文预算** — Phases 6–9（shipped 2026-12-01）· 完整阶段记录见 [milestones/v2.0-ROADMAP.md](milestones/v2.0-ROADMAP.md)，需求归档见 [milestones/v2.0-REQUIREMENTS.md](milestones/v2.0-REQUIREMENTS.md)，成败与缺口见 [MILESTONES.md](MILESTONES.md)
 - ✅ **v2.1 FileChanged 补齐与 GSD 1.24.0 追齐** — Phases 10–12（shipped 2026-12-03/04）· 完整阶段记录见 [milestones/v2.1-ROADMAP.md](milestones/v2.1-ROADMAP.md)，需求归档见 [milestones/v2.1-REQUIREMENTS.md](milestones/v2.1-REQUIREMENTS.md)，成败与缺口见 [MILESTONES.md](MILESTONES.md)
 - ✅ **v2.2 GSD 1.25.0 追齐与版本串简化** — Phases 13–15（shipped 2026-12-15，发布版本 `1.25.0-1`）· 完整阶段记录见 [milestones/v2.2-ROADMAP.md](milestones/v2.2-ROADMAP.md)，需求归档见 [milestones/v2.2-REQUIREMENTS.md](milestones/v2.2-REQUIREMENTS.md)，成败与缺口见 [MILESTONES.md](MILESTONES.md)
+- 🔵 **v2.3 GSD 1.26.0 追平** — Phases 16–17（进行中，2026-12-27 启动，无人值守轮 N=14）· 目标发布版本 `1.26.0-1`
 
 ## Phases
 
@@ -59,6 +60,14 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
 
 </details>
 
+<details open>
+<summary>🔵 v2.3 GSD 1.26.0 追平（Phases 16–17）— 进行中（2026-12-27 启动）</summary>
+
+- [ ] Phase 16: GSD 1.26.0 追齐 — `UPG-01, UPG-02, UPG-03`
+- [ ] Phase 17: 发布与收尾 (Release & Close-out) — `PUB-01, PUB-02, PUB-03`
+
+</details>
+
 ## Progress
 
 | Milestone | Phase | Plans Complete | Status | Completed |
@@ -71,3 +80,4 @@ v1.0 已发布（2026-11-27）：`dsh plugin --profile <name> add dsh-gsd` 一�
 | v2.2 | 13 | 3/3 | complete | 2026-12-14 |
 | v2.2 | 14 | 3/3 | complete | 2026-12-14 |
 | v2.2 | 15 | 3/3 | complete | 2026-12-15 |
+| v2.3 | 16 | 0/0 | in-progress | — |

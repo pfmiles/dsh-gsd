@@ -1,0 +1,74 @@
+# Phase 16 — PLAN-CHECK 记录
+
+**Checked:** 2026-12-27（plan-phase 验证循环，3 计划合一记录）
+**Plans:** 16-01 / 16-02 / 16-03
+**Role note:** 本会话为 DSH 运行时子代理（stdout 页面后端无 agents/ 目录、subagent 派发深度已耗尽——按角色契约「再派发」一律内联执行+自写脚本现场复核），GSD 的 researcher / pattern-mapper / planner / plan-checker 四角色在一个 planner 会话内依各角色 contract 内联执行，检查口径未合并（每计划的 verify 全部按 checker 维度逐项执行）。证据 = 本文件 + 各 plan 顶部的检查注释与 `[VALIDATED]` 标记（37 条 automated gate 全部经反转义层 bash -n 现场复核）。
+
+## 机器检查（本会话现场）
+
+| 检查 | 结果 |
+|---|---|
+| `frontmatter.validate 16-01 --schema plan` | **valid: true**（phase/plan/type/wave/depends_on/files_modified/autonomous/requirements/estimate/must_haves 全 present，0 missing / 0 invalidValue） |
+| `frontmatter.validate 16-02 --schema plan` | **valid: true** |
+| `frontmatter.validate 16-03 --schema plan` | **valid: true** |
+| `verify.plan-structure 16-01` | **valid: true**，0 errors，1 warning（R4 启发式，见 Advisories #1，已处置） |
+| `verify.plan-structure 16-02` | **valid: true**，0 errors，1 warning（同上） |
+| `verify.plan-structure 16-03` | **valid: true**，0 errors，1 warning（同上） |
+| `check.verify-failure-directions 16-gsd-1-26-0` | **status: ok**（8/8 全部 runnable `<automated>` 均有 `<fails_when>` 且点名可观察失败信号） |
+| `check.verify-command-paths 16-gsd-1-26-0` | **not_applicable**（无破坏性路径面;无 blocker finding） |
+| 全部内嵌 `bash -c` 体 | 逐一提取 → 一层双引号反转义（= 真实执行时外层 bash 的展开语义）→ `bash -n` **37/37 全过**（现场脚本输出留存本会话）;内嵌 `node -e` payload 逐件 `node --check`（写作期逐件） |
+| `check.gap-analysis-plan-post` | ⚠ 工具回执 0/6 covered —— 引擎的 phase 目录注册表尚未经引擎 transition 登记本 phase（bootstrap 形态，STATE progress 仍 0/0），扫描器无目录可查;**人工覆盖表见下,UPG-01/02/03 → 16-01/02/03 一一映射;PUB-01/02/03 按 REQUIREMENTS Traceability 归 Phase 17,不在本 phase 收录内**（非计划缺陷,记账如实） |
+
+## Coverage Summary
+
+| Requirement | Plans | Status |
+|-------------|-------|--------|
+| UPG-01 | 16-01 | Covered（diff census → 16-DIFFS tier 表 + 两分支 + 点名镀层 drill + relay） |
+| UPG-02 | 16-02 | Covered（registry 重查 → notices 行 → 零前置片声明 → 三档取证 + 双哈希 + 身份双锚） |
+| UPG-03 | 16-03 | Covered（默认值/pins/package/tests/compat/CHANGELOG/BUILD → check-pins → 全量回归 → 不变式 → 白名单宇宙） |
+| PUB-01/02/03 | Phase 17 | 不在 Phase 16 收录（REQUIREMENTS Traceability 明示;16-CONTEXT Deferred 逐条列） |
+
+| Plan | Tasks | Wave | deps | verdict |
+|------|-------|------|------|---------|
+| 16-01 | 3（tracer+auto+auto） | 1 | [] | Valid |
+| 16-02 | 3（tracer+tracer+auto） | 2 | [16-01] | Valid |
+| 16-03 | 3（tracer+auto+auto） | 3 | [16-02] | Valid |
+
+## Dimension 复核（checker contract 内联执行摘记）
+
+1. **Requirement Coverage** — PASS：ROADMAP Phase 16 挂接 UPG-01/02/03 → 各入一 plan `requirements` 字段且任务组回指;PUB 系属 Phase 17 未进本 phase（REQUIREMENTS Traceability 同口径）。
+2. **Task Completeness** — PASS：每任务 name/files/action/verify/done 齐;verify 全自动且带 fails_when;`[HEAD=…]` 基线 40+ 处（HEAD 值 2026-12-27 现场逐一实测,见各 plan 注释）。
+3. **Dependency Correctness** — PASS：16-01 → 16-02 → 16-03 线性;wave = max(deps)+1;files_modified 零重叠（run-gates.sh 仅 16-03 注释面,16-02 零触碰——与 13 轮 FLAGGED-2 不同,本轮**无切分例外**）。
+4. **Key Links Planned** — PASS：notices→cache→build 三档字节链 + 16-02 N → BUILD:29/CHANGELOG 两处联动 + 16-01 SUMMARY relay→16-02/16-03 取名。
+5. **Scope Sanity** — PASS：每 plan 3 tasks;16-03 files_modified=12（一字面旋转批;2-3 task/计划 目标内;estimate tokens 42k-56k）。
+6. **Verification Derivation** — PASS：must_haves.truths 每条可执行证据串（byte-exact 行/双哈希等值/exit 0+stdout 标记/零残留计数）。
+7. **Context Compliance** — PASS：锁定决策逐条入 decisions_applied;Deferred（发布面/dshmarket/deprecate/SOP 文档）不进 16-01..03;无 FLAGGED 决议（16-RESEARCH Open Q 全部 RESOLVED 且无前置片形态）。
+8. **Nyquist** — PASS：判据面由既有守卫体系 + 计划内 gates 全覆盖（16-RESEARCH §Validation Architecture）；零新 test 注册（BUILD.md:16 活体计数免旋转）。
+9. **Cross-Plan Data Contracts** — PASS：N（rewrote）单一真值链 = 16-02 实测 → 16-03 填 BUILD.md:29/CHANGELOG「路径改写面 300 → N」;零计数旋转真值链 = 16-01 census 73/73 → 16-02 三档成功形态 77/73 → 16-03 73 守恒门。
+10. **CLAUDE.md** — SKIPPED（repo 规范 = playbook+SOP+CONTEXT 已并入 plans）。
+11. **Research Resolution** — PASS：RESEARCH `## Open Questions` 5 条全 RESOLVED（含「gate C 面零旋转」「文法零动作」两条）。
+12. **Pattern Compliance** — PASS：14/14 文件有 analog（全部 1.25 轮同型先例,PTNS 表 exact）。
+
+## 门冲突裁决记录（SOP §9 表逐条对照）
+
+| 冲突 | 裁决 | 依据 |
+|---|---|---|
+| 13-03 白名单 gate「恰 {CHANGELOG, version.test} 两文件」vs 16-03 现状（`1.24.0-1.dsh022` 现居 5 文件、旋转后将居 3 文件） | **锁定实现/测试胜**,按旋转后实现面定义新门：legacy 针 = {CHANGELOG, version.test, check-pins(LEGACY 常量)} 恰 3 文件（BUILD/bdr 设计性退出）;prev-release 针 `1.25.0-1` = {BUILD(回滚×1), CHANGELOG, version.test, bdr} 恰 4 文件;docs/ 冻结叙事豁免并点名 | SOP §5.8 明示 13 轮「恰两文件」是 LEGACY 定型前快照、勿当恒等式;§9「计划门与锁定实现冲突 → 锁定实现/测试胜」;N-AUTO-DECISIONS D-07 |
+| SOP §3.5「skills 计数变化 → gate C 前置旋转」vs 本轮 73→73 | **不触发**,零前置片;16-02 显式零触碰 run-gates.sh;prohibitions 第 6 条固化 | 16-01 现场三次取证(双侧 ls 73、名集 diff 空、1.26 独立 ls 73)|
+| SOP §5.4「env 注入双值」vs 本轮两轴格 skills 同为 73 | **机制保留、值退化为恒等**（`matrix.gsd == '1.25.0' && '73' || '73'`）,compat-matrix.test ⑦ 的 if: 门断言面不动 | §9「计划内部字面 vs 硬同意门 → 以硬门为准,语义不变改造词」;N-AUTO-DECISIONS D-05 |
+| 任务书「must-have 断言测试化」vs 13-01 先例（不新增 tracked 测试文件） | **计划内 automated 门 + must_haves.truths 显式断言** = 测试化口径,不新增 test 文件 | BUILDS.md:16 活体计数零旋转 + docs-consistency ⑯ 联动代价 > 收益;§9 可逆技术选型自动留痕;N-AUTO-DECISIONS D-04 |
+
+## Advisories（已处置/记录）
+
+1. **R4 git-pipeline warning（三计划同现，已处置）**：`verify.plan-structure` 对 footprint gates 的 `git status --porcelain` 词面报「fallible git in pipeline」——三处 gate 全部用 `if ! D=$(git status …)` 显式捕获 git 失败（`FAIL: gate cannot look`）+ 状态先落地为变量后再进管道,与 13-01 Advisory #1 同型同处置;无遗留盲区（warning 非 error,valid:true 保持）。
+2. **gap-analysis-plan-post 0/6**：引擎 phase 目录注册表未登记（bootstrap 形态,root 未跑引擎 transition）;人工覆盖表承接（UPG 3/3、PUB 归 Phase 17）。执行波开始前 root 的 transition 会让该检查自然转为 3/3——如仍为 0,以人工表 + plans 的 requirements 字段为准（§9 门机械不可满足 → 按契约意图等价判据,逐条记 SUMMARY）。
+3. **census-gate 恒真降噪**：16-01/16-02 的「现存证据守恒」类门（双哈希==回执、77/73、五旧行、protocol、53/48 census 等）在 HEAD 已为真——全部按 B1 规则挂 `GUARD MUTATION: <ref>` 注记（引用 16-RESEARCH 现场条）,语义 = 锁证据不漂移而非检测变更。
+4. **docs 豁免面点名**：`docs/GSD-AUTO-UPGRADE-GUIDE.md`、`docs/GSD-UPGRADE-PLAYBOOK.md`（SOP 叙事,含 `1.25.0-1` 示例锚）与 `docs/dshmarket/README.md`（catalog 冻结,版本无关裁定）在白名单宇宙门显式排除并记录（16-CONTEXT Deferred 同步点名）。
+5. **estimate.confidence 推导**：三 plan 均为 low —— 校准样本 13-0{1,2,3} 同型 phase 全部记 low（13-PLAN-CHECK Scope Sanity 明文「confidence=low 直报不做校准话术」）,本轮形态同型 → 沿用 low,非自评。
+
+## VERIFICATION PASSED
+
+**Phase:** 16-gsd-1-26-0（GSD 1.26.0 追齐）
+**Plans verified:** 3/3（frontmatter.validate + verify.plan-structure 全部 valid:true;37/37 bash -n;failure-directions ok）
+**Implementations:** —
+**Status:** All checks passed（0 blocker / 0 open warning;advisories 5 条有处置）

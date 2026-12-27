@@ -1,41 +1,41 @@
 ---
 gsd_state_version: "1.0"
-milestone: v2.2
-status: Awaiting next milestone
-stopped_at: Phase 15 complete — all phases complete
-last_updated: "2026-12-16T04:14:27.802Z"
-last_activity: 2026-12-15
-last_activity_desc: Milestone v2.2 completed and archived
-state_head: 0ee96e36d374894b32c3024af425b6b406370d27
+milestone: v2.3
+status: In progress — Phase 16 (GSD 1.26.0 追齐) research & planning
+stopped_at: Milestone bootstrap complete — Phase 16 planner dispatched
+last_updated: "2026-12-27T04:38:00.000Z"
+last_activity: 2026-12-27
+last_activity_desc: Auto-monitor round N=14 detected @opengsd/gsd-core 1.26.0 → milestone v2.3 bootstrap (Phase 16 追齐 + Phase 17 发布与收尾)
+state_head: 78c7697d865d1ac51fa3e821519944f3c749f4e4
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 9
-  completed_plans: 9
-  percent: 100
-milestone_name: GSD 1.25.0 追齐与版本串简化
-current_phase: 15
+  total_phases: 2
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
+milestone_name: GSD 1.26.0 追平
+current_phase: 16
 ---
 
 # STATE: dsh-gsd
 
 ## Current Position
 
-Phase: Milestone v2.2 complete
+Phase: Milestone v2.3 — Phase 16 (GSD 1.26.0 追齐) research & planning
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-16 — Completed quick task 261216-g3h: 删除 ./bridge/locale/*.json 导出与测试第三通道断言，恢复 bridge 行显示名为 dsh-gsd/bridge 兜底
+Status: In progress
+Last activity: 2026-12-27 — 自动监控轮 N=14 判定 canonical npm latest `1.26.0` > 基准 `1.25.0`，建立里程碑 v2.3（无人值守 SOP = docs/GSD-AUTO-UPGRADE-GUIDE.md），bootstrapped 四件并派发 Phase 16 planner 子代理
 
 ## Project Reference
 
-See: [.planning/PROJECT.md](PROJECT.md)（updated 2026-12-15 — Milestone v2.2 archived）
+See: [.planning/PROJECT.md](PROJECT.md)（updated 2026-12-27 — Milestone v2.3 bootstrap）
 
 **Core value:** 一条命令装好、声明式可回滚的 GSD —— 如果其他都失败，`dsh plugin add dsh-gsd` → 重启 → `/gsd-health` 可用这条链路必须成立。
-**Current focus:** Planning next milestone——`/gsd-new-milestone` 启动下一里程碑；`/gsd-cleanup`（13/14/15 phase 目录归档清理）待 lead 排期；`1.25.0-1` 已发布（npm latest + GitHub Release）
+**Current focus:** Milestone v2.3 — GSD 1.26.0 追平（Phase 16 追齐 → Phase 17 发布与收尾），目标发布 `1.26.0-1`；`1.25.0-1` 已发布（npm latest + GitHub Release）
 
 ## Artifacts
 
-- 归档（`.planning/milestones/`）：`v1.0-ROADMAP.md` / `v1.0-REQUIREMENTS.md` / `v1.0-STATE.md` / `v1.0-phases/`（5 个 phase 目录，95 个文件）
+- 归档（`.planning/milestones/`）：`v1.0-ROADMAP.md` / `v1.0-REQUIREMENTS.md` / `v1.0-STATE.md` / `v1.0-phases/`（5 个 phase 目录，95 个文件）；**`v2.2-STATE.md` 是 v2.3 启动前本文件的历史快照**（v2.2 逐阶段叙事与 Decisions 全量在册）
   - **`v1.0-STATE.md` 是本文件的历史快照**：v1.0 的逐阶段叙事、`## Progress Log`、`## Performance Metrics`（每计划耗时/任务数/文件数）、以及 60 余条带理由的 `## Decisions` 都在那里。本文件保留当前状态与仍需记住的结论。
 - 里程碑记录：[MILESTONES.md](MILESTONES.md) —— 含 `Known verification overrides`（5 份 digest 过期，非判定被推翻）、`Known gaps`（10 个无承保 phase 的需求 ID）、`Open items carried forward`
 - 复盘：[RETROSPECTIVE.md](RETROSPECTIVE.md)
@@ -58,6 +58,7 @@ See: [.planning/PROJECT.md](PROJECT.md)（updated 2026-12-15 — Milestone v2.2 
 8. `--test-concurrency=1` 三处齐备（`test` / `prepack` / CI 全量步），并由逐处计数断言守护
 9. 推送一律显式 HTTPS + `gh auth git-credential`（`origin` 保持 SSH 不动）；registry 读写一律显式 `--registry https://registry.npmjs.org/`
 10. 判据环境一律一次性 `mkdtemp('/tmp/dsh-uat-')`，真实 `~/.dsh` 只读 —— 否则 home 级旧源会静默满足判据
+11. [v2.3 引导] 无人值守升级轮 N=14：唯一 SOP = docs/GSD-AUTO-UPGRADE-GUIDE.md（PLAYBOOK §1/§2 铁律恒优先）；每 stage 子代理派发（§15，根只留状态机/波界提交/push/编排）；无人值守裁决按 §9 表 + N-AUTO-DECISIONS 留痕；npm 主站凭据缺失或 OTP 断点 → `*-PREPUBLISH-HANDOFF.md` 停驻等用户回执（禁止自动重试密码）；里程碑固定两 phase（16 追齐 / 17 发布与收尾）
 
 ## Open blockers（移交下一里程碑）
 
@@ -83,15 +84,14 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Operator Next Steps
 
-- ✅ **Milestone v2.2 全链完成并已归档**（Phases 13/14/15 全执行、验证、review clean；audit passed → complete-milestone 归档完成：`milestones/v2.2-{ROADMAP,REQUIREMENTS,MILESTONE-AUDIT}.md`，`REQUIREMENTS.md` 已删除待下一里程碑新建）。
-- ▶ **Start the next milestone with /gsd-new-milestone**（questioning → research → requirements → roadmap）。
-- 生命周期待办：`/gsd-cleanup`（13/14/15 phase 目录归档清理，需确认删除面）；web/headless 主 profile 升级到 `1.25.0-1`（「milestone 稳定后另行安装」惯例，用户执行）；**push 统一由 lead 执行**（本归档未 push；tag push 亦归 lead：`milestone-2.2` / `1.25.0-1`）。
-- 转交项（非阻塞，owner/resume 见 MILESTONES.md § Closeout 与审计件 §8）：autopause tier=未实测承保结转；A8 compat-matrix 第三轴；A9 validateVersion `1.24.0-x` 放行接线复审；A10 playbook currentLine 单点表述；#4972 nyquist draft / SECURITY.md 缺失；A6 `git fetch --tags`。
+- ▶ **Milestone v2.3 进行中（无人值守轮 N=14）**：Phase 16（GSD 1.26.0 追齐）research & planning 已派发子代理；后续按 SOP 波界提交 → 执行 → review → verifier。
+- ⚠ **npm 主站凭据断点预警**：`npm whoami --registry https://registry.npmjs.org/` 现 E401（`~/.npmrc` 只有 `${NPMJS_TOKEN}` 环境变量引用、当前未注入）。发布波前重查；仍缺 → 按 SOP §7.4 停驻 `*-PREPUBLISH-HANDOFF.md` 等用户回执。
+- 转交项（非阻塞，owner/resume 见 MILESTONES.md § Closeout 与审计件 §8）：autopause tier=未实测承保结转；A8 compat-matrix 第三轴；A9 validateVersion `1.24.0-x` 放行接线复审；A10 playbook currentLine 单点表述；#4972 nyquist draft / SECURITY.md 缺失；A6 `git fetch --tags`；web/headless 主 profile 升级到 `1.25.0-1`（用户执行，里程碑稳定后例行）。
 
 ## Session
 
-**Last session:** 2026-12-15T03:55:00.000Z
-**Stopped at:** Milestone v2.2 archived（complete-milestone；audit passed，override_closeout）
+**Last session:** 2026-12-27T04:30:00.000Z（调度触发 occurrence 2026-12-27T04:30:00Z，Asia/Shanghai 12:30）
+**Stopped at:** Milestone v2.3 bootstrap complete — Phase 16 planner dispatched（无人值守轮 N=14）
 **Resume file:** None
 
 ## Performance Metrics
@@ -181,6 +181,7 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ### Roadmap Evolution
 
+- v2.3 bootstrap (2026-12-27): 自动监控轮 N=14 判定 canonical npm latest `1.26.0` > 基准 `1.25.0`（GitHub tag `v1.26.0` 三方一致）→ 里程碑 v2.3「GSD 1.26.0 追平」建立：Phases 16（追齐 UPG-01..03）/ 17（发布与收尾 PUB-01..03），目标发布 `1.26.0-1`；SOP = docs/GSD-AUTO-UPGRADE-GUIDE.md；执行形态 = 每 stage 子代理派发
 - Phase 15 complete / milestone shipped (2026-12-15): v2.2 3/3 —— 15-01 CI 修复片(gate C `GATE_C_EXPECT_SKILLS` 注入,默认73/回归格72;七格 CI 全绿 run 49315598497@8653db7)+ 发布前门 ①-⑧ 全绿(BUILD.md:16 回填 95/7);15-02 发布面经 OTP 断点三段式承办(执行者前置腿+用户 publish+lead 发布后腿):npm `1.25.0-1` latest(dist.shasum=e11505c0d685…,fileCount 1002,leg2==leg3 1002 清单恒等)+ GitHub Release `/releases/tag/1.25.0-1`(标题纯版本号、双语中文在前、--target 8653db7);15-03 状态翻转(CHANGELOG 发布日 12-15+Fixed bullet、PROJECT/MILESTONES 已发布)+ milestone-2.2 注解 tag(→63254a1);code review 收敛 clean(WR-01/IN-01 fixed,IN-02 表达式 advisory);verifier 汇总 passed 27/27;REQ 10/10 全部 Complete
 - Phase 14 complete (2026-12-14): v2.2 2/3 —— 3 plans / 3 waves，verifier `passed` 20/20（lead 独立复核轮 8/8 全认可，负向探针五路 fail-closed）；code review 收敛 clean（WR-01/02 fixed，IN-01..03 accepted-advisory 移交 Phase 15/发布前门面）；全量 102 tests / 95 pass / 0 fail / 7 skip（build-smoke 真跑）；<gsd-ver>-<rev> 新文法（parseVersion 单解析器双形态、parseDeclaredVersion 整删除、validateVersion 分轴 + LEGACY_RELEASES==CHANGELOG 机器互锁）、pins.currentLine 行解耦（(g)-(k)/WR-06/三钉/engines.dsh "*" 逐字节守恒）、文档面新方案字样（历史字节保留、FL-07 守卫旋转为恰 1 全字面）、playbook §2/§3/§5/§6/附录新文法收口；REQ VER-01..04 全部判 Complete；计数 99→102 三步闭环一致
 - Phase 13 complete (2026-12-14): v2.2 1/3 —— 3 plans / 3 waves，verifier `passed`（code-review 修复后重验证 digest 刷新）；code review 收敛 clean（WR-01/02 fixed，IN-01 移交 Phase 14）；全量 99 tests / 92 pass / 0 fail / 7 skip（build-smoke 真跑）；引擎 1.25.0 + 全链锁步 `1.25.0-1`（Plan A 文法共生），canonical 双哈希 notices 行、三档构建取证 N=300、compat 七格与 gate C 计数旋转同波；UPG-01..03 REQ 全判 Complete；Phase 14 承接面（parseDeclaredVersion 临时门面/(e) 唯键规则/顶层 currentLine 负向 fixture/IN-01 BUILD:201-202 示例对）见 13-VERIFICATION.md Residual 与 13-REVIEW-DISPOSITION.md
