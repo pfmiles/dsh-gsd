@@ -1,0 +1,22 @@
+.planning/phases/16-gsd-1-26-0/16-02-SUMMARY.md
+  h_020d2227efd970 1-40
+.planning/phases/16-gsd-1-26-0/16-DIFFS.md
+  h_020d2227efd970 49,54
+.planning/phases/16-gsd-1-26-0/16-PLAN-CHECK.md
+  h_020d2227efd970 61-63
+.planning/phases/16-gsd-1-26-0/N-AUTO-DECISIONS.md
+  h_020d2227efd970 18-21
+THIRD-PARTY-NOTICES.md
+  h_020d2227efd970 8,15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "9562d8e4f01ef1707e225bf4266f526bad6e30a8",
+  "prompts": {},
+  "humans": {
+    "h_020d2227efd970": {
+      "author": "pf_miles <yue.weny@antgroup.com>"
+    }
+  }
+}
