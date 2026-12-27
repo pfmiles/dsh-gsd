@@ -1,0 +1,18 @@
+.planning/phases/16-gsd-1-26-0/16-REVIEW-DISPOSITION.md
+  h_020d2227efd970 1-18
+.planning/phases/16-gsd-1-26-0/16-REVIEW-FIX.md
+  h_020d2227efd970 1-32
+.planning/phases/16-gsd-1-26-0/16-REVIEW.md
+  h_020d2227efd970 1-76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "7599d8fe814ab87a3afb312d6f315db427dc5822",
+  "prompts": {},
+  "humans": {
+    "h_020d2227efd970": {
+      "author": "pf_miles <yue.weny@antgroup.com>"
+    }
+  }
+}
