@@ -7,11 +7,11 @@
 ## TL;DR — 快速参考
 
 ```bash
-# 全量重建（默认 GSD_VERSION=1.25.0，在线/缓存档）——预期 exit 0、gates: all passed (A/B/C)
+# 全量重建（默认 GSD_VERSION=1.26.0，在线/缓存档）——预期 exit 0、gates: all passed (A/B/C)
 node build.mjs
 
 # 显式版本 + 离线完整 tarball 档（解包前双重完整性校验）
-GSD_VERSION=1.25.0 GSD_TARBALL=$PWD/.gsd-build-tmp/opengsd-gsd-core-1.25.0.tgz node build.mjs
+GSD_VERSION=1.26.0 GSD_TARBALL=$PWD/.gsd-build-tmp/opengsd-gsd-core-1.26.0.tgz node build.mjs
 
 # 每波可重跑测试（含真实构建 smoke）——预期 102（tests 总数；validate-phase 10 追加 notices-consistency / build-docs-rotation / on-crash-chain / upgrade-surface 4 文件共 12 条注册；Phase 11 追加 hooks-config-reload 8 条注册 + docs-consistency ㉒㉓ 2 条锚注册；本地 95 pass / 7 skip（2026-12-14 全量实测；bridge-gate ①② 经 DSH_INSTALL_DIR 全局宿主实跑真值；无宿主 checkout 时 86 pass / 13 skip〔推算口径：90−4=86——bridge-gate ①② 与 plugin-boot ①③ 共 4 条随宿主缺席翻 skip；Phase 11 追加的 10 条注册（hooks-config-reload 8 + docs-consistency ㉒㉓ 2）均纯 stdin/静态、非 host-gated，pass 面 76→86、skip 面 13 不变；矩阵 run 47106790107 七格均为宿主安装档、不覆盖无宿主档，该档维持本地推算口径〕），CI 含宿主包 95 pass / 7 skip【15-01 2026-12-14 按 ② 实测旋转：本地 pass 95、skip 7、宿主缺席档 0 条翻 pass——本机全局宿主 dsh 0.2.2-rc.5 在场、host-gated 4 条全真跑通过、DSH_UAT_LIVE 档 7 条 skip 与 CI 同值；CI 算术口径 P=95+0、K=7−0，与本地同值】（七格矩阵 run 46504710895 全量步实测回填原为 70/7@77，本行按 validate 追加的 12 条纯静态用例+12 推算，再按 Phase 11 hooks-config-reload 8 条纯 stdin 用例再 +8 推算，再按 Phase 11 docs-consistency ㉒㉓ 2 条纯静态锚再 +2 推算（矩阵 run 47106790107 实测回填，7 格同值：99 tests / 91 pass / 0 fail / 8 skipped @ 2026-12-03T12:34Z，head 32e6b6a）；2026-11-30T20:18:38Z，7 格同值；CI 增量 = bridge-gate ①② 与 plugin-boot ①③ 共 4 条——本包 tarball 与宿主同树安装，均经 DSH_INSTALL_DIR 隔离宿主实跑；⑩⑪ 纯函数/静态守卫用例本地即实跑、不构成 CI 增量），live 环境 102/102）；Phase 14 版本串复构（version.test 3→6 注册，+3）
 npm test
@@ -20,13 +20,13 @@ npm test
 npm run prepack
 
 # 上游完整性交叉核对（对照 THIRD-PARTY-NOTICES.md 表）——当前口径示例
-npm view @opengsd/gsd-core@1.25.0 dist.integrity dist.shasum --registry=https://registry.npmjs.org
+npm view @opengsd/gsd-core@1.26.0 dist.integrity dist.shasum --registry=https://registry.npmjs.org
 
 # 历史归档示例（1.20.1 交叉核对审计叙事，勿动行——测试④守护其保留）；按此行字面照抄会核对错版本
 npm view @opengsd/gsd-core@1.20.1 dist.integrity dist.shasum --registry=https://registry.npmjs.org
 ```
 
-- **成功形态**：`fetched @opengsd/gsd-core@1.25.0, copied 77 trees, rewrote paths in 300 files, injected notes into 73 skills (73 total)` + `gates: all passed (A/B/C)`，exit 0。
+- **成功形态**：`fetched @opengsd/gsd-core@1.26.0, copied 77 trees, rewrote paths in 315 files, injected notes into 73 skills (73 total)` + `gates: all passed (A/B/C)`，exit 0。
 - **失败形态**：exit 1（IO/解包/安装器，staging 留痕）或 exit 2（gate/校验，阻断 prepack）。
 
 ---
@@ -35,11 +35,11 @@ npm view @opengsd/gsd-core@1.20.1 dist.integrity dist.shasum --registry=https://
 
 | 项 | 值 | EN |
 | -- | -- | -- |
-| 默认值 | `1.25.0` | default |
+| 默认值 | `1.26.0` | default |
 | 格式校验 | `/^\d+\.\d+\.\d+$/`，非法 → exit 2 | format gate |
-| 示例 | `GSD_VERSION=1.25.0 node build.mjs` | example |
+| 示例 | `GSD_VERSION=1.26.0 node build.mjs` | example |
 
-- 版本**恒显式**：要么显式传 `GSD_VERSION`，要么用默认 `1.25.0`——构建链从不解析 `latest`，防上游新版本静默漂移（Tampering 面）。
+- 版本**恒显式**：要么显式传 `GSD_VERSION`，要么用默认 `1.26.0`——构建链从不解析 `latest`，防上游新版本静默漂移（Tampering 面）。
 - 空值/空白按未设置处理（落入默认值）；格式非法（如 `banana`、`1.20`）在取源前即 exit 2，文案 `invalid GSD_VERSION '…' (must match \d+\.\d+\.\d+)`。
 - 目标版本变更的完整做法：先跑 §⑦ 交叉核对把新版本 canonical 值写进 [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md)，再改默认值/传入值——否则 ①/② 档离线完整性校验会因无记录而 exit 2。
 
@@ -78,13 +78,13 @@ npm view @opengsd/gsd-core@1.20.1 dist.integrity dist.shasum --registry=https://
 | 1 | npm cache 不能当离线机制（RESEARCH P1） | `npm error code ENOTCACHED`，暖缓存仍失败 | 用本地 `.tgz`（`GSD_TARBALL` / `.build-cache`）；不要 `--offline` |
 | 2 | staging 里躺机器耦合资产（P2） | 构建产物出现本机绝对路径（settings.json 烘焙 node 路径、agents） | 白名单已排除，永不拷贝；gate B 兜底扫描产物 |
 | 3 | fetched≠requested 没在 stage 前拦（P3） | 产物版本与请求不符（如 ③ 档目录版本漂移） | pre-gate 在 staging 前 exit 2 + `fetched version X != requested Y` 文案 |
-| 4 | adapter 双标记与二次构建（P4） | 二次构建后 SKILL.md 出现重复 adapter 块 | 注入前先剥两种历史标记（installer / regenerated 形态）；gate C 每文件 1× + 总数兜底（默认轴 73、上一引擎回归档经 env 注入 72） |
+| 4 | adapter 双标记与二次构建（P4） | 二次构建后 SKILL.md 出现重复 adapter 块 | 注入前先剥两种历史标记（installer / regenerated 形态）；gate C 每文件 1× + 总数兜底（默认轴 73；上一引擎回归档格与当前轴同为 73 skills，env 注入 73 表达式恒等） |
 | 5 | staged 含 `$HOME`/`~` 合法形态（P5） | gate B 字面正则误杀上游可移植叙述例径（如 `/Users/john/` 教学行） | gate B 三段式（§⑥）；不改上游文件——命中人工审计 |
 | 6 | 构建期安装器受 HOME/环境（P6） | 构建结果随机、或上游版本引入交互 prompt 挂起 | `CLAUDE_CONFIG_DIR=throwaway` + `HOME=fakehome`；未来上游交互化靠版本 pin + timeout |
 
 - **gate A 失败**（exit 2，`gate A failed`）：先看 staging 树 `gsd-core/VERSION` 是否存在且等于 `GSD_VERSION`，再看 `node <产物>/gsd-core/bin/gsd-tools.cjs runtime-identity --raw` 是否精确自报 `{"packageName":"@opengsd/gsd-core","version":"<GSD_VERSION>"}`。上游改动产物形态时（如去掉 VERSION 文件）须同步更新锚点（1.20.1 无 gsd-core/package.json 是先例，01-01 偏差 1）。
 - **gate B 失败**：staging 树保留（路径在错误文案里），按命中层定位——B1 = staging 根前缀改写漏网；B2 = homedir 前缀残留；B3 = skills 树 `/Users|home` 字面残留。
-- **gate C 失败**（exit 2，总数 ≠ 期望值）：期望值 = env `GATE_C_EXPECT_SKILLS`（未设默认 73 = 当前轴；compat-matrix 的 GSD 回归档格——`GSD_VERSION` 取上一引擎档构建——由「build + gates」步 env 注入 72），命中 = 注入步骤被破坏（每份 SKILL.md 应恰 1 个 adapter 块）或总数/env 与轴不符。
+- **gate C 失败**（exit 2，总数 ≠ 期望值）：期望值 = env `GATE_C_EXPECT_SKILLS`（未设默认 73 = 当前轴；compat-matrix 的 GSD 回归档格——`GSD_VERSION` 取上一引擎档构建——由「build + gates」步 env 注入 73（上一引擎回归档格与当前轴同为 73 skills，表达式恒等）），命中 = 注入步骤被破坏（每份 SKILL.md 应恰 1 个 adapter 块）或总数/env 与轴不符。
 
 ## ⑤ exit codes
 
@@ -108,7 +108,7 @@ npm view @opengsd/gsd-core@1.20.1 dist.integrity dist.shasum --registry=https://
   - 前置：需 `GSD_VERSION` 与 `GSD_STAGING_ROOT` 两个 env，**任一缺失 → exit 1 fail-closed**；
   - gate A **双锚**：`gsd-core/VERSION === GSD_VERSION` 且 `runtime-identity --raw` 自报精确相等；
   - gate B **三段式**：B1 staging 根前缀（4 树全扫）/ B2 本机 homedir 前缀残留（4 树全扫）/ B3 `/Users|home` 字面正则（仅 skills 树 = SKIL-04 字面范围）；
-  - gate C：每份 SKILL.md 各恰 1 个注入块，总数比较值 = env `GATE_C_EXPECT_SKILLS`（未设默认 73 = 当前轴；GSD 回归档格由 compat-matrix「build + gates」步注入 72）。
+  - gate C：每份 SKILL.md 各恰 1 个注入块，总数比较值 = env `GATE_C_EXPECT_SKILLS`（未设默认 73 = 当前轴；GSD 回归档格由 compat-matrix「build + gates」步注入 73——上一引擎回归档格与当前轴同为 73 skills，表达式恒等）。
 - build 在 staging 清理前 spawn 该脚本并**原样传播 exit 码**（1→IO-style, 2→gate）；成功路径 stdout 含 `gates: all passed (A/B/C)`。
 - **prepack**（package.json 实际契约）：`node build.mjs && node --test --test-concurrency=1 tests/*.test.mjs`——gates 内嵌 build。（plan 旧文 "node --test tests/" 目录参数在 Node 24.21.0 机械失败，已按 01-02 偏差 2 适配为 glob 形态；glob 形态在 Node 24.21.0 上实测全绿——当时共 7 个用例，当前套件规模见 §TL;DR。`--test-concurrency=1` 不可省：`tests/build-smoke.test.mjs` 会重建构建树，文件级并发会让其余套件读到半写的树。）
 - **test**（每波可重跑）：`npm test` = `node --test --test-concurrency=1 tests/*.test.mjs`（flag 同上，是与 prepack/CI 等价判据的一部分）。
@@ -137,8 +137,8 @@ GSD_VERSION=1.20.1 GSD_TARBALL=/tmp/gsd-tampered.tgz node build.mjs
 采样核对命令（canonical）：
 
 ```bash
-# 当前口径示例（目标版本 = 下文 1.25.0 canonical 记录表）
-npm view @opengsd/gsd-core@1.25.0 dist.integrity dist.shasum --registry=https://registry.npmjs.org
+# 当前口径示例（目标版本 = 下文 1.26.0 canonical 记录表）
+npm view @opengsd/gsd-core@1.26.0 dist.integrity dist.shasum --registry=https://registry.npmjs.org
 
 # 历史归档示例（1.20.1 交叉核对审计叙事，勿动行——测试④守护其保留）；按此行字面照抄会核对错版本
 npm view @opengsd/gsd-core@1.20.1 dist.integrity dist.shasum --registry=https://registry.npmjs.org
@@ -146,12 +146,12 @@ npm view @opengsd/gsd-core@1.20.1 dist.integrity dist.shasum --registry=https://
 
 与另一镜像输出（如 `--registry=https://registry.npmmirror.com`）及 [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md) 表逐字节对照：SBOM 记录 **canonical（registry.npmjs.org）** 值；任一侧漂移即告警（镜像延迟窗口），发布合规以 NOTICES 表为准。上游 1.20.1 现状：两侧逐字节一致（2026-11-10 核对）。
 
-1.25.0 canonical 记录（SBOM 行，勿手抄旧值）：
+1.26.0 canonical 记录（SBOM 行，勿手抄旧值）：
 
-| 字段 | 值（canonical，2026-12-14） |
+| 字段 | 值（canonical，2026-12-27） |
 | ---- | --------------------------- |
-| `dist.shasum` | `8ff7e954dc5b5d42011e2d18b37dd20ef6fb1937` |
-| `dist.integrity` | `sha512-m6A+LTZXxw7YI2+p6dxG32o0g5Fnb+X50+xFf/HOiX1fCiLEMNrOIgMx8n9IanN0wIsRK3FpHEavXuCoFsRvwQ==` |
+| `dist.shasum` | `19f2244a43a211f5b4615ae8ebd494bdb4d97d74` |
+| `dist.integrity` | `sha512-de8Ou9DbGFVUjfL2Jq6wA9RYPeD1DhthDyLUH8EgftJmcCPpmSKGkmxHv6bAqn5k4v/9rHijbd4xdvPz8Li7Yg==` |
 
 核对动作：两条命令输出与该表**逐字节相等**→ 平安；任一不等 → 停止构建/发布，查明是镜像滞后还是中间人篡改（Tampering 面），必要时 human checkpoint。
 
@@ -159,11 +159,11 @@ npm view @opengsd/gsd-core@1.20.1 dist.integrity dist.shasum --registry=https://
 
 每次插件源码变更后的标准复验序（对应 [verify-evidence.md](./.planning/phases/01-build-mjs/verify-evidence.md)）：
 
-1. `node build.mjs`（全量重建，默认 GSD_VERSION=1.25.0）→ 预期 exit 0 + `gates: all passed (A/B/C)`；
+1. `node build.mjs`（全量重建，默认 GSD_VERSION=1.26.0）→ 预期 exit 0 + `gates: all passed (A/B/C)`；
 2. `dsh plugin --profile gsdtest add file:. --force`（file: 安装 = 打包冻结快照——**必须 re-add**）→ 预期 exit 0；
 3. **重启 3091 验证实例**（执行器不能从会话内重启自己，由主会话/orchestrator 协作）→ **新 token 会话**；佐证 = 监听 pid 启动时间晚于 add 时间；
 4. 三项复验（按序）：
-   - 独立 CLI：`node $DSH_PROFILE_DIR/node_modules/dsh-gsd/gsd-core/bin/gsd-tools.cjs runtime-identity --raw` → 预期 `{"packageName":"@opengsd/gsd-core","version":"1.25.0"}`；
+   - 独立 CLI：`node $DSH_PROFILE_DIR/node_modules/dsh-gsd/gsd-core/bin/gsd-tools.cjs runtime-identity --raw` → 预期 `{"packageName":"@opengsd/gsd-core","version":"1.26.0"}`；
    - `/gsd-health` → 预期引擎经包内路径解析、诊断正常（1.20.1 快照形态：`status: degraded` / errors 0）；
    - **read 精确 `.env` 被 guard 硬拦** → 预期 exit 2 + `decision: block / code: secret-read` + 文案，良性 read 对照 exit 0；
 5. 三项均留可观察输出并记录进 verify-evidence.md，声明证据来自**重装后新快照**（防旧 file: 快照假绿，SPIKE 教训）。
@@ -175,8 +175,8 @@ npm view @opengsd/gsd-core@1.20.1 dist.integrity dist.shasum --registry=https://
 
 | 字段 Field | 含义 Meaning | 示例 Example |
 | -- | -- | -- |
-| `gsd-ver` | 打包的 GSD Core 引擎版本 | `1.25.0`（`1.25.0-1` 前缀） |
-| `rev` | 修订号：同一 gsd-ver 内从 1 起、逐次 +1（bug 修复）；换 gsd-ver 归 1 | `1`（`1.25.0-1`） |
+| `gsd-ver` | 打包的 GSD Core 引擎版本 | `1.26.0`（`1.26.0-1` 前缀） |
+| `rev` | 修订号：同一 gsd-ver 内从 1 起、逐次 +1（bug 修复）；换 gsd-ver 归 1 | `1`（`1.26.0-1`） |
 | 内部行代号 | 工程内部键：pins.lines.<key> 纯代号（如 `022` = DSH 0.2.2 行），顶层 `currentLine` 指示当前行；**不进入版本串**（与宿主版本无机械关系） | `lines.022` + `currentLine: "022"` |
 
 行 ↔ pin 对照（**指针式说明**：三件桥接 pin 与 peer 范围的逐字值真源在 [build/assets/pins.json](./build/assets/pins.json) 的 `lines.<line>.bridge/.peer`，本表只陈述语义，不硬抄第二份）：
@@ -198,8 +198,8 @@ node build/lib/check-pins.mjs --offline
 node build/lib/check-pins.mjs --registry=https://registry.npmmirror.com
 
 # 升级 / 回滚 = 同命令换 exact 版本（prerelease 不参与 range 匹配，唯 exact 可安装）
-dsh plugin --profile web add dsh-gsd@1.25.0-1   # 升级
-dsh plugin --profile web add dsh-gsd@1.24.0-1.dsh022   # 回滚
+dsh plugin --profile web add dsh-gsd@1.26.0-1   # 升级
+dsh plugin --profile web add dsh-gsd@1.25.0-1   # 回滚
 ```
 
 - **check-pins 退出语义**：0 = 全一致（`pins: all consistent (line dsh022)`——line = 顶层 currentLine 的解析行键（VER-02））；1 = IO/解析失败；**2 = 校验失败（gate 口径）**——版本号格式、currentLine 行定位缺失/悬空（lines[<key>] 不存在）、package version ↔ pins.json 不等、engines.dsh 窗口串漂移、三件 pin 漂移、registry drift，文案逐项列明不动项。
@@ -232,4 +232,3 @@ README 只放一行结论（典型 **270 ms**）并指向本节；本节的完�
 
 - **墙钟不可用作开销**。同一轮从进程启动到答案返回的墙钟在 2 560–3 834 ms 之间漂移，而它由 LLM 往返主导——用它算「插件成本」等于在量模型延迟。
 - **技能目录的 watch（长驻进程热重载）是 `not measured`**。一次性会话每次都是新进程、启动时重读技能目录，watcher 对它结构性不适用；而数 fsevents 需要 root。本小节只给启动开销，不给 watch 数字。
-

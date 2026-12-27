@@ -3,11 +3,11 @@
 // 沉淀为自动化测试）。
 //
 // 覆盖 UPG-01（构建契约文档面）与 UPG-03（文档联动面）：
-// ① 旋转计数：'1.24.0' 恰 1 且恰为回滚示例全字面（回滚档携带上一引擎版本号是
-// IN-01 既定口径——14-01/14-02 FL-07 守卫旋转）、'1.25.0' 锚 ≥ 11；
+// ① 旋转计数：'1.25.0-1' 恰 1 且恰为回滚示例全字面（回滚档携带上一引擎版本号是
+// IN-01 既定口径——14-01/14-02 FL-07 守卫旋转）、'1.26.0' 锚 ≥ 11；
 // ② :29 成功形态逐字（77 trees / N files / 73 total，N 与 CHANGELOG 当前条目
 // 「路径改写面 X → Y 个文件」的 Y 机械联动，\d+ 任意放行已关闭）+ gates 行在位；
-// ③ canonical 表四锚：sha1 / sha512 / 2026-12-14 / 回滚命令；
+// ③ canonical 表四锚：sha1 / sha512 / 2026-12-27 / 升级命令；
 // ④ 历史回归文档保留：'1.20.1' 字样仍在（回归档叙事不可顺手动）；
 // ⑤ :16 活体计数行 '预期 102' 活体令牌与 prepack/test 的 '--test-concurrency=1' 令牌未被动。
 import { test } from 'node:test'
@@ -38,10 +38,10 @@ const count = (hay, needle) => {
   return n
 }
 
-test('① 旋转计数：1.24.0 恰 1 且恰为回滚全字面、1.25.0 锚 ≥ 11', () => {
-  assert.equal(count(BUILD, '1.24.0-1.dsh022'), 1, 'rollback example must be exactly 1.24.0-1.dsh022')
-  assert.equal(count(BUILD, '1.24.0'), 1, '1.24.0 may appear only as the rollback literal')
-  assert.ok(count(BUILD, '1.25.0') >= 11, '1.25.0 anchors too few (want >= 11)')
+test('① 旋转计数：1.25.0-1 恰 1 且恰为回滚全字面、1.26.0 锚 ≥ 11', () => {
+  assert.equal(count(BUILD, '1.25.0-1'), 1, 'rollback example must be exactly 1.25.0-1')
+  assert.equal(count(BUILD, '1.25.0'), 1, '1.25.0 may appear only as the rollback literal')
+  assert.ok(count(BUILD, '1.26.0') >= 11, '1.26.0 anchors too few (want >= 11)')
 })
 
 test('② :29 成功形态逐字：77 trees / N files / 73 total + gates 行（N 与 CHANGELOG 路径改写面联动）', () => {
@@ -51,7 +51,7 @@ test('② :29 成功形态逐字：77 trees / N files / 73 total + gates 行（N
   )
   const declared = REWRITE_RANGE[2]
   const form = new RegExp(
-    'fetched @opengsd/gsd-core@1\\.25\\.0, copied 77 trees, rewrote paths in '
+    'fetched @opengsd/gsd-core@1\\.26\\.0, copied 77 trees, rewrote paths in '
       + declared + ' files, injected notes into 73 skills \\(73 total\\)',
   )
   assert.match(
@@ -68,14 +68,14 @@ test('② :29 成功形态逐字：77 trees / N files / 73 total + gates 行（N
   )
 })
 
-test('③ canonical 表四锚：sha1 / sha512 / 日期 / 回滚命令', () => {
-  assert.ok(BUILD.includes('8ff7e954dc5b5d42011e2d18b37dd20ef6fb1937'), 'canonical table lacks 1.25.0 shasum')
+test('③ canonical 表四锚：sha1 / sha512 / 日期 / 升级命令', () => {
+  assert.ok(BUILD.includes('19f2244a43a211f5b4615ae8ebd494bdb4d97d74'), 'canonical table lacks 1.26.0 shasum')
   assert.ok(
-    BUILD.includes('sha512-m6A+LTZXxw7YI2+p6dxG32o0g5Fnb+X50+xFf/HOiX1fCiLEMNrOIgMx8n9IanN0wIsRK3FpHEavXuCoFsRvwQ=='),
-    'canonical table lacks 1.25.0 integrity',
+    BUILD.includes('sha512-de8Ou9DbGFVUjfL2Jq6wA9RYPeD1DhthDyLUH8EgftJmcCPpmSKGkmxHv6bAqn5k4v/9rHijbd4xdvPz8Li7Yg=='),
+    'canonical table lacks 1.26.0 integrity',
   )
-  assert.ok(BUILD.includes('2026-12-14'), 'canonical table date not corrected to 2026-12-14')
-  assert.ok(BUILD.includes('dsh-gsd@1.25.0-1'), 'upgrade example not rotated to dsh-gsd@1.25.0-1')
+  assert.ok(BUILD.includes('2026-12-27'), 'canonical table date not corrected to 2026-12-27')
+  assert.ok(BUILD.includes('dsh-gsd@1.26.0-1'), 'upgrade example not rotated to dsh-gsd@1.26.0-1')
 })
 
 test('④ 历史回归文档保留：1.20.1 交叉核对叙事仍在本（勿动行）', () => {

@@ -6,6 +6,14 @@
 
 ## [Unreleased]
 
+## [1.26.0-1] - 2026-12-27
+
+### Changed
+- 包内引擎升级到 `@opengsd/gsd-core@1.26.0`（skills 73→73，计数不变；9 份 skills 内容变化：gsd-cleanup / gsd-complete-milestone / gsd-graphify / gsd-map-codebase / gsd-mempalace-capture / gsd-mempalace-recall / gsd-quick / gsd-resume-work / gsd-review；路径改写面 300 → 315 个文件〔16-02 实测〕）；hooks 注册面零改动（上游 hooks/hooks.json 字节相同；gsd-antigravity-adapter 与 hooks/lib/invisible-chars 惰性进包承保、不接线）。
+- `THIRD-PARTY-NOTICES.md` 新增 1.26.0 canonical 行（registry.npmjs.org 写入前重查，双哈希逐字节一致，2026-12-27）。
+- compat-matrix 的 GSD 轴由 `[1.25.0, 1.24.0]` 改为 `[1.26.0, 1.25.0]`（当前引擎 + 上一个引擎；gate C env 表达式恒等 73）。
+- 版本串 `1.25.0-1` → `1.26.0-1`。
+
 ## [1.25.0-1] - 2026-12-15
 
 ### Changed

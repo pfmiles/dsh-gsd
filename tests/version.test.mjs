@@ -21,8 +21,8 @@ const pins = JSON.parse(readFileSync(join(ROOT, 'build', 'assets', 'pins.json'),
 const changelog = readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8')
 
 test('① 解析正样本:新方案 <gsd-ver>-<rev> 与旧形态回归', () => {
-  assert.deepEqual(parseVersion('1.25.0-1'), { gsd: '1.25.0', rev: 1, line: null })
-  assert.deepEqual(parseVersion('1.25.0-2'), { gsd: '1.25.0', rev: 2, line: null })
+  assert.deepEqual(parseVersion('1.26.0-1'), { gsd: '1.26.0', rev: 1, line: null })
+  assert.deepEqual(parseVersion('1.26.0-2'), { gsd: '1.26.0', rev: 2, line: null })
   assert.deepEqual(parseVersion('1.20.1-1.dsh022'), { gsd: '1.20.1', rev: 1, line: '022' })
   assert.deepEqual(parseVersion('1.20.1-2.dsh022'), { gsd: '1.20.1', rev: 2, line: '022' })
   assert.deepEqual(parseVersion('1.20.2-1.dsh022'), { gsd: '1.20.2', rev: 1, line: '022' })
@@ -45,10 +45,10 @@ test('② 非法形态判 null:排序病理编码 + 迁移前旧编码 + 新方�
     '1.20.1-0001.dsh022', // rev 多位前导零
     '1.20.1-0.dsh022', // rev=0(修订号从 1 起)
     '01.20.1-1.dsh022', // gsd-ver 前导零
-    '1.25.0', // 新方案缺 rev
-    '1.25.0-0', // rev=0(修订号从 1 起)
-    '1.25.0-01', // rev 前导零
-    '1.25.0-x', // rev 非数字
+    '1.26.0', // 新方案缺 rev
+    '1.26.0-0', // rev=0(修订号从 1 起)
+    '1.26.0-01', // rev 前导零
+    '1.26.0-x', // rev 非数字
     '01.2.3-1', // gsd-ver 前导零
   ]
   for (const v of invalids) {
@@ -58,7 +58,8 @@ test('② 非法形态判 null:排序病理编码 + 迁移前旧编码 + 新方�
 
 test('③ validateVersion 真值:新方案走 matrix.gsd 轴(轴依赖真值由 ④ 全载)', () => {
   assert.equal(pins.lines['021'], undefined, '021 行已退役(build/assets/pins.json 不再含 021 行)')
-  assert.equal(validateVersion('1.25.0-1', pins), true, '新方案首版:1.25.0 在 matrix.gsd 轴')
+  assert.equal(validateVersion('1.26.0-1', pins), true, '新方案首版:1.26.0 在 matrix.gsd 轴')
+  assert.equal(validateVersion('1.25.0-1', pins), true, '轴第二值:上一发布回归句')
   assert.equal(validateVersion('1.24.0-1.dsh022', pins), true, '回归档白名单应为 true')
   assert.equal(
     validateVersion('1.20.1-1.dsh021', pins),
@@ -70,10 +71,12 @@ test('③ validateVersion 真值:新方案走 matrix.gsd 轴(轴依赖真值由 
 })
 
 test('④ validateVersion 分轴真值:新轴判定 / 旧白名单收紧', () => {
-  assert.equal(validateVersion('1.25.0-1', pins), true, '新方案首版(1.25.0 在 matrix.gsd 轴)')
+  assert.equal(validateVersion('1.26.0-1', pins), true, '新方案首版(1.26.0 在 matrix.gsd 轴)')
+  assert.equal(validateVersion('1.25.0-1', pins), true, '轴第二值回归句(上一发布)')
   assert.equal(validateVersion('1.24.0-1.dsh022', pins), true, '白名单 + 回归档')
   assert.equal(validateVersion('1.23.0-1.dsh022', pins), true, '白名单真实发布史')
   assert.equal(validateVersion('1.25.0-1.dsh022', pins), false, '新方案后不存在的组合')
+  assert.equal(validateVersion('1.26.0-1.dsh022', pins), false, '新方案后不存在的组合')
   assert.equal(validateVersion('1.20.1-1.dsh021', pins), false, '021 从未发布头')
   assert.equal(validateVersion('1.16.0-1.dsh022', pins), false, '非白名单旧形态')
 })
@@ -93,7 +96,7 @@ test('⑤ 白名单宇宙机器门:LEGACY_RELEASES == CHANGELOG 旧形态历史�
 })
 
 test('⑥ resolveLine 负向矩阵:五态契约 + 退化输入全枚举(空串/纯空白/非 string/pins 缺失 → null)', () => {
-  const pvNew = { gsd: '1.25.0', rev: 1, line: null }
+  const pvNew = { gsd: '1.26.0', rev: 1, line: null }
   const base = { currentLine: '022', lines: { '022': { dsh: 'x' }, '023': { dsh: 'y' } } }
   assert.equal(resolveLine(pvNew, base), '022', '① multi-line+currentLine→放行')
   assert.equal(resolveLine(pvNew, { lines: base.lines }), null, '② currentLine 缺失→fail-closed')
