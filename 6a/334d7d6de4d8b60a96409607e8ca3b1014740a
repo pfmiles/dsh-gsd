@@ -1,0 +1,18 @@
+.planning/ROADMAP.md
+  h_020d2227efd970 66,83
+.planning/STATE.md
+  h_020d2227efd970 4-8,10-11,13-16,24-27,94
+.planning/phases/16-gsd-1-26-0/16-VERIFICATION.md
+  h_020d2227efd970 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "6a334d7d6de4d8b60a96409607e8ca3b1014740a",
+  "prompts": {},
+  "humans": {
+    "h_020d2227efd970": {
+      "author": "pf_miles <yue.weny@antgroup.com>"
+    }
+  }
+}
