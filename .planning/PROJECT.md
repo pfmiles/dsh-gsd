@@ -59,7 +59,7 @@
 
 - ✓ **UPG-01..03 — Phase 16（v2.3）**：GSD 1.26.0 追齐——差异清点 tier 定级（skills 73→73 计数不变、9 份 content 变化、路径改写面 300→315 实测）+ NOTICES 1.26.0 canonical 双哈希行 + 三档取证（77 trees / 315 files / 73 skills，gates A/B/C 各 exit 0）+ 全链锁步 `1.26.0-1`（package/pins/tests/BUILD/CHANGELOG/compat 七格与 gate C 计数旋转同波；check-pins `all consistent`）；verifier `passed` 21/21；code review 收敛 clean 0/0/0（3 accepted-advisory 台账终态）；全量 102/93/0/9（build-smoke 真跑）
 
-- ✓ **PUB-01..03 — Phase 17（v2.3）**：发布与收尾——发布前本地门 ①-⑧ 全绿 + 独立 verifier；CI 七格绿灯（CI_GREEN_SHA `3b1d5bb2278e11eb3dd0cf54890b7b9030ef46ec`，run 52076310795）+ 纯性守卫 + 三腿对照（reg==local==1035 files / top-level 15，tgz sha1 == dist.shasum == df598b13…）；npm `dsh-gsd@1.26.0-1` latest（2026-12-27）+ GitHub Release `1.26.0-1`（draft=false、prerelease=false、target==CI_GREEN_SHA、双语 notes）；零 deprecate、dshmarket 无 PR（版本无关裁定）；状态翻转与归档收口（本波 17-03）
+- ✓ **PUB-01..03 — Phase 17（v2.3）**：发布与收尾——发布前本地门 ①-⑧ 全绿（独立 verifier 判定面移交 lead 另派复核，§15 分离纪律）；CI 七格绿灯（CI_GREEN_SHA `3b1d5bb2278e11eb3dd0cf54890b7b9030ef46ec`，run 52076310795）+ 纯性守卫 + 三腿对照（reg==local==1035 files / top-level 15，tgz sha1 == dist.shasum == df598b13…）；npm `dsh-gsd@1.26.0-1` latest（2026-12-27）+ GitHub Release `1.26.0-1`（draft=false、prerelease=false、target==CI_GREEN_SHA、双语 notes）；零 deprecate、dshmarket 无 PR（版本无关裁定）；状态翻转与归档收口（本波 17-03）
 > **记账缺口（保留，不抹掉）**：上面 7 组里有 **10 个需求 ID**（SKIL-01/02/05、HOOK-01..04、DEV-01/02/04）从未被任何 phase 的 `Requirements:` 行承保 ⇒ 没有 verifier 针对这些 ID 逐条判过。能力有证据（6 条直接、4 条间接），缺的是 ID 级承保。逐条出处见 `MILESTONES.md` § Known gaps。
 
 ### Active（里程碑 v2.3）
