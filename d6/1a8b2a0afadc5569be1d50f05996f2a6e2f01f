@@ -1,0 +1,18 @@
+.planning/phases/17-release-close-out/17-REVIEW-DISPOSITION.md
+  h_020d2227efd970 1-23
+.planning/phases/17-release-close-out/17-REVIEW-FIX.md
+  h_020d2227efd970 1-31
+.planning/phases/17-release-close-out/17-REVIEW.md
+  h_020d2227efd970 1-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "d61a8b2a0afadc5569be1d50f05996f2a6e2f01f",
+  "prompts": {},
+  "humans": {
+    "h_020d2227efd970": {
+      "author": "pf_miles <yue.weny@antgroup.com>"
+    }
+  }
+}
