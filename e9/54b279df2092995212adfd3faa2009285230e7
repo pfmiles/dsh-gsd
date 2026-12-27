@@ -1,0 +1,18 @@
+.planning/phases/16-gsd-1-26-0/16-01-SUMMARY.md
+  h_020d2227efd970 1-37
+.planning/phases/16-gsd-1-26-0/16-DIFFS.md
+  h_020d2227efd970 6,16-20,38,42,46-47,49
+.planning/phases/16-gsd-1-26-0/16-PLAN-CHECK.md
+  h_020d2227efd970 60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "e954b279df2092995212adfd3faa2009285230e7",
+  "prompts": {},
+  "humans": {
+    "h_020d2227efd970": {
+      "author": "pf_miles <yue.weny@antgroup.com>"
+    }
+  }
+}
