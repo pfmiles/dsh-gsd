@@ -1,0 +1,16 @@
+.planning/ROADMAP.md
+  h_020d2227efd970 67
+.planning/STATE.md
+  h_020d2227efd970 5-7,9-10,12,14-15,23,25-26,93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "127766731b1076627b96e82cb4071f844f2319ac",
+  "prompts": {},
+  "humans": {
+    "h_020d2227efd970": {
+      "author": "pf_miles <yue.weny@antgroup.com>"
+    }
+  }
+}
