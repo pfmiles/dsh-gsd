@@ -1,5 +1,17 @@
 # Milestones
 
+## v2.3 v2.3 (Shipped: 2026-12-27)
+
+**Phases completed:** 2 phases, 6 plans, 0 tasks
+
+**Key accomplishments:**
+- status: complete
+- 门序 ①-⑧ 串行单程全绿（102/93/0/9 与 Phase 16 三方基线同值 + skip 9 条逐条分档 2/2/5）→ ⑧ 单次 prepack 候选字节自证（1035 entries / 15 top / dry-run interlock PASS）→ ⑦ profile 实装六庭全 PASS → BUILD.md:16 回填（本地 93/9 + CI 算术 95/7，总数 102；F-16-01 closed）→ 纯性守卫 rehearsal 坐实守卫③有齿。tracked 增量恰 1 处（BUILD.md）+ SUMMARY；零 git 写。
+- PUBLISH_STATE= PUBLISHED
+- PUBLISH_STATE= PUBLISHED → 文档状态面钉成一致：CHANGELOG 同发布日零改、PROJECT/MILESTONES 翻「已发布」、ROADMAP/STATE/REQUIREMENTS 只核零触碰、F-16 三条终态闭环（01 核 / 03 旋 / 02 照录）、milestone-2.3 tag 口径在册、§11 exit criteria 七项判定 + audit 链触发器、终态全量 102/93/0/9 复跑绿。全程 LD 0 零 git 写。
+
+---
+
 ## v2.3 GSD 1.26.0 追平 (Shipped: 2026-12-27)
 
 **Phases completed:** 2 phases, 6 plans, 17 tasks

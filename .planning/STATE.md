@@ -1,29 +1,29 @@
 ---
 gsd_state_version: "1.0"
 milestone: v2.3
-current_phase: 17
 status: completed
 stopped_at: Phase 17 complete — all phases complete
-last_updated: "2026-12-27T08:53:19.084Z"
+last_updated: "2026-12-27T09:04:32.554Z"
 last_activity: 2026-12-27
-last_activity_desc: Phase 17 complete
-state_head: "0bba6ca4da93c9a61f1e451ac778f07980052c81"
+last_activity_desc: Milestone v2.3 completed and archived
+state_head: 9b0715168ad56ce8a0a20da1ec24f86f64e4a535
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 6
   completed_plans: 6
 milestone_name: GSD 1.26.0 追平
+current_phase: 17
 ---
 
 # STATE: dsh-gsd
 
 ## Current Position
 
-Phase: 17
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-12-27 — Phase 17 complete
+Phase: Milestone v2.3 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-27 — Milestone v2.3 completed and archived
 
 ## Project Reference
 
@@ -83,9 +83,9 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Operator Next Steps
 
-- ▶ **Milestone v2.3 进行中（无人值守轮 N=14）**：Phase 16（GSD 1.26.0 追齐）research & planning 已派发子代理；后续按 SOP 波界提交 → 执行 → review → verifier。
-- ⚠ **npm 主站凭据断点预警**：`npm whoami --registry https://registry.npmjs.org/` 现 E401（`~/.npmrc` 只有 `${NPMJS_TOKEN}` 环境变量引用、当前未注入）。发布波前重查；仍缺 → 按 SOP §7.4 停驻 `*-PREPUBLISH-HANDOFF.md` 等用户回执。
-- 转交项（非阻塞，owner/resume 见 MILESTONES.md § Closeout 与审计件 §8）：autopause tier=未实测承保结转；A8 compat-matrix 第三轴；A9 validateVersion `1.24.0-x` 放行接线复审；A10 playbook currentLine 单点表述；#4972 nyquist draft / SECURITY.md 缺失；A6 `git fetch --tags`；web/headless 主 profile 升级到 `1.25.0-1`（用户执行，里程碑稳定后例行）。
+
+- Start the next milestone with /gsd-new-milestone
+
 
 ## Session
 
