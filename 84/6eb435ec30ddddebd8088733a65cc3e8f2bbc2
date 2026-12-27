@@ -1,0 +1,22 @@
+.planning/MILESTONES.md
+  h_020d2227efd970 3-14
+.planning/STATE.md
+  h_020d2227efd970 6,8-9,16,23-26,86-88
+.planning/milestones/v2.3-REQUIREMENTS.md
+  h_020d2227efd970 1-49
+.planning/milestones/v2.3-ROADMAP.md
+  h_020d2227efd970 1-83
+.planning/milestones/v2.3-STATE.md
+  h_020d2227efd970 1-192
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "846eb435ec30ddddebd8088733a65cc3e8f2bbc2",
+  "prompts": {},
+  "humans": {
+    "h_020d2227efd970": {
+      "author": "pf_miles <yue.weny@antgroup.com>"
+    }
+  }
+}
