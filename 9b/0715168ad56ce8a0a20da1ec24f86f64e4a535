@@ -1,0 +1,18 @@
+.planning/MILESTONES.md
+  h_020d2227efd970 9,13
+.planning/PROJECT.md
+  h_020d2227efd970 62
+.planning/milestones/v2.3-MILESTONE-AUDIT.md
+  h_020d2227efd970 1-211
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "9b0715168ad56ce8a0a20da1ec24f86f64e4a535",
+  "prompts": {},
+  "humans": {
+    "h_020d2227efd970": {
+      "author": "pf_miles <yue.weny@antgroup.com>"
+    }
+  }
+}
